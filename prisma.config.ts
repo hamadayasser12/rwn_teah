@@ -1,15 +1,35 @@
 import "dotenv/config";
 import { defineConfig } from "prisma/config";
 
-// Direct (unpooled) URL for migrations. On Vercel + Neon this is injected
-// automatically as DATABASE_URL_UNPOOLED — no manual setup needed.
-const directUrl =
-  process.env.DIRECT_URL ||
-  process.env.DATABASE_URL_UNPOOLED ||
-  process.env.POSTGRES_URL_NON_POOLING ||
-  process.env.DATABASE_URL ||
-  process.env.POSTGRES_URL ||
-  "postgresql://postgres:postgres@localhost:5432/rwn_teacher_os";
+function isUsable(val: string | undefined): val is string {
+  if (!val || !val.trim()) return false;
+  const v = val.trim();
+  if (!v.startsWith("postgres://") && !v.startsWith("postgresql://")) return false;
+  if (process.env.VERCEL === "1" && (v.includes("localhost") || v.includes("127.0.0.1"))) {
+    return false;
+  }
+  return true;
+}
+
+function resolveDirectUrl(): string {
+  const suffixes = [
+    "DIRECT_URL",
+    "DATABASE_URL_UNPOOLED",
+    "POSTGRES_URL_NON_POOLING",
+    "DATABASE_URL",
+    "POSTGRES_PRISMA_URL",
+    "POSTGRES_URL",
+  ];
+  for (const name of suffixes) {
+    if (isUsable(process.env[name])) return process.env[name]!.trim();
+  }
+  const keys = Object.keys(process.env);
+  for (const suffix of suffixes) {
+    const k = keys.find((key) => key.endsWith(`_${suffix}`) && isUsable(process.env[key]));
+    if (k) return process.env[k]!.trim();
+  }
+  return "postgresql://postgres:postgres@localhost:5432/rwn_teacher_os";
+}
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
@@ -18,6 +38,6 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    url: directUrl,
+    url: resolveDirectUrl(),
   },
 });

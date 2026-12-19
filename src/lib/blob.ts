@@ -2,7 +2,7 @@ import crypto from "crypto";
 import { del, get, put } from "@vercel/blob";
 import prisma from "@/lib/prisma";
 import type { FileAccess, FileCategory } from "@/generated/prisma/client";
-import { getRuntimeDatabaseUrl, isLocalDatabase } from "@/lib/env";
+import { getBlobToken, getRuntimeDatabaseUrl, isLocalDatabase } from "@/lib/env";
 
 export const ALLOWED_IMAGE_MIME_TYPES = [
   "image/jpeg",
@@ -95,14 +95,17 @@ function resolveBlobTokenAndAccess(requestedAccess: FileAccess): {
   token: string | null;
   vercelAccess: "public" | "private";
 } {
-  if (requestedAccess === "PRIVATE" && process.env.BLOB_PRIVATE_READ_WRITE_TOKEN) {
+  const privateToken = getBlobToken(true);
+  const publicToken = getBlobToken(false);
+
+  if (requestedAccess === "PRIVATE" && privateToken && privateToken !== publicToken) {
     return {
-      token: process.env.BLOB_PRIVATE_READ_WRITE_TOKEN,
+      token: privateToken,
       vercelAccess: "private",
     };
   }
 
-  const defaultToken = process.env.BLOB_READ_WRITE_TOKEN || null;
+  const defaultToken = publicToken || null;
   const storeAccess =
     process.env.BLOB_STORE_ACCESS === "private" ? "private" : "public";
   return {
