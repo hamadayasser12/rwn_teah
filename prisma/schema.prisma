@@ -1,0 +1,841 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum UserRole {
+  SUPER_ADMIN
+  TEACHER
+}
+
+enum TeacherStatus {
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  NEEDS_INFORMATION
+  SUSPENDED
+}
+
+enum TenantStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum RegistrationRequestStatus {
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  NEEDS_INFORMATION
+}
+
+enum StudentStatus {
+  ACTIVE
+  ARCHIVED
+  SUSPENDED
+}
+
+enum LessonStatus {
+  SCHEDULED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+enum AttendanceMethod {
+  BARCODE_USB
+  BARCODE_CAMERA
+  MANUAL
+  OFFLINE_SYNC
+}
+
+enum PaymentStatus {
+  PAID
+  PARTIAL
+  UNPAID
+}
+
+enum PaymentMethod {
+  CASH
+  VODAFONE_CASH
+  INSTAPAY
+  BANK_TRANSFER
+}
+
+enum PackageCode {
+  STARTER
+  BASIC
+  PRO
+  PREMIUM
+  CUSTOM
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  SUSPENDED
+  CANCELLED
+}
+
+enum LicenseStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+enum DevicePlatform {
+  WEB
+  WINDOWS_DESKTOP
+}
+
+enum DeviceStatus {
+  ACTIVE
+  BLOCKED
+  REVOKED
+}
+
+enum AnnouncementTargetAudience {
+  ALL_TEACHERS
+  SELECTED_TEACHERS
+  BASIC_TEACHERS
+  PRO_TEACHERS
+  PREMIUM_TEACHERS
+  WITHOUT_ADDON
+}
+
+enum AnnouncementStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum AddOnRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+enum SyncAction {
+  CREATE
+  UPDATE
+  DELETE
+}
+
+enum SyncStatus {
+  APPLIED
+  CONFLICT
+  REJECTED
+  DUPLICATE
+}
+
+enum FileCategory {
+  TEACHER_AVATAR
+  STUDENT_AVATAR
+  ANNOUNCEMENT_BANNER
+  ATTACHMENT
+  EXPORT
+}
+
+enum FileAccess {
+  PUBLIC
+  PRIVATE
+}
+
+// ============================================================================
+// 0. SYSTEM SETTINGS (auto-generated server secrets, never exposed to clients)
+// ============================================================================
+
+model SystemSetting {
+  key       String   @id
+  value     String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("system_settings")
+}
+
+// ============================================================================
+// 1. USERS & SESSIONS
+// ============================================================================
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  phone        String    @unique
+  passwordHash String    @map("password_hash")
+  fullName     String    @map("full_name")
+  role         UserRole  @default(TEACHER)
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  teacher          Teacher?
+  sessions         UserSession[]
+  notifications    Notification[]
+  auditLogs        AuditLog[]
+  uploadedFiles    UploadedFile[]
+  createdAnnouncements Announcement[] @relation("AnnouncementAuthor")
+  reviewedRequests TeacherRegistrationRequest[] @relation("RegistrationReviewer")
+  reviewedAddOns   AddOnRequest[] @relation("AddOnReviewer")
+  approvedTeachers Teacher[]      @relation("TeacherApprover")
+
+  @@index([role])
+  @@map("users")
+}
+
+model UserSession {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  tenantId  String?   @map("tenant_id")
+  deviceId  String?   @map("device_id")
+  tokenHash String    @unique @map("token_hash")
+  ipAddress String?   @map("ip_address")
+  userAgent String?   @map("user_agent")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@map("user_sessions")
+}
+
+// ============================================================================
+// 2. TENANTS, TEACHERS, PROFILES, REGISTRATION REQUESTS
+// ============================================================================
+
+model Tenant {
+  id        String       @id @default(uuid())
+  name      String
+  slug      String       @unique
+  status    TenantStatus @default(PENDING)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  teachers             Teacher[]
+  teacherProfiles      TeacherProfile[]
+  registrationRequests TeacherRegistrationRequest[]
+  students             Student[]
+  groups               Group[]
+  lessons              Lesson[]
+  attendance           Attendance[]
+  payments             Payment[]
+  exams                Exam[]
+  examResults          ExamResult[]
+  subscriptions        Subscription[]
+  licenses             License[]
+  devices              Device[]
+  announcementViews    AnnouncementView[]
+  addOnRequests        AddOnRequest[]
+  notifications        Notification[]
+  auditLogs            AuditLog[]
+  syncOperations       SyncOperation[]
+  uploadedFiles        UploadedFile[]
+
+  @@index([status])
+  @@map("tenants")
+}
+
+model Teacher {
+  id                 String        @id @default(uuid())
+  userId             String        @unique @map("user_id")
+  tenantId           String        @unique @map("tenant_id")
+  status             TeacherStatus @default(PENDING_APPROVAL)
+  rejectionReason    String?       @map("rejection_reason")
+  allowResubmission  Boolean       @default(true) @map("allow_resubmission")
+  infoRequestMessage String?       @map("info_request_message")
+  suspensionReason   String?       @map("suspension_reason")
+  suspendedAt        DateTime?     @map("suspended_at")
+  approvedAt         DateTime?     @map("approved_at")
+  approvedById       String?       @map("approved_by_id")
+  createdAt          DateTime      @default(now()) @map("created_at")
+  updatedAt          DateTime      @updatedAt @map("updated_at")
+
+  user                 User                         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant               Tenant                       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  approvedBy           User?                        @relation("TeacherApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  profile              TeacherProfile?
+  registrationRequests TeacherRegistrationRequest[]
+  subscriptions        Subscription[]
+  licenses             License[]
+  devices              Device[]
+  announcementViews    AnnouncementView[]
+  addOnRequests        AddOnRequest[]
+  syncOperations       SyncOperation[]
+
+  @@index([status])
+  @@index([tenantId])
+  @@map("teachers")
+}
+
+model TeacherProfile {
+  id               String   @id @default(uuid())
+  teacherId        String   @unique @map("teacher_id")
+  tenantId         String   @map("tenant_id")
+  fullName         String   @map("full_name")
+  phone            String
+  email            String
+  avatarFileId     String?  @map("avatar_file_id")
+  avatarUrl        String?  @map("avatar_url")
+  centerName       String   @map("center_name")
+  subject          String
+  educationalStage String   @map("educational_stage")
+  governorate      String
+  city             String
+  centerAddress    String   @map("center_address")
+  bio              String?
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  teacher    Teacher       @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  tenant     Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  avatarFile UploadedFile? @relation("TeacherAvatarFile", fields: [avatarFileId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId])
+  @@index([governorate, city])
+  @@map("teacher_profiles")
+}
+
+model TeacherRegistrationRequest {
+  id                 String                    @id @default(uuid())
+  teacherId          String                    @map("teacher_id")
+  tenantId           String                    @map("tenant_id")
+  status             RegistrationRequestStatus @default(PENDING_APPROVAL)
+  submittedAt        DateTime                  @default(now()) @map("submitted_at")
+  reviewedAt         DateTime?                 @map("reviewed_at")
+  reviewedById       String?                   @map("reviewed_by_id")
+  adminNotes         String?                   @map("admin_notes")
+  rejectionReason    String?                   @map("rejection_reason")
+  infoRequestMessage String?                   @map("info_request_message")
+  resubmissionCount  Int                       @default(0) @map("resubmission_count")
+  snapshotJson       Json?                     @map("snapshot_json")
+  createdAt          DateTime                  @default(now()) @map("created_at")
+  updatedAt          DateTime                  @updatedAt @map("updated_at")
+
+  teacher    Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  tenant     Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  reviewedBy User?   @relation("RegistrationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, submittedAt])
+  @@index([teacherId])
+  @@index([tenantId])
+  @@map("teacher_registration_requests")
+}
+
+// ============================================================================
+// 3. TEACHER BUSINESS TABLES (ALL TENANT-SCOPED WITH tenant_id)
+// ============================================================================
+
+model Group {
+  id              String   @id @default(uuid())
+  tenantId        String   @map("tenant_id")
+  name            String
+  gradeLevel      String   @map("grade_level")
+  subject         String?
+  scheduleText    String   @map("schedule_text")
+  scheduleDays    Json?    @map("schedule_days")
+  monthlyFee      Int      @default(0) @map("monthly_fee")
+  maxStudents     Int?     @map("max_students")
+  isActive        Boolean  @default(true) @map("is_active")
+  notes           String?
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  tenant     Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  students   Student[]
+  lessons    Lesson[]
+  attendance Attendance[]
+  payments   Payment[]
+  exams      Exam[]
+
+  @@index([tenantId, isActive])
+  @@map("groups")
+}
+
+model Student {
+  id            String        @id @default(uuid())
+  tenantId      String        @map("tenant_id")
+  groupId       String?       @map("group_id")
+  fullName      String        @map("full_name")
+  phone         String
+  guardianPhone String        @map("guardian_phone")
+  gradeLevel    String        @map("grade_level")
+  enrolledAt    DateTime      @default(now()) @map("enrolled_at")
+  status        StudentStatus @default(ACTIVE)
+  barcode       String
+  avatarFileId  String?       @map("avatar_file_id")
+  avatarUrl     String?       @map("avatar_url")
+  notes         String?
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+  deletedAt     DateTime?     @map("deleted_at")
+
+  tenant      Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  group       Group?        @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  avatarFile  UploadedFile? @relation("StudentAvatarFile", fields: [avatarFileId], references: [id], onDelete: SetNull)
+  attendance  Attendance[]
+  payments    Payment[]
+  examResults ExamResult[]
+
+  @@unique([tenantId, barcode])
+  @@index([tenantId, status])
+  @@index([tenantId, groupId])
+  @@index([tenantId, fullName])
+  @@map("students")
+}
+
+model Lesson {
+  id         String       @id @default(uuid())
+  tenantId   String       @map("tenant_id")
+  groupId    String       @map("group_id")
+  title      String
+  lessonDate DateTime     @map("lesson_date")
+  startTime  String       @map("start_time")
+  endTime    String?      @map("end_time")
+  status     LessonStatus @default(SCHEDULED)
+  notes      String?
+  createdAt  DateTime     @default(now()) @map("created_at")
+  updatedAt  DateTime     @updatedAt @map("updated_at")
+
+  tenant     Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  group      Group        @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  attendance Attendance[]
+
+  @@index([tenantId, lessonDate])
+  @@index([tenantId, groupId])
+  @@index([tenantId, status])
+  @@map("lessons")
+}
+
+model Attendance {
+  id        String           @id @default(uuid())
+  tenantId  String           @map("tenant_id")
+  lessonId  String           @map("lesson_id")
+  studentId String           @map("student_id")
+  groupId   String           @map("group_id")
+  status    AttendanceStatus @default(PRESENT)
+  method    AttendanceMethod @default(MANUAL)
+  scannedAt DateTime         @default(now()) @map("scanned_at")
+  notes     String?
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  lesson  Lesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  group   Group   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonId, studentId])
+  @@index([tenantId, lessonId])
+  @@index([tenantId, studentId])
+  @@index([tenantId, scannedAt])
+  @@map("attendance")
+}
+
+model Payment {
+  id              String        @id @default(uuid())
+  tenantId        String        @map("tenant_id")
+  studentId       String        @map("student_id")
+  groupId         String?       @map("group_id")
+  amountDue       Int           @map("amount_due")
+  amountPaid      Int           @map("amount_paid")
+  remainingAmount Int           @map("remaining_amount")
+  status          PaymentStatus @default(UNPAID)
+  billingMonth    String        @map("billing_month")
+  paymentMethod   PaymentMethod @default(CASH) @map("payment_method")
+  receiptNumber   String        @map("receipt_number")
+  paidAt          DateTime      @default(now()) @map("paid_at")
+  notes           String?
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  group   Group?  @relation(fields: [groupId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, receiptNumber])
+  @@index([tenantId, status])
+  @@index([tenantId, billingMonth])
+  @@index([tenantId, studentId])
+  @@map("payments")
+}
+
+model Exam {
+  id           String   @id @default(uuid())
+  tenantId     String   @map("tenant_id")
+  groupId      String   @map("group_id")
+  title        String
+  examDate     DateTime @map("exam_date")
+  maxScore     Float    @map("max_score")
+  passingScore Float?   @map("passing_score")
+  notes        String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  tenant  Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  group   Group        @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  results ExamResult[]
+
+  @@index([tenantId, groupId])
+  @@index([tenantId, examDate])
+  @@map("exams")
+}
+
+model ExamResult {
+  id         String   @id @default(uuid())
+  tenantId   String   @map("tenant_id")
+  examId     String   @map("exam_id")
+  studentId  String   @map("student_id")
+  score      Float
+  percentage Float
+  rank       Int?
+  notes      String?
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  exam    Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([examId, studentId])
+  @@index([tenantId, examId])
+  @@index([tenantId, studentId])
+  @@map("exam_results")
+}
+
+// ============================================================================
+// 4. PACKAGES, FEATURES, SUBSCRIPTIONS, LICENSES, DEVICES
+// ============================================================================
+
+model Package {
+  id            String      @id @default(uuid())
+  code          PackageCode @unique
+  nameAr        String      @map("name_ar")
+  descriptionAr String?     @map("description_ar")
+  priceEgp      Int         @map("price_egp")
+  durationDays  Int         @default(30) @map("duration_days")
+  maxDevices    Int         @default(1) @map("max_devices")
+  maxStudents   Int         @default(200) @map("max_students")
+  isActive      Boolean     @default(true) @map("is_active")
+  sortOrder     Int         @default(0) @map("sort_order")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+
+  packageFeatures PackageFeature[]
+  subscriptions   Subscription[]
+
+  @@map("packages")
+}
+
+model Feature {
+  id            String   @id @default(uuid())
+  key           String   @unique
+  nameAr        String   @map("name_ar")
+  descriptionAr String?  @map("description_ar")
+  isAddon       Boolean  @default(false) @map("is_addon")
+  addonPriceEgp Int?     @map("addon_price_egp")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  packageFeatures PackageFeature[]
+
+  @@map("features")
+}
+
+model PackageFeature {
+  id         String   @id @default(uuid())
+  packageId  String   @map("package_id")
+  featureId  String   @map("feature_id")
+  enabled    Boolean  @default(true)
+  limitValue Int?     @map("limit_value")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  package Package @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  feature Feature @relation(fields: [featureId], references: [id], onDelete: Cascade)
+
+  @@unique([packageId, featureId])
+  @@map("package_features")
+}
+
+model Subscription {
+  id                 String             @id @default(uuid())
+  tenantId           String             @map("tenant_id")
+  teacherId          String             @map("teacher_id")
+  packageId          String             @map("package_id")
+  status             SubscriptionStatus @default(ACTIVE)
+  priceEgp           Int                @map("price_egp")
+  startsAt           DateTime           @map("starts_at")
+  expiresAt          DateTime           @map("expires_at")
+  maxDevices         Int                @default(1) @map("max_devices")
+  maxStudents        Int                @default(200) @map("max_students")
+  enabledAddonKeys   Json?              @map("enabled_addon_keys")
+  notes              String?
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  teacher  Teacher   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  package  Package   @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  licenses License[]
+
+  @@index([tenantId, status])
+  @@index([teacherId, status])
+  @@index([expiresAt])
+  @@map("subscriptions")
+}
+
+model License {
+  id             String        @id @default(uuid())
+  tenantId       String        @map("tenant_id")
+  teacherId      String        @map("teacher_id")
+  subscriptionId String        @map("subscription_id")
+  licenseKey     String        @unique @map("license_key")
+  status         LicenseStatus @default(ACTIVE)
+  maxDevices     Int           @default(1) @map("max_devices")
+  issuedAt       DateTime      @default(now()) @map("issued_at")
+  expiresAt      DateTime      @map("expires_at")
+  revokedAt      DateTime?     @map("revoked_at")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  teacher      Teacher      @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  devices      Device[]
+
+  @@index([tenantId, status])
+  @@index([teacherId])
+  @@map("licenses")
+}
+
+model Device {
+  id                String         @id @default(uuid())
+  tenantId          String         @map("tenant_id")
+  teacherId         String         @map("teacher_id")
+  licenseId         String?        @map("license_id")
+  deviceFingerprint String         @map("device_fingerprint")
+  deviceName        String         @map("device_name")
+  platform          DevicePlatform @default(WEB)
+  osVersion         String?        @map("os_version")
+  appVersion        String?        @map("app_version")
+  status            DeviceStatus   @default(ACTIVE)
+  lastSeenAt        DateTime       @default(now()) @map("last_seen_at")
+  registeredAt      DateTime       @default(now()) @map("registered_at")
+  revokedAt         DateTime?      @map("revoked_at")
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  teacher        Teacher         @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  license        License?        @relation(fields: [licenseId], references: [id], onDelete: SetNull)
+  sessions       UserSession[]
+  syncOperations SyncOperation[]
+
+  @@unique([teacherId, deviceFingerprint])
+  @@index([tenantId, status])
+  @@map("devices")
+}
+
+// ============================================================================
+// 5. ANNOUNCEMENTS, VIEWS, PAID ADD-ON REQUESTS
+// ============================================================================
+
+model Announcement {
+  id               String                     @id @default(uuid())
+  title            String
+  description      String
+  imageFileId      String?                    @map("image_file_id")
+  imageUrl         String?                    @map("image_url")
+  priceEgp         Int?                       @map("price_egp")
+  ctaLabel         String                     @default("اطلب الميزة دلوقتي") @map("cta_label")
+  targetAudience   AnnouncementTargetAudience @default(ALL_TEACHERS) @map("target_audience")
+  targetTeacherIds Json?                      @map("target_teacher_ids")
+  targetAddonKey   String?                    @map("target_addon_key")
+  status           AnnouncementStatus         @default(DRAFT)
+  publishedAt      DateTime?                  @map("published_at")
+  scheduledFor     DateTime?                  @map("scheduled_for")
+  expiresAt        DateTime?                  @map("expires_at")
+  createdById      String?                    @map("created_by_id")
+  createdAt        DateTime                   @default(now()) @map("created_at")
+  updatedAt        DateTime                   @updatedAt @map("updated_at")
+
+  createdBy     User?              @relation("AnnouncementAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  imageFile     UploadedFile?      @relation("AnnouncementImageFile", fields: [imageFileId], references: [id], onDelete: SetNull)
+  views         AnnouncementView[]
+  addOnRequests AddOnRequest[]
+
+  @@index([status, publishedAt])
+  @@index([targetAudience])
+  @@map("announcements")
+}
+
+model AnnouncementView {
+  id             String    @id @default(uuid())
+  announcementId String    @map("announcement_id")
+  teacherId      String    @map("teacher_id")
+  tenantId       String    @map("tenant_id")
+  viewedAt       DateTime  @default(now()) @map("viewed_at")
+  clickedAt      DateTime? @map("clicked_at")
+  viewCount      Int       @default(1) @map("view_count")
+  clickCount     Int       @default(0) @map("click_count")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  announcement Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  teacher      Teacher      @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([announcementId, teacherId])
+  @@index([tenantId])
+  @@map("announcement_views")
+}
+
+model AddOnRequest {
+  id             String             @id @default(uuid())
+  announcementId String?            @map("announcement_id")
+  teacherId      String             @map("teacher_id")
+  tenantId       String             @map("tenant_id")
+  featureKey     String?            @map("feature_key")
+  title          String
+  quotedPriceEgp Int?               @map("quoted_price_egp")
+  teacherNote    String?            @map("teacher_note")
+  status         AddOnRequestStatus @default(PENDING)
+  adminNotes     String?            @map("admin_notes")
+  reviewedById   String?            @map("reviewed_by_id")
+  reviewedAt     DateTime?          @map("reviewed_at")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+
+  announcement Announcement? @relation(fields: [announcementId], references: [id], onDelete: SetNull)
+  teacher      Teacher       @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  reviewedBy   User?         @relation("AddOnReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([tenantId])
+  @@index([announcementId])
+  @@map("add_on_requests")
+}
+
+// ============================================================================
+// 6. NOTIFICATIONS, AUDIT LOGS, SYNC OPERATIONS, UPLOADED FILES
+// ============================================================================
+
+model Notification {
+  id           String    @id @default(uuid())
+  userId       String    @map("user_id")
+  tenantId     String?   @map("tenant_id")
+  type         String
+  title        String
+  body         String
+  linkUrl      String?   @map("link_url")
+  isRead       Boolean   @default(false) @map("is_read")
+  readAt       DateTime? @map("read_at")
+  metadataJson Json?     @map("metadata_json")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+  @@index([tenantId])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  actorUserId String?  @map("actor_user_id")
+  tenantId    String?  @map("tenant_id")
+  action      String
+  entityType  String   @map("entity_type")
+  entityId    String?  @map("entity_id")
+  ipAddress   String?  @map("ip_address")
+  userAgent   String?  @map("user_agent")
+  detailsJson Json?    @map("details_json")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  actor  User?   @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+  @@index([action, createdAt])
+  @@index([actorUserId])
+  @@map("audit_logs")
+}
+
+model SyncOperation {
+  id                 String     @id @default(uuid())
+  tenantId           String     @map("tenant_id")
+  teacherId          String     @map("teacher_id")
+  deviceId           String?    @map("device_id")
+  operationId        String     @map("operation_id")
+  entityType         String     @map("entity_type")
+  entityId           String     @map("entity_id")
+  action             SyncAction
+  payloadJson        Json       @map("payload_json")
+  clientTimestamp    DateTime   @map("client_timestamp")
+  serverTimestamp    DateTime   @default(now()) @map("server_timestamp")
+  status             SyncStatus @default(APPLIED)
+  conflictResolution String?    @map("conflict_resolution")
+  errorMessage       String?    @map("error_message")
+  createdAt          DateTime   @default(now()) @map("created_at")
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  device  Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, operationId])
+  @@index([tenantId, serverTimestamp])
+  @@index([teacherId, status])
+  @@map("sync_operations")
+}
+
+model UploadedFile {
+  id           String       @id @default(uuid())
+  tenantId     String?      @map("tenant_id")
+  ownerUserId  String?      @map("owner_user_id")
+  category     FileCategory
+  originalName String       @map("original_name")
+  storedName   String       @unique @map("stored_name")
+  mimeType     String       @map("mime_type")
+  sizeBytes    Int          @map("size_bytes")
+  access       FileAccess   @default(PUBLIC)
+  blobUrl      String       @map("blob_url")
+  blobPathname String       @map("blob_pathname")
+  devPayload   Bytes?       @map("dev_payload")
+  isDeleted    Boolean      @default(false) @map("is_deleted")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  tenant          Tenant?          @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  owner           User?            @relation(fields: [ownerUserId], references: [id], onDelete: SetNull)
+  teacherAvatars  TeacherProfile[] @relation("TeacherAvatarFile")
+  studentAvatars  Student[]        @relation("StudentAvatarFile")
+  announcementImg Announcement[]   @relation("AnnouncementImageFile")
+
+  @@index([tenantId, category])
+  @@index([ownerUserId])
+  @@map("uploaded_files")
+}

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RWN Teacher OS — تطبيق ويندوز</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <div class="brand-icon">R</div>
+        <div>
+          <h1>RWN Teacher OS</h1>
+          <small id="centerSubtitle">تطبيق ويندوز (دعم الأوفلاين و SQLite)</small>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <span id="netPill" class="pill online">متصل بالإنترنت</span>
+        <span id="pendingPill" class="pill pending">0 عملية في انتظار المزامنة</span>
+        <button id="syncNowBtn" class="btn hidden" type="button">مزامنة دلوقتي</button>
+        <button id="logoutBtn" class="btn outline hidden" type="button">تسجيل الخروج</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="notice" class="alert hidden"></div>
+
+      <!-- Login View -->
+      <section id="loginView" class="card" style="max-width: 480px; margin: 32px auto;">
+        <h2 style="margin-top: 0;">تسجيل دخول المدرس (تطبيق ويندوز)</h2>
+        <p style="font-size: 13px; color: #64748b;">
+          سجّل دخولك مرة واحدة بالإنترنت لمزامنة طلابك ومجموعاتك على قاعدة بيانات SQLite المحلية،
+          وبعدها تقدر تشتغل عادي حتى لو النت قطع.
+        </p>
+        <form id="loginForm" class="mt-12">
+          <div style="margin-bottom: 12px;">
+            <label for="loginApiUrl">رابط المنصة على Vercel</label>
+            <input id="loginApiUrl" class="ltr" type="url" required placeholder="https://your-app.vercel.app" />
+          </div>
+          <div style="margin-bottom: 12px;">
+            <label for="loginIdentifier">البريد الإلكتروني أو رقم الموبايل</label>
+            <input id="loginIdentifier" class="ltr" type="text" required placeholder="teacher@example.com" />
+          </div>
+          <div style="margin-bottom: 16px;">
+            <label for="loginPassword">كلمة المرور</label>
+            <input id="loginPassword" type="password" required placeholder="••••••••" />
+          </div>
+          <button class="btn" type="submit" style="width: 100%;">دخول ومزامنة البيانات</button>
+        </form>
+      </section>
+
+      <!-- Main Offline App View -->
+      <section id="appView" class="hidden">
+        <div class="tabs">
+          <button class="tab active" data-tab="students" type="button">الطلاب</button>
+          <button class="tab" data-tab="attendance" type="button">الحضور بالباركود</button>
+          <button class="tab" data-tab="payments" type="button">المدفوعات</button>
+          <button class="tab" data-tab="sync" type="button">طابور المزامنة</button>
+        </div>
+
+        <!-- Students Tab -->
+        <div id="tab-students">
+          <div class="card">
+            <h3 style="margin-top: 0;">إضافة طالب جديد (يعمل أوفلاين وأونلاين)</h3>
+            <form id="studentForm" class="grid-2">
+              <div>
+                <label for="stName">الاسم بالكامل *</label>
+                <input id="stName" required placeholder="مثال: يوسف أحمد" />
+              </div>
+              <div>
+                <label for="stPhone">موبايل الطالب *</label>
+                <input id="stPhone" class="ltr" required placeholder="01012345678" />
+              </div>
+              <div>
+                <label for="stGuardian">موبايل ولي الأمر *</label>
+                <input id="stGuardian" class="ltr" required placeholder="01098765432" />
+              </div>
+              <div>
+                <label for="stGrade">الصف الدراسي *</label>
+                <input id="stGrade" required placeholder="الصف الثالث الثانوي" />
+              </div>
+              <div>
+                <label for="stGroup">المجموعة</label>
+                <select id="stGroup"></select>
+              </div>
+              <div style="display: flex; align-items: flex-end;">
+                <button class="btn" type="submit" style="width: 100%;">حفظ الطالب</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-top: 0;">الطلاب المحفوظين محلياً</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>الاسم</th>
+                  <th>الباركود</th>
+                  <th>الموبايل</th>
+                  <th>الصف</th>
+                </tr>
+              </thead>
+              <tbody id="studentsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Barcode Attendance Tab -->
+        <div id="tab-attendance" class="hidden">
+          <div class="card">
+            <h3 style="margin-top: 0;">تسجيل الحضور بالباركود Code 128 (أوفلاين)</h3>
+            <form id="attendanceForm" class="grid-2">
+              <div>
+                <label for="attLesson">الحصة النشطة</label>
+                <select id="attLesson" required></select>
+              </div>
+              <div>
+                <label for="attBarcode">امسح باركود الطالب (USB Scanner)</label>
+                <input id="attBarcode" class="ltr" required placeholder="RWN-XXXXXXXX" />
+              </div>
+              <div>
+                <button class="btn" type="submit">تسجيل حضور</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-top: 0;">آخر سجل حضور محلي</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>الطالب</th>
+                  <th>الباركود</th>
+                  <th>الحالة</th>
+                  <th>التوقيت</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Payments Tab -->
+        <div id="tab-payments" class="hidden">
+          <div class="card">
+            <h3 style="margin-top: 0;">تسجيل دفع اشتراك (أوفلاين)</h3>
+            <form id="paymentForm" class="grid-2">
+              <div>
+                <label for="payStudent">الطالب *</label>
+                <select id="payStudent" required></select>
+              </div>
+              <div>
+                <label for="payMonth">الشهر *</label>
+                <input id="payMonth" type="month" required />
+              </div>
+              <div>
+                <label for="payDue">المبلغ المطلوب (ج.م) *</label>
+                <input id="payDue" type="number" min="1" value="300" required />
+              </div>
+              <div>
+                <label for="payPaid">المبلغ المدفوع (ج.م) *</label>
+                <input id="payPaid" type="number" min="0" value="300" required />
+              </div>
+              <div>
+                <label for="payMethod">طريقة الدفع</label>
+                <select id="payMethod">
+                  <option value="CASH">كاش</option>
+                  <option value="VODAFONE_CASH">فودافون كاش</option>
+                  <option value="INSTAPAY">إنستا باي</option>
+                  <option value="BANK_TRANSFER">تحويل بنكي</option>
+                </select>
+              </div>
+              <div style="display: flex; align-items: flex-end;">
+                <button class="btn" type="submit" style="width: 100%;">تسجيل الدفع</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-top: 0;">آخر المدفوعات المحلية</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>رقم الإيصال</th>
+                  <th>الطالب</th>
+                  <th>الشهر</th>
+                  <th>المدفوع / المطلوب</th>
+                </tr>
+              </thead>
+              <tbody id="paymentsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sync Queue Tab -->
+        <div id="tab-sync" class="hidden">
+          <div class="card">
+            <h3 style="margin-top: 0;">العمليات في انتظار المزامنة مع Vercel</h3>
+            <p style="font-size: 12px; color: #64748b;">
+              لا يتم مسح أي سجل محلي قبل استلام تأكيد صريح من السيرفر لمنع فقدان أي بيانات.
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Operation ID</th>
+                  <th>النوع</th>
+                  <th>الإجراء</th>
+                  <th>الحالة</th>
+                  <th>آخر خطأ</th>
+                </tr>
+              </thead>
+              <tbody id="syncQueueBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

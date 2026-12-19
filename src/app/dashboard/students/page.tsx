@@ -1,0 +1,692 @@
+"use client";
+
+import * as React from "react";
+import {
+  Archive,
+  Download,
+  Edit3,
+  Eye,
+  Plus,
+  Printer,
+  RotateCcw,
+  Search,
+  Upload,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Modal } from "@/components/ui/modal";
+import { BarcodeSvg } from "@/components/barcode-svg";
+import {
+  ATTENDANCE_STATUS_LABELS,
+  PAYMENT_STATUS_LABELS,
+  formatArDate,
+  formatEgp,
+} from "@/lib/utils";
+
+interface GroupItem {
+  id: string;
+  name: string;
+  monthlyFee: number;
+}
+
+interface StudentItem {
+  id: string;
+  fullName: string;
+  phone: string;
+  guardianPhone: string;
+  gradeLevel: string;
+  groupId: string | null;
+  status: "ACTIVE" | "ARCHIVED" | "SUSPENDED";
+  barcode: string;
+  enrolledAt: string;
+  notes: string | null;
+  group: { id: string; name: string; monthlyFee: number } | null;
+}
+
+interface StudentProfileDetail extends StudentItem {
+  attendance: Array<{
+    id: string;
+    status: string;
+    scannedAt: string;
+    lesson: { title: string; lessonDate: string };
+  }>;
+  payments: Array<{
+    id: string;
+    billingMonth: string;
+    amountDue: number;
+    amountPaid: number;
+    remainingAmount: number;
+    status: string;
+    receiptNumber: string;
+  }>;
+  examResults: Array<{
+    id: string;
+    score: number;
+    percentage: number;
+    rank: number | null;
+    exam: { title: string; maxScore: number };
+  }>;
+}
+
+export default function StudentsPage() {
+  const [students, setStudents] = React.useState<StudentItem[]>([]);
+  const [groups, setGroups] = React.useState<GroupItem[]>([]);
+  const [q, setQ] = React.useState("");
+  const [groupFilter, setGroupFilter] = React.useState("ALL");
+  const [statusFilter, setStatusFilter] = React.useState("ACTIVE");
+  const [loading, setLoading] = React.useState(true);
+  const [feedback, setFeedback] = React.useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  const [formOpen, setFormOpen] = React.useState(false);
+  const [editing, setEditing] = React.useState<StudentItem | null>(null);
+  const [form, setForm] = React.useState({
+    fullName: "",
+    phone: "",
+    guardianPhone: "",
+    gradeLevel: "",
+    groupId: "",
+    notes: "",
+  });
+
+  const [profileDetail, setProfileDetail] = React.useState<StudentProfileDetail | null>(null);
+  const [printCardsOpen, setPrintCardsOpen] = React.useState(false);
+  const excelInputRef = React.useRef<HTMLInputElement>(null);
+
+  const loadData = React.useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (q.trim()) params.set("q", q.trim());
+      if (groupFilter !== "ALL") params.set("groupId", groupFilter);
+      params.set("status", statusFilter);
+
+      const [stRes, grRes] = await Promise.all([
+        fetch(`/api/teacher/students?${params.toString()}`),
+        fetch("/api/teacher/groups"),
+      ]);
+      const stJson = await stRes.json();
+      const grJson = await grRes.json();
+      setStudents(stJson.students || []);
+      setGroups(grJson.groups || []);
+    } finally {
+      setLoading(false);
+    }
+  }, [q, groupFilter, statusFilter]);
+
+  React.useEffect(() => {
+    const id = window.setTimeout(() => {
+      void loadData();
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [loadData]);
+
+  const openAdd = () => {
+    setEditing(null);
+    setForm({
+      fullName: "",
+      phone: "",
+      guardianPhone: "",
+      gradeLevel: "",
+      groupId: groups[0]?.id || "",
+      notes: "",
+    });
+    setFormOpen(true);
+  };
+
+  const openEdit = (st: StudentItem) => {
+    setEditing(st);
+    setForm({
+      fullName: st.fullName,
+      phone: st.phone,
+      guardianPhone: st.guardianPhone,
+      gradeLevel: st.gradeLevel,
+      groupId: st.groupId || "",
+      notes: st.notes || "",
+    });
+    setFormOpen(true);
+  };
+
+  const saveStudent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFeedback(null);
+    const url = editing
+      ? `/api/teacher/students/${editing.id}`
+      : "/api/teacher/students";
+    const method = editing ? "PATCH" : "POST";
+
+    const res = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...form,
+        groupId: form.groupId || null,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setFeedback({ type: "err", text: data.error || "تعذر حفظ الطالب" });
+      return;
+    }
+    setFeedback({ type: "ok", text: data.message || "تم الحفظ بنجاح" });
+    setFormOpen(false);
+    loadData();
+  };
+
+  const toggleArchive = async (st: StudentItem) => {
+    const nextStatus = st.status === "ARCHIVED" ? "ACTIVE" : "ARCHIVED";
+    const res = await fetch(`/api/teacher/students/${st.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: nextStatus }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setFeedback({
+        type: "ok",
+        text: nextStatus === "ARCHIVED" ? "تم أرشفة الطالب" : "تم استعادة الطالب",
+      });
+      loadData();
+    } else {
+      setFeedback({ type: "err", text: data.error || "حصل خطأ" });
+    }
+  };
+
+  const openProfile = async (id: string) => {
+    const res = await fetch(`/api/teacher/students/${id}`);
+    const data = await res.json();
+    if (res.ok) setProfileDetail(data.student);
+  };
+
+  const handleExcelImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch("/api/teacher/students/import", {
+      method: "POST",
+      body: fd,
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setFeedback({ type: "ok", text: data.message });
+      loadData();
+    } else {
+      setFeedback({ type: "err", text: data.error || "فشل استيراد ملف Excel" });
+    }
+    if (excelInputRef.current) excelInputRef.current.value = "";
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold text-slate-900">الطلاب</h1>
+          <p className="text-sm text-slate-500">
+            إدارة بيانات الطلاب، كروت الباركود Code 128، واستيراد وتصدير Excel.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <input
+            ref={excelInputRef}
+            type="file"
+            accept=".xlsx,.xls,.csv"
+            className="hidden"
+            onChange={handleExcelImport}
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => excelInputRef.current?.click()}
+          >
+            <Upload className="h-4 w-4" />
+            استيراد Excel
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            onClick={() => {
+              window.open("/api/teacher/students/export", "_blank", "noopener");
+            }}
+          >
+            <Download className="h-4 w-4" />
+            تصدير Excel
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPrintCardsOpen(true)}
+            disabled={students.length === 0}
+          >
+            <Printer className="h-4 w-4" />
+            طباعة كروت الباركود
+          </Button>
+          <Button size="sm" onClick={openAdd}>
+            <Plus className="h-4 w-4" />
+            إضافة طالب
+          </Button>
+        </div>
+      </div>
+
+      {feedback ? (
+        <div
+          className={`no-print rounded-xl border px-4 py-3 text-sm font-semibold ${
+            feedback.type === "ok"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+              : "border-red-200 bg-red-50 text-red-700"
+          }`}
+        >
+          {feedback.text}
+        </div>
+      ) : null}
+
+      {/* Filters */}
+      <Card className="no-print">
+        <CardContent className="p-4 grid gap-3 sm:grid-cols-3">
+          <div className="relative">
+            <Search className="pointer-events-none absolute right-3 top-2.5 h-4 w-4 text-slate-400" />
+            <Input
+              className="pr-9"
+              placeholder="ابحث بالاسم أو الموبايل أو الباركود..."
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </div>
+          <Select
+            value={groupFilter}
+            onChange={(e) => setGroupFilter(e.target.value)}
+          >
+            <option value="ALL">كل المجموعات</option>
+            {groups.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </Select>
+          <Select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="ACTIVE">الطلاب النشطين</option>
+            <option value="ARCHIVED">الطلاب المؤرشفين</option>
+            <option value="ALL">الكل</option>
+          </Select>
+        </CardContent>
+      </Card>
+
+      {/* Students Table */}
+      <Card className="no-print overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-right">
+            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
+              <tr>
+                <th className="px-4 py-3">الطالب</th>
+                <th className="px-4 py-3">الباركود</th>
+                <th className="px-4 py-3">الموبايل / ولي الأمر</th>
+                <th className="px-4 py-3">الصف / المجموعة</th>
+                <th className="px-4 py-3">تاريخ التسجيل</th>
+                <th className="px-4 py-3">الحالة</th>
+                <th className="px-4 py-3 text-left">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {loading ? (
+                <tr>
+                  <td colSpan={7} className="p-8 text-center text-slate-500">
+                    جاري تحميل الطلاب...
+                  </td>
+                </tr>
+              ) : students.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="p-8 text-center text-slate-500">
+                    مفيش طلاب مطابقين للبحث حالياً.
+                  </td>
+                </tr>
+              ) : (
+                students.map((st) => (
+                  <tr key={st.id} className="hover:bg-slate-50/70">
+                    <td className="px-4 py-3 font-bold text-slate-900">
+                      {st.fullName}
+                    </td>
+                    <td className="px-4 py-3">
+                      <code
+                        dir="ltr"
+                        className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-bold text-slate-800"
+                      >
+                        {st.barcode}
+                      </code>
+                    </td>
+                    <td className="px-4 py-3 text-xs">
+                      <div dir="ltr" className="text-right font-semibold">
+                        {st.phone}
+                      </div>
+                      <div dir="ltr" className="text-right text-slate-500">
+                        ولي الأمر: {st.guardianPhone}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-xs">
+                      <div className="font-semibold text-slate-800">
+                        {st.gradeLevel}
+                      </div>
+                      <div className="text-teal-700">
+                        {st.group?.name || "بدون مجموعة"}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-slate-500">
+                      {formatArDate(st.enrolledAt)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <Badge
+                        variant={
+                          st.status === "ACTIVE"
+                            ? "success"
+                            : st.status === "ARCHIVED"
+                              ? "secondary"
+                              : "danger"
+                        }
+                      >
+                        {st.status === "ACTIVE"
+                          ? "نشط"
+                          : st.status === "ARCHIVED"
+                            ? "مؤرشف"
+                            : "موقوف"}
+                      </Badge>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => openProfile(st.id)}
+                          title="عرض الملف"
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => openEdit(st)}
+                          title="تعديل"
+                        >
+                          <Edit3 className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => toggleArchive(st)}
+                          title={st.status === "ARCHIVED" ? "استعادة" : "أرشفة"}
+                        >
+                          {st.status === "ARCHIVED" ? (
+                            <RotateCcw className="h-4 w-4 text-emerald-600" />
+                          ) : (
+                            <Archive className="h-4 w-4 text-amber-600" />
+                          )}
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      {/* Add/Edit Student Modal */}
+      <Modal
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        title={editing ? "تعديل بيانات الطالب" : "إضافة طالب جديد"}
+        description="هيتم إنشاء باركود Code 128 فريد لكل طالب تلقائياً."
+      >
+        <form onSubmit={saveStudent} className="space-y-4">
+          <div>
+            <Label>الاسم بالكامل *</Label>
+            <Input
+              required
+              value={form.fullName}
+              onChange={(e) => setForm((p) => ({ ...p, fullName: e.target.value }))}
+            />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <Label>رقم موبايل الطالب *</Label>
+              <Input
+                dir="ltr"
+                required
+                value={form.phone}
+                onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+              />
+            </div>
+            <div>
+              <Label>موبايل ولي الأمر *</Label>
+              <Input
+                dir="ltr"
+                required
+                value={form.guardianPhone}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, guardianPhone: e.target.value }))
+                }
+              />
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <Label>الصف الدراسي *</Label>
+              <Input
+                required
+                placeholder="مثال: الصف الثالث الثانوي"
+                value={form.gradeLevel}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, gradeLevel: e.target.value }))
+                }
+              />
+            </div>
+            <div>
+              <Label>المجموعة</Label>
+              <Select
+                value={form.groupId}
+                onChange={(e) => setForm((p) => ({ ...p, groupId: e.target.value }))}
+              >
+                <option value="">بدون مجموعة حالياً</option>
+                {groups.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          </div>
+          <div>
+            <Label>ملاحظات</Label>
+            <Input
+              value={form.notes}
+              onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))}
+            />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setFormOpen(false)}
+            >
+              إلغاء
+            </Button>
+            <Button type="submit">حفظ الطالب</Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Student Profile Modal */}
+      <Modal
+        open={!!profileDetail}
+        onClose={() => setProfileDetail(null)}
+        title={profileDetail ? `ملف الطالب: ${profileDetail.fullName}` : ""}
+        maxWidthClass="max-w-2xl"
+      >
+        {profileDetail ? (
+          <div className="space-y-5">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <div className="space-y-1 text-sm">
+                <div>
+                  <span className="text-slate-500">الصف الدراسي:</span>{" "}
+                  <strong>{profileDetail.gradeLevel}</strong>
+                </div>
+                <div>
+                  <span className="text-slate-500">المجموعة:</span>{" "}
+                  <strong>{profileDetail.group?.name || "بدون مجموعة"}</strong>
+                </div>
+                <div>
+                  <span className="text-slate-500">الموبايل:</span>{" "}
+                  <strong dir="ltr">{profileDetail.phone}</strong>
+                </div>
+                <div>
+                  <span className="text-slate-500">ولي الأمر:</span>{" "}
+                  <strong dir="ltr">{profileDetail.guardianPhone}</strong>
+                </div>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-white p-2 text-center">
+                <BarcodeSvg value={profileDetail.barcode} height={46} width={1.4} />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3 text-center">
+              <div className="rounded-xl bg-emerald-50 p-3">
+                <div className="text-xs text-emerald-700">سجل الحضور</div>
+                <div className="text-xl font-extrabold text-emerald-900">
+                  {profileDetail.attendance.length}
+                </div>
+              </div>
+              <div className="rounded-xl bg-teal-50 p-3">
+                <div className="text-xs text-teal-700">المدفوعات</div>
+                <div className="text-xl font-extrabold text-teal-900">
+                  {profileDetail.payments.length}
+                </div>
+              </div>
+              <div className="rounded-xl bg-sky-50 p-3">
+                <div className="text-xs text-sky-700">الامتحانات</div>
+                <div className="text-xl font-extrabold text-sky-900">
+                  {profileDetail.examResults.length}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="mb-2 text-sm font-bold text-slate-900">آخر الحضور</h3>
+              {profileDetail.attendance.length === 0 ? (
+                <p className="text-xs text-slate-500">مفيش حضور مسجل لسه.</p>
+              ) : (
+                <div className="space-y-1.5">
+                  {profileDetail.attendance.slice(0, 6).map((a) => (
+                    <div
+                      key={a.id}
+                      className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs"
+                    >
+                      <span>{a.lesson.title}</span>
+                      <Badge variant="success">
+                        {ATTENDANCE_STATUS_LABELS[a.status] || a.status}
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <h3 className="mb-2 text-sm font-bold text-slate-900">آخر المدفوعات</h3>
+              {profileDetail.payments.length === 0 ? (
+                <p className="text-xs text-slate-500">مفيش مدفوعات مسجلة.</p>
+              ) : (
+                <div className="space-y-1.5">
+                  {profileDetail.payments.slice(0, 6).map((p) => (
+                    <div
+                      key={p.id}
+                      className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs"
+                    >
+                      <span>
+                        شهر {p.billingMonth} — مدفوع {formatEgp(p.amountPaid)} (متبقي{" "}
+                        {formatEgp(p.remainingAmount)})
+                      </span>
+                      <Badge variant={p.status === "PAID" ? "success" : "warning"}>
+                        {PAYMENT_STATUS_LABELS[p.status] || p.status}
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <h3 className="mb-2 text-sm font-bold text-slate-900">نتائج الامتحانات</h3>
+              {profileDetail.examResults.length === 0 ? (
+                <p className="text-xs text-slate-500">مفيش امتحانات مسجلة.</p>
+              ) : (
+                <div className="space-y-1.5">
+                  {profileDetail.examResults.slice(0, 6).map((r) => (
+                    <div
+                      key={r.id}
+                      className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs"
+                    >
+                      <span>{r.exam.title}</span>
+                      <span className="font-bold">
+                        {r.score} / {r.exam.maxScore} ({r.percentage}%)
+                        {r.rank ? ` — المركز #${r.rank}` : ""}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        ) : null}
+      </Modal>
+
+      {/* Printable Barcode Cards Sheet */}
+      {printCardsOpen ? (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-white p-6">
+          <div className="no-print mb-6 flex items-center justify-between border-b pb-4">
+            <div>
+              <h2 className="text-xl font-extrabold">طباعة كروت الباركود Code 128</h2>
+              <p className="text-sm text-slate-500">
+                عدد الكروت الجاهزة للطباعة: {students.length}
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={() => window.print()}>
+                <Printer className="h-4 w-4" />
+                اطبع الآن
+              </Button>
+              <Button variant="outline" onClick={() => setPrintCardsOpen(false)}>
+                إغلاق
+              </Button>
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {students.map((st) => (
+              <div
+                key={st.id}
+                className="print-break-avoid flex flex-col items-center rounded-2xl border-2 border-slate-300 p-4 text-center"
+              >
+                <div className="text-xs font-bold text-teal-700">RWN Teacher OS</div>
+                <div className="mt-1 text-base font-extrabold text-slate-900">
+                  {st.fullName}
+                </div>
+                <div className="text-xs text-slate-500">
+                  {st.gradeLevel} • {st.group?.name || "عام"}
+                </div>
+                <div className="mt-2">
+                  <BarcodeSvg value={st.barcode} height={44} width={1.4} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
