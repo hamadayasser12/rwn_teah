@@ -29,8 +29,8 @@ export default function AdminAuditLogsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">سجل الأمان والتدقيق</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="text-2xl font-extrabold text-white">سجل الأمان والتدقيق</h1>
+        <p className="text-sm text-slate-400">
           تتبع كل عمليات الدخول، القبول، الرفض، الإيقاف، وتعديلات الباقات والإعلانات.
         </p>
       </div>
@@ -38,7 +38,7 @@ export default function AdminAuditLogsPage() {
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs sm:text-sm text-right">
-            <thead className="bg-slate-50 border-b border-slate-200 font-bold text-slate-600">
+            <thead className="bg-[#0a1122] border-b border-[#1e2d4a] font-bold text-slate-300">
               <tr>
                 <th className="px-4 py-3">العملية</th>
                 <th className="px-4 py-3">المستخدم</th>
@@ -48,10 +48,10 @@ export default function AdminAuditLogsPage() {
                 <th className="px-4 py-3">التوقيت</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#1e2d4a]">
               {logs.map((l) => (
                 <tr key={l.id}>
-                  <td className="px-4 py-2.5 font-mono text-xs font-bold text-slate-800">
+                  <td className="px-4 py-2.5 font-mono text-xs font-bold text-slate-100">
                     {l.action}
                   </td>
                   <td className="px-4 py-2.5">
@@ -71,7 +71,7 @@ export default function AdminAuditLogsPage() {
                   <td className="px-4 py-2.5 font-mono text-xs" dir="ltr">
                     {l.ipAddress || "—"}
                   </td>
-                  <td className="px-4 py-2.5 text-xs text-slate-500">
+                  <td className="px-4 py-2.5 text-xs text-slate-400">
                     {formatArDateTime(l.createdAt)}
                   </td>
                 </tr>

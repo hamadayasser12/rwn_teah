@@ -219,10 +219,10 @@ export default function AdminAnnouncementsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
+          <h1 className="text-2xl font-extrabold text-white">
             الإعلانات والمميزات المدفوعة (Add-Ons)
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-400">
             انشر إعلانات موجهة داخل تطبيقات المدرسين، وتابع المشاهدات والضغطات ومعدل التحويل وطلبات التفعيل.
           </p>
         </div>
@@ -233,7 +233,7 @@ export default function AdminAnnouncementsPage() {
       </div>
 
       {feedback ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">
+        <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-3 text-sm font-bold text-emerald-300">
           {feedback}
         </div>
       ) : null}
@@ -244,8 +244,8 @@ export default function AdminAnnouncementsPage() {
           <Card className="md:col-span-2">
             <CardContent className="p-10 text-center space-y-2">
               <Megaphone className="mx-auto h-10 w-10 text-slate-400" />
-              <div className="font-bold text-slate-800">مفيش إعلانات منشورة لسه</div>
-              <p className="text-sm text-slate-500">
+              <div className="font-bold text-slate-100">مفيش إعلانات منشورة لسه</div>
+              <p className="text-sm text-slate-400">
                 ابدأ بنشر أول إعلان لميزة جديدة زي &ldquo;الامتحانات الإلكترونية&rdquo; وتابع طلبات المدرسين.
               </p>
             </CardContent>
@@ -258,7 +258,7 @@ export default function AdminAnnouncementsPage() {
                 <img
                   src={a.imageUrl}
                   alt={a.title}
-                  className="h-40 w-full object-cover border-b border-slate-100"
+                  className="h-40 w-full object-cover border-b border-[#1e2d4a]"
                 />
               ) : null}
               <CardContent className="p-5 space-y-4">
@@ -289,7 +289,7 @@ export default function AdminAnnouncementsPage() {
                         <Badge variant="warning">{formatEgp(a.priceEgp)}</Badge>
                       ) : null}
                     </div>
-                    <h3 className="text-lg font-extrabold text-slate-900">
+                    <h3 className="text-lg font-extrabold text-white">
                       {a.title}
                     </h3>
                   </div>
@@ -300,7 +300,7 @@ export default function AdminAnnouncementsPage() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="text-red-600"
+                      className="text-rose-400"
                       onClick={() => deleteAnnouncement(a.id)}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -308,39 +308,39 @@ export default function AdminAnnouncementsPage() {
                   </div>
                 </div>
 
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-300 leading-relaxed">
                   {a.description}
                 </p>
 
                 {/* Analytics Strip */}
                 <div className="grid grid-cols-4 gap-2 text-center text-xs">
-                  <div className="rounded-xl bg-slate-50 p-2">
-                    <div className="text-slate-500 flex items-center justify-center gap-1">
+                  <div className="rounded-xl bg-[#0a1122] p-2">
+                    <div className="text-slate-400 flex items-center justify-center gap-1">
                       <Eye className="h-3 w-3" /> مشاهدات
                     </div>
-                    <div className="font-extrabold text-slate-900 mt-0.5">
+                    <div className="font-extrabold text-white mt-0.5">
                       {formatArNumber(a.analytics.totalViews)}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-sky-50 p-2">
-                    <div className="text-sky-700 flex items-center justify-center gap-1">
+                  <div className="rounded-xl bg-sky-500/12 p-2">
+                    <div className="text-sky-400 flex items-center justify-center gap-1">
                       <MousePointerClick className="h-3 w-3" /> ضغطات
                     </div>
-                    <div className="font-extrabold text-sky-900 mt-0.5">
+                    <div className="font-extrabold text-sky-200 mt-0.5">
                       {formatArNumber(a.analytics.totalClicks)}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-emerald-50 p-2">
-                    <div className="text-emerald-700 flex items-center justify-center gap-1">
+                  <div className="rounded-xl bg-emerald-500/12 p-2">
+                    <div className="text-emerald-400 flex items-center justify-center gap-1">
                       <ShoppingBag className="h-3 w-3" /> طلبات
                     </div>
-                    <div className="font-extrabold text-emerald-900 mt-0.5">
+                    <div className="font-extrabold text-emerald-200 mt-0.5">
                       {formatArNumber(a.analytics.totalRequests)}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-indigo-50 p-2">
-                    <div className="text-indigo-700">تحويل</div>
-                    <div className="font-extrabold text-indigo-900 mt-0.5">
+                  <div className="rounded-xl bg-indigo-500/15 p-2">
+                    <div className="text-blue-300">تحويل</div>
+                    <div className="font-extrabold text-indigo-200 mt-0.5">
                       {a.analytics.conversionRate}%
                     </div>
                   </div>
@@ -358,7 +358,7 @@ export default function AdminAnnouncementsPage() {
         </CardHeader>
         <CardContent>
           {addOnRequests.length === 0 ? (
-            <p className="text-sm text-slate-500 text-center py-6">
+            <p className="text-sm text-slate-400 text-center py-6">
               لسه مفيش طلبات مميزات واردة من المدرسين.
             </p>
           ) : (
@@ -366,25 +366,25 @@ export default function AdminAnnouncementsPage() {
               {addOnRequests.map((req) => (
                 <div
                   key={req.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#1e2d4a] bg-[#0a1122] p-4 text-sm"
                 >
                   <div>
-                    <div className="font-extrabold text-slate-900">
+                    <div className="font-extrabold text-white">
                       {req.title}{" "}
                       {req.quotedPriceEgp !== null ? (
-                        <span className="text-amber-700">
+                        <span className="text-amber-400">
                           ({formatEgp(req.quotedPriceEgp)})
                         </span>
                       ) : null}
                     </div>
-                    <div className="text-xs text-slate-600 mt-0.5">
+                    <div className="text-xs text-slate-300 mt-0.5">
                       المدرس: <strong>{req.teacher.profile?.fullName}</strong> (
                       {req.teacher.profile?.centerName}) •{" "}
                       <span dir="ltr">{req.teacher.profile?.phone}</span> •{" "}
                       {formatArDate(req.createdAt)}
                     </div>
                     {req.teacherNote ? (
-                      <div className="text-xs text-slate-500 mt-1">
+                      <div className="text-xs text-slate-400 mt-1">
                         ملاحظة المدرس: {req.teacherNote}
                       </div>
                     ) : null}
@@ -563,7 +563,7 @@ export default function AdminAnnouncementsPage() {
           {form.targetAudience === "SELECTED_TEACHERS" ? (
             <div>
               <Label>اختار المدرسين المستهدفين</Label>
-              <div className="max-h-40 overflow-y-auto rounded-xl border border-slate-200 p-3 space-y-1.5">
+              <div className="max-h-40 overflow-y-auto rounded-xl border border-[#1e2d4a] p-3 space-y-1.5">
                 {teachers.map((t) => (
                   <label key={t.id} className="flex items-center gap-2 text-xs">
                     <input

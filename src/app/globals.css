@@ -2,21 +2,32 @@
 
 @theme inline {
   --font-sans: var(--font-cairo), "Cairo", system-ui, sans-serif;
-  --color-background: #f8fafc;
-  --color-foreground: #0f172a;
-  --color-primary: #0f766e;
+  --color-background: #080c16;
+  --color-foreground: #f8fafc;
+  --color-primary: #2563eb;
   --color-primary-foreground: #ffffff;
-  --color-secondary: #f1f5f9;
-  --color-secondary-foreground: #0f172a;
-  --color-muted: #f1f5f9;
-  --color-muted-foreground: #64748b;
-  --color-accent: #ccfbf1;
-  --color-accent-foreground: #115e59;
-  --color-destructive: #dc2626;
+  --color-secondary: #131d33;
+  --color-secondary-foreground: #e2e8f0;
+  --color-muted: #111a2e;
+  --color-muted-foreground: #94a3b8;
+  --color-accent: #1d4ed8;
+  --color-accent-foreground: #dbeafe;
+  --color-destructive: #ef4444;
   --color-destructive-foreground: #ffffff;
-  --color-border: #e2e8f0;
-  --color-card: #ffffff;
-  --color-card-foreground: #0f172a;
+  --color-border: #1e2d4a;
+  --color-card: #0e1629;
+  --color-card-foreground: #f8fafc;
+}
+
+:root {
+  color-scheme: dark;
+  --rwn-bg: #080c16;
+  --rwn-surface: #0e1629;
+  --rwn-surface-2: #131e36;
+  --rwn-border: #1e2d4a;
+  --rwn-blue: #2563eb;
+  --rwn-blue-bright: #3b82f6;
+  --rwn-cyan: #38bdf8;
 }
 
 * {
@@ -26,22 +37,65 @@
 html {
   direction: rtl;
   font-family: var(--font-cairo), "Cairo", system-ui, sans-serif;
+  background-color: #080c16;
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--color-background);
-  color: var(--color-foreground);
+  background-color: #080c16;
+  color: #f8fafc;
   font-feature-settings: "kern" 1;
   -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -15%, rgba(37, 99, 235, 0.16), transparent 65%),
+    radial-gradient(ellipse 40% 35% at 10% 25%, rgba(56, 189, 248, 0.06), transparent 60%);
+  background-attachment: fixed;
 }
 
-/* Clean print styles for barcode cards, payment receipts, and PDF reports */
+/* Native select dropdown options legible on dark background */
+select option {
+  background-color: #0e1629;
+  color: #f8fafc;
+}
+
+/* Sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #080c16;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e2d4a;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2f4670;
+}
+
+/* Brand glow utilities */
+.rwn-glow {
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25), 0 14px 40px -12px rgba(37, 99, 235, 0.4);
+}
+.rwn-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(30, 45, 74, 0.35) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 45, 74, 0.35) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Clean white print styles for barcode cards, payment receipts, and PDF reports */
 @media print {
   .no-print {
     display: none !important;
   }
+  html,
   body {
+    color-scheme: light !important;
     background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
   }
   .print-only {
     display: block !important;
@@ -49,5 +103,18 @@ body {
   .print-break-avoid {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+  .print-surface {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+  table,
+  th,
+  td {
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    background: transparent !important;
   }
 }

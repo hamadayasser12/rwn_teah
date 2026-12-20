@@ -1,11 +1,17 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { hashPassword } from "@/lib/auth";
-import { logAudit, notifyAllSuperAdmins } from "@/lib/audit";
+import {
+  createUserSession,
+  hashPassword,
+  setSessionCookie,
+} from "@/lib/auth";
+import { createNotification, logAudit, notifyAllSuperAdmins } from "@/lib/audit";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import { generateTenantSlug } from "@/lib/utils";
+import { generateLicenseKey, generateTenantSlug } from "@/lib/utils";
 import { registerTeacherSchema } from "@/lib/validations";
 import { verifyUploadToken } from "@/lib/server-secret";
+
+export const FREE_TRIAL_DAYS = 3;
 
 export async function POST(request: Request) {
   try {
@@ -32,7 +38,8 @@ export async function POST(request: Request) {
     }
 
     const data = parsed.data;
-    const uploadToken = typeof body.avatarUploadToken === "string" ? body.avatarUploadToken : null;
+    const uploadToken =
+      typeof body.avatarUploadToken === "string" ? body.avatarUploadToken : null;
 
     // Check existing email or phone
     const existingUser = await prisma.user.findFirst({
@@ -76,11 +83,28 @@ export async function POST(request: Request) {
         );
       }
       resolvedAvatarFileId = file.id;
-      resolvedAvatarUrl = file.access === "PRIVATE" ? `/api/files/${file.id}` : file.blobUrl;
+      resolvedAvatarUrl = file.blobUrl.startsWith("https://")
+        ? file.access === "PRIVATE"
+          ? `/api/files/${file.id}`
+          : file.blobUrl
+        : `/api/files/${file.id}`;
     }
 
     const passwordHash = await hashPassword(data.password);
     const tenantSlug = generateTenantSlug(data.centerName);
+
+    // Fetch BASIC package (fallback to first active package) to power the 3-day free trial features
+    const trialPackage =
+      (await prisma.package.findUnique({ where: { code: "BASIC" } })) ||
+      (await prisma.package.findFirst({
+        where: { isActive: true },
+        orderBy: { sortOrder: "asc" },
+      }));
+
+    const startsAt = new Date();
+    const expiresAt = new Date(
+      startsAt.getTime() + FREE_TRIAL_DAYS * 24 * 60 * 60 * 1000
+    );
 
     const created = await prisma.$transaction(async (tx) => {
       const user = await tx.user.create({
@@ -98,7 +122,7 @@ export async function POST(request: Request) {
         data: {
           name: data.centerName,
           slug: tenantSlug,
-          status: "PENDING",
+          status: "ACTIVE",
         },
       });
 
@@ -106,7 +130,8 @@ export async function POST(request: Request) {
         data: {
           userId: user.id,
           tenantId: tenant.id,
-          status: "PENDING_APPROVAL",
+          status: "APPROVED",
+          approvedAt: startsAt,
           allowResubmission: true,
         },
       });
@@ -144,7 +169,9 @@ export async function POST(request: Request) {
         data: {
           teacherId: teacher.id,
           tenantId: tenant.id,
-          status: "PENDING_APPROVAL",
+          status: "APPROVED",
+          reviewedAt: startsAt,
+          adminNotes: "تم تفعيل التجربة المجانية لمدة ٣ أيام تلقائياً",
           snapshotJson: {
             fullName: data.fullName,
             phone: data.phone,
@@ -157,17 +184,92 @@ export async function POST(request: Request) {
             centerAddress: data.centerAddress,
             bio: data.bio || null,
             avatarUrl: resolvedAvatarUrl,
+            trialDays: FREE_TRIAL_DAYS,
           },
         },
       });
 
-      return { user, tenant, teacher, profile, registrationRequest };
+      let subscription = null;
+      let license = null;
+      if (trialPackage) {
+        subscription = await tx.subscription.create({
+          data: {
+            tenantId: tenant.id,
+            teacherId: teacher.id,
+            packageId: trialPackage.id,
+            status: "ACTIVE",
+            priceEgp: 0,
+            startsAt,
+            expiresAt,
+            maxDevices: Math.max(2, trialPackage.maxDevices),
+            maxStudents: Math.min(100, trialPackage.maxStudents),
+            enabledAddonKeys: [],
+            notes: "TRIAL_3_DAYS",
+          },
+        });
+
+        license = await tx.license.create({
+          data: {
+            tenantId: tenant.id,
+            teacherId: teacher.id,
+            subscriptionId: subscription.id,
+            licenseKey: generateLicenseKey(),
+            status: "ACTIVE",
+            maxDevices: Math.max(2, trialPackage.maxDevices),
+            issuedAt: startsAt,
+            expiresAt,
+          },
+        });
+      }
+
+      return { user, tenant, teacher, profile, registrationRequest, subscription, license };
+    });
+
+    // Auto sign-in the teacher so they start their 3-day free trial immediately!
+    const deviceFingerprint =
+      typeof body.deviceFingerprint === "string" && body.deviceFingerprint.trim()
+        ? body.deviceFingerprint.trim().slice(0, 120)
+        : undefined;
+
+    let deviceId: string | null = null;
+    if (deviceFingerprint && created.license) {
+      const device = await prisma.device.create({
+        data: {
+          tenantId: created.tenant.id,
+          teacherId: created.teacher.id,
+          licenseId: created.license.id,
+          deviceFingerprint,
+          deviceName: "متصفح الويب",
+          platform: "WEB",
+          status: "ACTIVE",
+        },
+      });
+      deviceId = device.id;
+    }
+
+    const session = await createUserSession({
+      userId: created.user.id,
+      role: "TEACHER",
+      tenantId: created.tenant.id,
+      deviceId,
+      ipAddress: ip,
+      userAgent: request.headers.get("user-agent"),
+    });
+    await setSessionCookie(session.token, session.expiresAt);
+
+    await createNotification({
+      userId: created.user.id,
+      tenantId: created.tenant.id,
+      type: "TRIAL_ACTIVATED",
+      title: "أهلاً بيك في عرض التجربة المجانية (٣ أيام)!",
+      body: "حسابك اتفعّل فوراً مجاناً لمدة ٣ أيام بكل المميزات الأساسية. جرّب إضافة طلابك والحضور بالباركود دلوقتي!",
+      linkUrl: "/dashboard",
     });
 
     await logAudit({
       actorUserId: created.user.id,
       tenantId: created.tenant.id,
-      action: "TEACHER_REGISTERED",
+      action: "TEACHER_REGISTERED_TRIAL",
       entityType: "TeacherRegistrationRequest",
       entityId: created.registrationRequest.id,
       ipAddress: ip,
@@ -176,14 +278,16 @@ export async function POST(request: Request) {
         email: data.email,
         centerName: data.centerName,
         subject: data.subject,
+        trialDays: FREE_TRIAL_DAYS,
+        expiresAt: expiresAt.toISOString(),
       },
     });
 
     await notifyAllSuperAdmins({
-      type: "NEW_TEACHER_REQUEST",
-      title: "طلب تسجيل مدرس جديد",
-      body: `قدم أ/ ${data.fullName} (${data.subject} - ${data.centerName}) طلب تسجيل جديد ومستني مراجعتك.`,
-      linkUrl: "/admin/teacher-requests",
+      type: "NEW_TRIAL_TEACHER",
+      title: "مدرس جديد بدأ التجربة المجانية (٣ أيام)",
+      body: `سجّل أ/ ${data.fullName} (${data.subject} - ${data.centerName}) وبدأ تجربته المجانية لمدة ٣ أيام.`,
+      linkUrl: "/admin/teachers",
       metadata: {
         teacherId: created.teacher.id,
         requestId: created.registrationRequest.id,
@@ -193,11 +297,16 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         ok: true,
-        status: "PENDING_APPROVAL",
+        status: "APPROVED",
+        isTrial: true,
+        trialDays: FREE_TRIAL_DAYS,
+        expiresAt: expiresAt.toISOString(),
+        redirectTo: "/dashboard",
+        token: session.token,
         teacherId: created.teacher.id,
         requestId: created.registrationRequest.id,
         message:
-          "تم استلام طلب تسجيلك بنجاح.\nحسابك دلوقتي تحت مراجعة إدارة RWN Tech.\nهنبلغك أول ما يتم قبول طلبك.",
+          "مبروك! حسابك اتفعّل فوراً لمدة ٣ أيام مجاناً.\nتقدر تبدأ استخدام RWN Teacher OS دلوقتي بكل المميزات.",
       },
       { status: 201 }
     );

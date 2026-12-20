@@ -154,6 +154,9 @@ export interface AuthContext {
       maxStudents: number;
       enabledFeatures: string[];
       enabledAddons: string[];
+      notes: string | null;
+      isTrial: boolean;
+      trialDaysLeft: number | null;
     } | null;
   } | null;
   deviceId: string | null;
@@ -311,20 +314,33 @@ export async function getAuthContext(request?: Request): Promise<AuthContext | n
           }
         : null,
       subscription: latestSub
-        ? {
-            id: latestSub.id,
-            status: latestSub.status,
-            packageId: latestSub.packageId,
-            packageCode: latestSub.package.code,
-            packageNameAr: latestSub.package.nameAr,
-            priceEgp: latestSub.priceEgp,
-            startsAt: latestSub.startsAt,
-            expiresAt: latestSub.expiresAt,
-            maxDevices: latestSub.maxDevices,
-            maxStudents: latestSub.maxStudents,
-            enabledFeatures,
-            enabledAddons,
-          }
+        ? (() => {
+            const isTrial =
+              latestSub.notes === "TRIAL_3_DAYS" ||
+              (latestSub.priceEgp === 0 &&
+                latestSub.notes?.includes("TRIAL") === true);
+            const msLeft = latestSub.expiresAt.getTime() - Date.now();
+            const trialDaysLeft = isTrial
+              ? Math.max(0, Math.ceil(msLeft / (1000 * 60 * 60 * 24)))
+              : null;
+            return {
+              id: latestSub.id,
+              status: latestSub.status,
+              packageId: latestSub.packageId,
+              packageCode: latestSub.package.code,
+              packageNameAr: isTrial ? "تجربة مجانية (٣ أيام)" : latestSub.package.nameAr,
+              priceEgp: latestSub.priceEgp,
+              startsAt: latestSub.startsAt,
+              expiresAt: latestSub.expiresAt,
+              maxDevices: latestSub.maxDevices,
+              maxStudents: latestSub.maxStudents,
+              enabledFeatures,
+              enabledAddons,
+              notes: latestSub.notes,
+              isTrial,
+              trialDaysLeft,
+            };
+          })()
         : null,
     };
   }
@@ -511,8 +527,11 @@ export async function requireApprovedTeacher(
       ok: false,
       response: NextResponse.json(
         {
-          error: "اشتراكك انتهى أو غير مفعل حالياً. تواصل مع إدارة RWN Tech للتجديد.",
+          error: sub?.isTrial
+            ? "خلصت فترة التجربة المجانية (٣ أيام). تواصل مع إدارة RWN Tech لتفعيل باقتك وتكمل شغل بكل بياناتك المحفوظة."
+            : "اشتراكك انتهى أو غير مفعل حالياً. تواصل مع إدارة RWN Tech للتجديد.",
           code: "SUBSCRIPTION_EXPIRED",
+          isTrialExpired: sub?.isTrial ?? false,
         },
         { status: 403 }
       ),

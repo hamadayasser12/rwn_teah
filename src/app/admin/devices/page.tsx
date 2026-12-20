@@ -100,10 +100,10 @@ export default function AdminDevicesPage() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
+          <h1 className="text-2xl font-extrabold text-white">
             إدارة الأجهزة والتراخيص
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-400">
             تسجيل، حظر، إلغاء تفعيل، أو استبدال أجهزة المدرسين على الويب وويندوز.
           </p>
         </div>
@@ -119,7 +119,7 @@ export default function AdminDevicesPage() {
       </div>
 
       {feedback ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">
+        <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-3 text-sm font-bold text-emerald-300">
           {feedback}
         </div>
       ) : null}
@@ -127,7 +127,7 @@ export default function AdminDevicesPage() {
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-right">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
+            <thead className="bg-[#0a1122] border-b border-[#1e2d4a] text-xs font-bold text-slate-300">
               <tr>
                 <th className="px-4 py-3">الجهاز</th>
                 <th className="px-4 py-3">المدرس</th>
@@ -137,35 +137,35 @@ export default function AdminDevicesPage() {
                 <th className="px-4 py-3 text-left">إجراءات</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#1e2d4a]">
               {devices.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-slate-500">
+                  <td colSpan={6} className="p-8 text-center text-slate-400">
                     مفيش أجهزة مسجلة حالياً.
                   </td>
                 </tr>
               ) : (
                 devices.map((d) => (
-                  <tr key={d.id} className="hover:bg-slate-50/70">
+                  <tr key={d.id} className="hover:bg-[#0a1122]/80">
                     <td className="px-4 py-3">
-                      <div className="font-bold text-slate-900 flex items-center gap-2">
+                      <div className="font-bold text-white flex items-center gap-2">
                         <Laptop className="h-4 w-4 text-slate-400" />
                         {d.deviceName}
                       </div>
-                      <code dir="ltr" className="text-[11px] text-slate-500">
+                      <code dir="ltr" className="text-[11px] text-slate-400">
                         {d.deviceFingerprint}
                       </code>
                     </td>
                     <td className="px-4 py-3 text-xs">
                       <div className="font-bold">{d.teacher.profile?.fullName}</div>
-                      <div className="text-slate-500">
+                      <div className="text-slate-400">
                         {d.teacher.profile?.centerName}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-xs">
                       {d.platform === "WINDOWS_DESKTOP" ? "ويندوز ديسكتوب" : "ويب"}
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-500">
+                    <td className="px-4 py-3 text-xs text-slate-400">
                       {formatArDateTime(d.lastSeenAt)}
                     </td>
                     <td className="px-4 py-3">

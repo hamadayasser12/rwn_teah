@@ -195,16 +195,16 @@ export default function AdminTeacherRequestsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">
+        <h1 className="text-2xl font-extrabold text-white">
           طلبات تسجيل المدرسين
         </h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-400">
           راجع كل طلب تسجيل جديد، ووافق عليه مع تخصيص الباقة وعدد الأجهزة، أو اطلب بيانات إضافية، أو ارفض الطلب.
         </p>
       </div>
 
       {feedback ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">
+        <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-3 text-sm font-bold text-emerald-300">
           {feedback}
         </div>
       ) : null}
@@ -236,7 +236,7 @@ export default function AdminTeacherRequestsPage() {
       <div className="space-y-4">
         {requests.length === 0 ? (
           <Card>
-            <CardContent className="p-10 text-center text-sm text-slate-500">
+            <CardContent className="p-10 text-center text-sm text-slate-400">
               مفيش طلبات تسجيل في الحالة المختارة حالياً.
             </CardContent>
           </Card>
@@ -252,17 +252,17 @@ export default function AdminTeacherRequestsPage() {
                       <img
                         src={p.avatarUrl}
                         alt={p.fullName}
-                        className="h-16 w-16 shrink-0 rounded-2xl object-cover border border-slate-200"
+                        className="h-16 w-16 shrink-0 rounded-2xl object-cover border border-[#1e2d4a]"
                       />
                     ) : (
-                      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-xl font-extrabold text-indigo-700">
+                      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-blue-600/20 text-xl font-extrabold text-blue-300">
                         {p?.fullName?.slice(0, 1) || "م"}
                       </div>
                     )}
 
                     <div className="space-y-1 text-sm">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base font-extrabold text-slate-900">
+                        <h3 className="text-base font-extrabold text-white">
                           {p?.fullName}
                         </h3>
                         <Badge
@@ -277,21 +277,21 @@ export default function AdminTeacherRequestsPage() {
                           {TEACHER_STATUS_LABELS[req.status] || req.status}
                         </Badge>
                       </div>
-                      <div className="text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+                      <div className="text-xs text-slate-300 flex flex-wrap gap-x-4 gap-y-1">
                         <span>الموبايل: <strong dir="ltr">{p?.phone}</strong></span>
                         <span>البريد: <strong dir="ltr">{p?.email}</strong></span>
                       </div>
-                      <div className="text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+                      <div className="text-xs text-slate-300 flex flex-wrap gap-x-4 gap-y-1">
                         <span>السنتر: <strong>{p?.centerName}</strong></span>
                         <span>المادة: <strong>{p?.subject}</strong></span>
                         <span>المرحلة: <strong>{p?.educationalStage}</strong></span>
                       </div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-slate-400">
                         المكان: {p?.governorate} - {p?.city} ({p?.centerAddress}) • تاريخ الطلب:{" "}
                         {formatArDateTime(req.submittedAt)}
                       </div>
                       {p?.bio ? (
-                        <p className="text-xs text-slate-500 italic pt-0.5">
+                        <p className="text-xs text-slate-400 italic pt-0.5">
                           &ldquo;{p.bio}&rdquo;
                         </p>
                       ) : null}

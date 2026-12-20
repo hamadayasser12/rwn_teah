@@ -123,8 +123,8 @@ export default function GroupsPage() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">المجموعات</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-extrabold text-white">المجموعات</h1>
+          <p className="text-sm text-slate-400">
             إدارة المجموعات، المواعيد، أسعار الاشتراكات، ونسب الحضور والتحصيل.
           </p>
         </div>
@@ -135,7 +135,7 @@ export default function GroupsPage() {
       </div>
 
       {feedback ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+        <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-3 text-sm font-semibold text-emerald-300">
           {feedback}
         </div>
       ) : null}
@@ -143,15 +143,15 @@ export default function GroupsPage() {
       {loading ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-48 animate-pulse rounded-2xl bg-slate-200/70" />
+            <div key={i} className="h-48 animate-pulse rounded-2xl bg-[#16223d]" />
           ))}
         </div>
       ) : groups.length === 0 ? (
         <Card>
           <CardContent className="p-10 text-center space-y-3">
             <Layers className="mx-auto h-10 w-10 text-slate-400" />
-            <div className="font-bold text-slate-800">لسه معملتش أي مجموعة</div>
-            <p className="text-sm text-slate-500">
+            <div className="font-bold text-slate-100">لسه معملتش أي مجموعة</div>
+            <p className="text-sm text-slate-400">
               اعمل أول مجموعة وحدد مواعيدها وسعر الاشتراك الشهري.
             </p>
             <Button onClick={openNew}>إنشاء أول مجموعة</Button>
@@ -165,7 +165,7 @@ export default function GroupsPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <CardTitle>{g.name}</CardTitle>
-                    <div className="text-xs text-slate-500 mt-0.5">{g.gradeLevel}</div>
+                    <div className="text-xs text-slate-400 mt-0.5">{g.gradeLevel}</div>
                   </div>
                   <Badge variant={g.isActive ? "success" : "secondary"}>
                     {g.isActive ? "نشطة" : "متوقفة"}
@@ -173,40 +173,40 @@ export default function GroupsPage() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-3 text-sm">
-                <div className="rounded-xl bg-slate-50 p-3 text-xs space-y-1">
+                <div className="rounded-xl bg-[#0a1122] p-3 text-xs space-y-1">
                   <div>
-                    <span className="text-slate-500">المواعيد:</span>{" "}
-                    <strong className="text-slate-800">{g.scheduleText}</strong>
+                    <span className="text-slate-400">المواعيد:</span>{" "}
+                    <strong className="text-slate-100">{g.scheduleText}</strong>
                   </div>
                   <div>
-                    <span className="text-slate-500">الاشتراك الشهري:</span>{" "}
-                    <strong className="text-teal-700">{formatEgp(g.monthlyFee)}</strong>
+                    <span className="text-slate-400">الاشتراك الشهري:</span>{" "}
+                    <strong className="text-blue-400">{formatEgp(g.monthlyFee)}</strong>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                  <div className="rounded-lg bg-teal-50 p-2">
-                    <div className="text-slate-500">الطلاب</div>
-                    <div className="font-extrabold text-teal-900">
+                  <div className="rounded-lg bg-blue-500/15 p-2">
+                    <div className="text-slate-400">الطلاب</div>
+                    <div className="font-extrabold text-blue-200">
                       {formatArNumber(g.studentsCount)}
                     </div>
                   </div>
-                  <div className="rounded-lg bg-emerald-50 p-2">
-                    <div className="text-slate-500">الحضور</div>
-                    <div className="font-extrabold text-emerald-900">
+                  <div className="rounded-lg bg-emerald-500/12 p-2">
+                    <div className="text-slate-400">الحضور</div>
+                    <div className="font-extrabold text-emerald-200">
                       {formatArNumber(g.attendanceRate)}%
                     </div>
                   </div>
-                  <div className="rounded-lg bg-amber-50 p-2">
-                    <div className="text-slate-500">متأخرات</div>
-                    <div className="font-extrabold text-amber-900">
+                  <div className="rounded-lg bg-amber-500/12 p-2">
+                    <div className="text-slate-400">متأخرات</div>
+                    <div className="font-extrabold text-amber-200">
                       {formatEgp(g.totalRemaining)}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-slate-100 pt-3">
-                  <span className="inline-flex items-center gap-1 text-xs text-slate-500">
+                <div className="flex items-center justify-between border-t border-[#1e2d4a] pt-3">
+                  <span className="inline-flex items-center gap-1 text-xs text-slate-400">
                     <Users className="h-3.5 w-3.5" />
                     تحصيل: {formatEgp(g.totalPaid)}
                   </span>
@@ -217,7 +217,7 @@ export default function GroupsPage() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="text-red-600 hover:bg-red-50"
+                      className="text-rose-400 hover:bg-rose-500/12"
                       onClick={() => handleDelete(g.id)}
                     >
                       <Trash2 className="h-4 w-4" />

@@ -13,12 +13,12 @@ import {
   Menu,
   Package,
   ScrollText,
-  Shield,
   Users,
   X,
 } from "lucide-react";
 import { cn, formatArDateTime } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { RwnLogo } from "@/components/rwn-logo";
 
 const ADMIN_NAV = [
   { href: "/admin", label: "نظرة عامة", icon: LayoutDashboard },
@@ -94,10 +94,10 @@ export function AdminShell({
             href={item.href}
             onClick={() => setSidebarOpen(false)}
             className={cn(
-              "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors",
+              "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold transition-all",
               active
-                ? "bg-indigo-600 text-white shadow-xs"
-                : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                ? "bg-gradient-to-l from-blue-600 to-indigo-600 text-white shadow-[0_8px_22px_-8px_rgba(37,99,235,0.75)]"
+                : "text-slate-300 hover:bg-white/5 hover:text-white"
             )}
           >
             <item.icon className="h-5 w-5 shrink-0" />
@@ -109,25 +109,17 @@ export function AdminShell({
   );
 
   return (
-    <div className="min-h-screen bg-slate-100 flex">
+    <div className="min-h-screen bg-[#080c16] text-slate-50 flex">
       {/* Desktop Dark Admin Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 lg:right-0 bg-slate-900 text-white z-30">
-        <div className="flex items-center gap-3 border-b border-slate-800 px-5 py-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white">
-            <Shield className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="text-sm font-extrabold">RWN Tech Admin</div>
-            <div className="text-[11px] text-indigo-300 font-semibold">
-              لوحة التحكم الرئيسية
-            </div>
-          </div>
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 lg:right-0 border-l border-[#1e2d4a] bg-[#0b1120] z-30">
+        <div className="border-b border-[#1e2d4a] px-4 py-4">
+          <RwnLogo size="sm" subtitle="Super Admin Control" />
         </div>
         {renderLinks()}
-        <div className="border-t border-slate-800 p-4">
+        <div className="border-t border-[#1e2d4a] p-4">
           <Button
             variant="ghost"
-            className="w-full justify-start text-rose-300 hover:bg-slate-800 hover:text-rose-200"
+            className="w-full justify-start text-rose-400 hover:bg-rose-500/10 hover:text-rose-300"
             onClick={handleLogout}
           >
             <LogOut className="h-4 w-4" />
@@ -139,15 +131,15 @@ export function AdminShell({
       {/* Mobile Sidebar */}
       {sidebarOpen ? (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/60 lg:hidden"
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs lg:hidden"
           onClick={() => setSidebarOpen(false)}
         >
           <aside
-            className="fixed inset-y-0 right-0 flex w-72 flex-col bg-slate-900 text-white"
+            className="fixed inset-y-0 right-0 flex w-72 flex-col border-l border-[#1e2d4a] bg-[#0b1120]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
-              <span className="font-extrabold">RWN Tech Admin</span>
+            <div className="flex items-center justify-between border-b border-[#1e2d4a] px-4 py-4">
+              <RwnLogo size="sm" subtitle="Super Admin" />
               <button
                 type="button"
                 onClick={() => setSidebarOpen(false)}
@@ -157,10 +149,10 @@ export function AdminShell({
               </button>
             </div>
             {renderLinks()}
-            <div className="border-t border-slate-800 p-4">
+            <div className="border-t border-[#1e2d4a] p-4">
               <Button
                 variant="ghost"
-                className="w-full justify-start text-rose-300 hover:bg-slate-800"
+                className="w-full justify-start text-rose-400 hover:bg-rose-500/10"
                 onClick={handleLogout}
               >
                 <LogOut className="h-4 w-4" />
@@ -172,17 +164,17 @@ export function AdminShell({
       ) : null}
 
       <div className="flex-1 flex flex-col lg:pr-64 min-w-0">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-[#1e2d4a] bg-[#0b1120]/90 px-4 sm:px-6 backdrop-blur-lg">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-xl p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+              className="rounded-xl p-2 text-slate-300 hover:bg-white/5 lg:hidden cursor-pointer"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <span className="text-sm font-extrabold text-slate-900">
-              إدارة منصة RWN Teacher OS
+            <span className="text-sm font-extrabold text-white">
+              لوحة إدارة RWN Tech
             </span>
           </div>
 
@@ -194,40 +186,40 @@ export function AdminShell({
                   setNotifOpen((o) => !o);
                   if (!notifOpen) loadNotifications();
                 }}
-                className="relative rounded-xl p-2 text-slate-600 hover:bg-slate-100 cursor-pointer"
+                className="relative rounded-xl p-2 text-slate-300 hover:bg-white/5 hover:text-white cursor-pointer"
               >
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 ? (
-                  <span className="absolute top-1 left-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+                  <span className="absolute top-1 left-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-500 px-1 text-[10px] font-bold text-white">
                     {unreadCount}
                   </span>
                 ) : null}
               </button>
               {notifOpen ? (
-                <div className="absolute left-0 mt-2 w-80 rounded-2xl border border-slate-200 bg-white shadow-xl z-40">
-                  <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-                    <span className="text-sm font-bold">إشعارات الإدارة</span>
+                <div className="absolute left-0 mt-2 w-80 rounded-2xl border border-[#243554] bg-[#0e1629] shadow-2xl z-40">
+                  <div className="flex items-center justify-between border-b border-[#1e2d4a] px-4 py-3">
+                    <span className="text-sm font-bold text-white">إشعارات الإدارة</span>
                     {unreadCount > 0 ? (
                       <button
                         type="button"
                         onClick={markAllRead}
-                        className="text-xs font-semibold text-indigo-700 hover:underline cursor-pointer"
+                        className="text-xs font-semibold text-blue-400 hover:underline cursor-pointer"
                       >
                         تحديد كمقروء
                       </button>
                     ) : null}
                   </div>
-                  <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                  <div className="max-h-80 overflow-y-auto divide-y divide-[#1e2d4a]">
                     {notifications.length === 0 ? (
-                      <div className="p-6 text-center text-xs text-slate-500">
+                      <div className="p-6 text-center text-xs text-slate-400">
                         مفيش إشعارات جديدة
                       </div>
                     ) : (
                       notifications.map((n) => (
                         <div key={n.id} className="p-3.5 text-xs space-y-1">
-                          <div className="font-bold text-slate-900">{n.title}</div>
-                          <div className="text-slate-600">{n.body}</div>
-                          <div className="text-[11px] text-slate-400">
+                          <div className="font-bold text-white">{n.title}</div>
+                          <div className="text-slate-300">{n.body}</div>
+                          <div className="text-[11px] text-slate-500">
                             {formatArDateTime(n.createdAt)}
                           </div>
                         </div>
@@ -238,7 +230,7 @@ export function AdminShell({
               ) : null}
             </div>
 
-            <div className="rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-1.5 text-xs font-bold text-indigo-800">
+            <div className="rounded-xl bg-blue-500/15 border border-blue-500/35 px-3 py-1.5 text-xs font-bold text-blue-200">
               {adminName}
             </div>
           </div>

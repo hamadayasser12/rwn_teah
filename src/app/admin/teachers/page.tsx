@@ -164,14 +164,14 @@ export default function AdminTeachersPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">إدارة المدرسين</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="text-2xl font-extrabold text-white">إدارة المدرسين</h1>
+        <p className="text-sm text-slate-400">
           عرض كل المدرسين، عدد الطلاب، حالة الاشتراك، الأجهزة، إيقاف الحسابات وتغيير الباقات.
         </p>
       </div>
 
       {feedback ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">
+        <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-3 text-sm font-bold text-emerald-300">
           {feedback}
         </div>
       ) : null}
@@ -203,7 +203,7 @@ export default function AdminTeachersPage() {
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-right">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
+            <thead className="bg-[#0a1122] border-b border-[#1e2d4a] text-xs font-bold text-slate-300">
               <tr>
                 <th className="px-4 py-3">المدرس والسنتر</th>
                 <th className="px-4 py-3">الحالة</th>
@@ -213,10 +213,10 @@ export default function AdminTeachersPage() {
                 <th className="px-4 py-3 text-left">إجراءات</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#1e2d4a]">
               {teachers.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-slate-500">
+                  <td colSpan={6} className="p-8 text-center text-slate-400">
                     مفيش مدرسين مطابقين للبحث.
                   </td>
                 </tr>
@@ -225,7 +225,7 @@ export default function AdminTeachersPage() {
                   const sub = t.subscriptions[0];
                   const activeDevices = t.devices.filter((d) => d.status === "ACTIVE").length;
                   return (
-                    <tr key={t.id} className="hover:bg-slate-50/70">
+                    <tr key={t.id} className="hover:bg-[#0a1122]/80">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           {t.profile?.avatarUrl ? (
@@ -233,18 +233,18 @@ export default function AdminTeachersPage() {
                             <img
                               src={t.profile.avatarUrl}
                               alt={t.profile.fullName}
-                              className="h-10 w-10 rounded-full object-cover border border-slate-200"
+                              className="h-10 w-10 rounded-full object-cover border border-[#1e2d4a]"
                             />
                           ) : (
-                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600/20 font-bold text-blue-300">
                               {t.profile?.fullName?.slice(0, 1) || "م"}
                             </div>
                           )}
                           <div>
-                            <div className="font-bold text-slate-900">
+                            <div className="font-bold text-white">
                               {t.profile?.fullName}
                             </div>
-                            <div className="text-xs text-slate-500">
+                            <div className="text-xs text-slate-400">
                               {t.profile?.centerName} • {t.profile?.subject} •{" "}
                               <span dir="ltr">{t.profile?.phone}</span>
                             </div>
@@ -270,10 +270,10 @@ export default function AdminTeachersPage() {
                       <td className="px-4 py-3 text-xs">
                         {sub ? (
                           <>
-                            <div className="font-bold text-slate-800">
+                            <div className="font-bold text-slate-100">
                               {sub.package.nameAr} ({formatEgp(sub.priceEgp)})
                             </div>
-                            <div className="text-slate-500">
+                            <div className="text-slate-400">
                               ينتهي: {formatArDate(sub.expiresAt)}
                             </div>
                           </>

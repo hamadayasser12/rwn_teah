@@ -224,8 +224,8 @@ export default function StudentsPage() {
     <div className="space-y-5">
       <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">الطلاب</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-extrabold text-white">الطلاب</h1>
+          <p className="text-sm text-slate-400">
             إدارة بيانات الطلاب، كروت الباركود Code 128، واستيراد وتصدير Excel.
           </p>
         </div>
@@ -277,8 +277,8 @@ export default function StudentsPage() {
         <div
           className={`no-print rounded-xl border px-4 py-3 text-sm font-semibold ${
             feedback.type === "ok"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-red-200 bg-red-50 text-red-700"
+              ? "border-emerald-500/35 bg-emerald-500/12 text-emerald-300"
+              : "border-rose-500/35 bg-rose-500/12 text-rose-300"
           }`}
         >
           {feedback.text}
@@ -323,7 +323,7 @@ export default function StudentsPage() {
       <Card className="no-print overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-right">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
+            <thead className="bg-[#0a1122] border-b border-[#1e2d4a] text-xs font-bold text-slate-300">
               <tr>
                 <th className="px-4 py-3">الطالب</th>
                 <th className="px-4 py-3">الباركود</th>
@@ -334,29 +334,29 @@ export default function StudentsPage() {
                 <th className="px-4 py-3 text-left">إجراءات</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#1e2d4a]">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-slate-500">
+                  <td colSpan={7} className="p-8 text-center text-slate-400">
                     جاري تحميل الطلاب...
                   </td>
                 </tr>
               ) : students.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-slate-500">
+                  <td colSpan={7} className="p-8 text-center text-slate-400">
                     مفيش طلاب مطابقين للبحث حالياً.
                   </td>
                 </tr>
               ) : (
                 students.map((st) => (
-                  <tr key={st.id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3 font-bold text-slate-900">
+                  <tr key={st.id} className="hover:bg-[#0a1122]/80">
+                    <td className="px-4 py-3 font-bold text-white">
                       {st.fullName}
                     </td>
                     <td className="px-4 py-3">
                       <code
                         dir="ltr"
-                        className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-bold text-slate-800"
+                        className="rounded-lg bg-[#131e36] px-2 py-1 text-xs font-bold text-slate-100"
                       >
                         {st.barcode}
                       </code>
@@ -365,19 +365,19 @@ export default function StudentsPage() {
                       <div dir="ltr" className="text-right font-semibold">
                         {st.phone}
                       </div>
-                      <div dir="ltr" className="text-right text-slate-500">
+                      <div dir="ltr" className="text-right text-slate-400">
                         ولي الأمر: {st.guardianPhone}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-xs">
-                      <div className="font-semibold text-slate-800">
+                      <div className="font-semibold text-slate-100">
                         {st.gradeLevel}
                       </div>
-                      <div className="text-teal-700">
+                      <div className="text-blue-400">
                         {st.group?.name || "بدون مجموعة"}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-500">
+                    <td className="px-4 py-3 text-xs text-slate-400">
                       {formatArDate(st.enrolledAt)}
                     </td>
                     <td className="px-4 py-3">
@@ -422,7 +422,7 @@ export default function StudentsPage() {
                           title={st.status === "ARCHIVED" ? "استعادة" : "أرشفة"}
                         >
                           {st.status === "ARCHIVED" ? (
-                            <RotateCcw className="h-4 w-4 text-emerald-600" />
+                            <RotateCcw className="h-4 w-4 text-emerald-400" />
                           ) : (
                             <Archive className="h-4 w-4 text-amber-600" />
                           )}
@@ -531,61 +531,61 @@ export default function StudentsPage() {
       >
         {profileDetail ? (
           <div className="space-y-5">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-[#1e2d4a] bg-[#0a1122] p-4">
               <div className="space-y-1 text-sm">
                 <div>
-                  <span className="text-slate-500">الصف الدراسي:</span>{" "}
+                  <span className="text-slate-400">الصف الدراسي:</span>{" "}
                   <strong>{profileDetail.gradeLevel}</strong>
                 </div>
                 <div>
-                  <span className="text-slate-500">المجموعة:</span>{" "}
+                  <span className="text-slate-400">المجموعة:</span>{" "}
                   <strong>{profileDetail.group?.name || "بدون مجموعة"}</strong>
                 </div>
                 <div>
-                  <span className="text-slate-500">الموبايل:</span>{" "}
+                  <span className="text-slate-400">الموبايل:</span>{" "}
                   <strong dir="ltr">{profileDetail.phone}</strong>
                 </div>
                 <div>
-                  <span className="text-slate-500">ولي الأمر:</span>{" "}
+                  <span className="text-slate-400">ولي الأمر:</span>{" "}
                   <strong dir="ltr">{profileDetail.guardianPhone}</strong>
                 </div>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-2 text-center">
+              <div className="rounded-xl border border-[#26385b] bg-white p-2 text-center">
                 <BarcodeSvg value={profileDetail.barcode} height={46} width={1.4} />
               </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3 text-center">
-              <div className="rounded-xl bg-emerald-50 p-3">
-                <div className="text-xs text-emerald-700">سجل الحضور</div>
-                <div className="text-xl font-extrabold text-emerald-900">
+              <div className="rounded-xl bg-emerald-500/12 p-3">
+                <div className="text-xs text-emerald-400">سجل الحضور</div>
+                <div className="text-xl font-extrabold text-emerald-200">
                   {profileDetail.attendance.length}
                 </div>
               </div>
-              <div className="rounded-xl bg-teal-50 p-3">
-                <div className="text-xs text-teal-700">المدفوعات</div>
-                <div className="text-xl font-extrabold text-teal-900">
+              <div className="rounded-xl bg-blue-500/15 p-3">
+                <div className="text-xs text-blue-400">المدفوعات</div>
+                <div className="text-xl font-extrabold text-blue-200">
                   {profileDetail.payments.length}
                 </div>
               </div>
-              <div className="rounded-xl bg-sky-50 p-3">
-                <div className="text-xs text-sky-700">الامتحانات</div>
-                <div className="text-xl font-extrabold text-sky-900">
+              <div className="rounded-xl bg-sky-500/12 p-3">
+                <div className="text-xs text-sky-400">الامتحانات</div>
+                <div className="text-xl font-extrabold text-sky-200">
                   {profileDetail.examResults.length}
                 </div>
               </div>
             </div>
 
             <div>
-              <h3 className="mb-2 text-sm font-bold text-slate-900">آخر الحضور</h3>
+              <h3 className="mb-2 text-sm font-bold text-white">آخر الحضور</h3>
               {profileDetail.attendance.length === 0 ? (
-                <p className="text-xs text-slate-500">مفيش حضور مسجل لسه.</p>
+                <p className="text-xs text-slate-400">مفيش حضور مسجل لسه.</p>
               ) : (
                 <div className="space-y-1.5">
                   {profileDetail.attendance.slice(0, 6).map((a) => (
                     <div
                       key={a.id}
-                      className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs"
+                      className="flex items-center justify-between rounded-lg bg-[#0a1122] px-3 py-2 text-xs"
                     >
                       <span>{a.lesson.title}</span>
                       <Badge variant="success">
@@ -598,15 +598,15 @@ export default function StudentsPage() {
             </div>
 
             <div>
-              <h3 className="mb-2 text-sm font-bold text-slate-900">آخر المدفوعات</h3>
+              <h3 className="mb-2 text-sm font-bold text-white">آخر المدفوعات</h3>
               {profileDetail.payments.length === 0 ? (
-                <p className="text-xs text-slate-500">مفيش مدفوعات مسجلة.</p>
+                <p className="text-xs text-slate-400">مفيش مدفوعات مسجلة.</p>
               ) : (
                 <div className="space-y-1.5">
                   {profileDetail.payments.slice(0, 6).map((p) => (
                     <div
                       key={p.id}
-                      className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs"
+                      className="flex items-center justify-between rounded-lg bg-[#0a1122] px-3 py-2 text-xs"
                     >
                       <span>
                         شهر {p.billingMonth} — مدفوع {formatEgp(p.amountPaid)} (متبقي{" "}
@@ -622,15 +622,15 @@ export default function StudentsPage() {
             </div>
 
             <div>
-              <h3 className="mb-2 text-sm font-bold text-slate-900">نتائج الامتحانات</h3>
+              <h3 className="mb-2 text-sm font-bold text-white">نتائج الامتحانات</h3>
               {profileDetail.examResults.length === 0 ? (
-                <p className="text-xs text-slate-500">مفيش امتحانات مسجلة.</p>
+                <p className="text-xs text-slate-400">مفيش امتحانات مسجلة.</p>
               ) : (
                 <div className="space-y-1.5">
                   {profileDetail.examResults.slice(0, 6).map((r) => (
                     <div
                       key={r.id}
-                      className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs"
+                      className="flex items-center justify-between rounded-lg bg-[#0a1122] px-3 py-2 text-xs"
                     >
                       <span>{r.exam.title}</span>
                       <span className="font-bold">
@@ -648,11 +648,11 @@ export default function StudentsPage() {
 
       {/* Printable Barcode Cards Sheet */}
       {printCardsOpen ? (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-white p-6">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#080c16] p-6">
           <div className="no-print mb-6 flex items-center justify-between border-b pb-4">
             <div>
               <h2 className="text-xl font-extrabold">طباعة كروت الباركود Code 128</h2>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-400">
                 عدد الكروت الجاهزة للطباعة: {students.length}
               </p>
             </div>
@@ -670,13 +670,13 @@ export default function StudentsPage() {
             {students.map((st) => (
               <div
                 key={st.id}
-                className="print-break-avoid flex flex-col items-center rounded-2xl border-2 border-slate-300 p-4 text-center"
+                className="print-break-avoid print-surface flex flex-col items-center rounded-2xl border-2 border-slate-300 bg-white text-slate-900 p-4 text-center"
               >
-                <div className="text-xs font-bold text-teal-700">RWN Teacher OS</div>
+                <div className="text-xs font-bold text-blue-700">RWN Teacher OS</div>
                 <div className="mt-1 text-base font-extrabold text-slate-900">
                   {st.fullName}
                 </div>
-                <div className="text-xs text-slate-500">
+                <div className="text-xs text-slate-600">
                   {st.gradeLevel} • {st.group?.name || "عام"}
                 </div>
                 <div className="mt-2">

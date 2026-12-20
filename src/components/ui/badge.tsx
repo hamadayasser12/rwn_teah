@@ -3,17 +3,17 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
+  "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold",
   {
     variants: {
       variant: {
-        default: "bg-teal-50 text-teal-800 border border-teal-200",
-        success: "bg-emerald-50 text-emerald-800 border border-emerald-200",
-        warning: "bg-amber-50 text-amber-800 border border-amber-200",
-        danger: "bg-red-50 text-red-800 border border-red-200",
-        info: "bg-sky-50 text-sky-800 border border-sky-200",
-        secondary: "bg-slate-100 text-slate-700 border border-slate-200",
-        purple: "bg-violet-50 text-violet-800 border border-violet-200",
+        default: "bg-blue-500/15 text-blue-300 border border-blue-500/30",
+        success: "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30",
+        warning: "bg-amber-500/15 text-amber-300 border border-amber-500/30",
+        danger: "bg-rose-500/15 text-rose-300 border border-rose-500/30",
+        info: "bg-sky-500/15 text-sky-300 border border-sky-500/30",
+        secondary: "bg-slate-800/80 text-slate-300 border border-slate-700/80",
+        purple: "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30",
       },
     },
     defaultVariants: {

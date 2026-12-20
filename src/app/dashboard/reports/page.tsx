@@ -65,8 +65,8 @@ export default function ReportsPage() {
     <div className="space-y-5">
       <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">التقارير</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-extrabold text-white">التقارير</h1>
+          <p className="text-sm text-slate-400">
             استخرج تقارير الحضور، الطلاب، المدفوعات، المتأخرات، الامتحانات، والمجموعات بصيغة Excel أو PDF.
           </p>
         </div>
@@ -116,18 +116,18 @@ export default function ReportsPage() {
 
       {/* Printable Report Sheet */}
       {loading || !report ? (
-        <div className="h-64 animate-pulse rounded-2xl bg-slate-200/70" />
+        <div className="h-64 animate-pulse rounded-2xl bg-[#16223d]" />
       ) : (
         <Card className="overflow-hidden">
-          <CardHeader className="border-b border-slate-100 bg-slate-50/70">
+          <CardHeader className="border-b border-[#1e2d4a] bg-[#0a1122]/80">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <div className="flex items-center gap-2 text-teal-700 text-xs font-bold">
+                <div className="flex items-center gap-2 text-blue-400 text-xs font-bold">
                   <FileBarChart2 className="h-4 w-4" />
                   RWN Teacher OS — {report.centerName}
                 </div>
                 <CardTitle className="mt-1 text-xl">{report.title}</CardTitle>
-                <div className="text-xs text-slate-500 mt-1">
+                <div className="text-xs text-slate-400 mt-1">
                   المدرس: {report.teacherName} • تاريخ الإصدار:{" "}
                   {formatArDateTime(report.generatedAt)}
                 </div>
@@ -139,10 +139,10 @@ export default function ReportsPage() {
                 {Object.entries(report.summary).map(([k, v]) => (
                   <div
                     key={k}
-                    className="rounded-xl border border-slate-200 bg-white px-4 py-2.5"
+                    className="rounded-xl border border-[#1e2d4a] bg-[#0e1629] px-4 py-2.5"
                   >
-                    <div className="text-xs text-slate-500">{k}</div>
-                    <div className="text-lg font-extrabold text-slate-900">{v}</div>
+                    <div className="text-xs text-slate-400">{k}</div>
+                    <div className="text-lg font-extrabold text-white">{v}</div>
                   </div>
                 ))}
               </div>
@@ -151,13 +151,13 @@ export default function ReportsPage() {
 
           <CardContent className="p-0">
             {report.rows.length === 0 ? (
-              <div className="p-10 text-center text-sm text-slate-500">
+              <div className="p-10 text-center text-sm text-slate-400">
                 مفيش بيانات في التقرير ده حالياً.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-xs sm:text-sm text-right">
-                  <thead className="bg-slate-50 border-b border-slate-200 font-bold text-slate-700">
+                  <thead className="bg-[#0a1122] border-b border-[#1e2d4a] font-bold text-slate-200">
                     <tr>
                       {columns.map((col) => (
                         <th key={col} className="px-4 py-3 whitespace-nowrap">
@@ -166,9 +166,9 @@ export default function ReportsPage() {
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#1e2d4a]">
                     {report.rows.map((row, idx) => (
-                      <tr key={idx} className="hover:bg-slate-50/60">
+                      <tr key={idx} className="hover:bg-[#0a1122]/70">
                         {columns.map((col) => (
                           <td key={col} className="px-4 py-2.5 whitespace-nowrap">
                             {row[col]}

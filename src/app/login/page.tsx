@@ -3,7 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, GraduationCap, LogIn } from "lucide-react";
+import { ArrowRight, Gift, LogIn } from "lucide-react";
+import { RwnLogo } from "@/components/rwn-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -67,42 +68,44 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-slate-50 to-teal-50/40 p-4">
-      <div className="w-full max-w-md space-y-5">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#080c16] p-4 relative overflow-hidden">
+      <div className="pointer-events-none fixed inset-0 rwn-grid-bg opacity-30" />
+      <div className="pointer-events-none fixed -top-32 left-1/2 -translate-x-1/2 h-[380px] w-[620px] rounded-full bg-blue-600/20 blur-[110px]" />
+
+      <div className="relative z-10 w-full max-w-md space-y-5">
         <div className="flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-teal-700"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-400 hover:text-blue-400 transition-colors"
           >
             <ArrowRight className="h-4 w-4" />
             الرئيسية
           </Link>
-          <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-white">
-              <GraduationCap className="h-5 w-5" />
-            </div>
-            <span className="text-base font-extrabold text-slate-900">
-              RWN Teacher OS
-            </span>
-          </div>
+          <RwnLogo size="sm" subtitle="RWN Tech" />
         </div>
 
-        <Card className="shadow-md">
-          <CardHeader className="text-center pb-2">
+        <Card className="border-blue-500/25 rwn-glow">
+          <CardHeader className="text-center pb-2 space-y-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/rwn-logo.png"
+              alt="RWN Tech"
+              className="mx-auto h-16 w-16 rounded-2xl border border-blue-500/35 object-cover shadow-lg shadow-blue-600/25"
+            />
             <CardTitle className="text-2xl">تسجيل الدخول</CardTitle>
             <CardDescription>أهلاً بيك في RWN Teacher OS</CardDescription>
           </CardHeader>
           <CardContent className="p-6">
             <form onSubmit={handleSubmit} className="space-y-4">
               {error ? (
-                <div className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm font-semibold text-red-700 space-y-2">
+                <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3.5 text-sm font-semibold text-rose-300 space-y-2">
                   <div>{error}</div>
                   {(errorCode === "PENDING_APPROVAL" ||
                     errorCode === "NEEDS_INFORMATION" ||
                     errorCode === "ACCOUNT_REJECTED") && (
                     <Link
                       href="/register/status"
-                      className="inline-block text-xs underline text-teal-800"
+                      className="inline-block text-xs underline text-blue-300"
                     >
                       اضغط هنا لمتابعة حالة طلبك أو تحديث البيانات
                     </Link>
@@ -145,13 +148,14 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            <div className="mt-6 border-t border-slate-100 pt-4 text-center text-sm text-slate-600">
+            <div className="mt-6 border-t border-[#1e2d4a] pt-4 text-center text-sm text-slate-400">
               لسه معندكش حساب؟{" "}
               <Link
                 href="/register"
-                className="font-bold text-teal-700 hover:underline"
+                className="inline-flex items-center gap-1 font-extrabold text-blue-400 hover:text-blue-300 hover:underline"
               >
-                سجّل كمدرس جديد
+                <Gift className="h-3.5 w-3.5" />
+                ابدأ ٣ أيام مجاناً
               </Link>
             </div>
           </CardContent>

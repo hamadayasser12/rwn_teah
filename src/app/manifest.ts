@@ -2,18 +2,18 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "RWN Teacher OS — نظام إدارة المدرسين",
+    name: "RWN Teacher OS — RWN Tech",
     short_name: "RWN Teacher",
     description:
-      "منصة مصرية متكاملة من RWN Tech لإدارة الطلاب والمجموعات والحضور بالباركود والمدفوعات والامتحانات.",
+      "منصة RWN Tech المتكاملة لإدارة الطلاب والمجموعات والحضور بالباركود والمدفوعات والامتحانات — تجربة مجانية ٣ أيام.",
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
     dir: "rtl",
     lang: "ar-EG",
-    background_color: "#f8fafc",
-    theme_color: "#0f766e",
+    background_color: "#080c16",
+    theme_color: "#080c16",
     icons: [
       {
         src: "/icons/icon-192.png",

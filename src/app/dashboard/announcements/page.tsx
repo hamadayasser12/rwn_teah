@@ -109,16 +109,16 @@ export default function TeacherAnnouncementsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">
+        <h1 className="text-2xl font-extrabold text-white">
           إعلانات ومميزات RWN Tech
         </h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-400">
           اكتشف أحدث الإضافات والمميزات المدفوعة والعروض الحصرية المخصصة لباقتك.
         </p>
       </div>
 
       {feedback ? (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-3 text-sm font-bold text-emerald-300">
           <CheckCircle2 className="h-5 w-5 shrink-0" />
           <span>{feedback}</span>
         </div>
@@ -128,8 +128,8 @@ export default function TeacherAnnouncementsPage() {
         <Card>
           <CardContent className="p-10 text-center space-y-2">
             <Megaphone className="mx-auto h-10 w-10 text-slate-400" />
-            <div className="font-bold text-slate-800">مفيش إعلانات جديدة دلوقتي</div>
-            <p className="text-sm text-slate-500">
+            <div className="font-bold text-slate-100">مفيش إعلانات جديدة دلوقتي</div>
+            <p className="text-sm text-slate-400">
               أول ما إدارة RWN Tech تنزل ميزة جديدة أو عرض خاص هتظهرلك هنا على طول.
             </p>
           </CardContent>
@@ -143,7 +143,7 @@ export default function TeacherAnnouncementsPage() {
                 <img
                   src={ann.imageUrl}
                   alt={ann.title}
-                  className="h-44 w-full object-cover border-b border-slate-100"
+                  className="h-44 w-full object-cover border-b border-[#1e2d4a]"
                 />
               ) : null}
               <CardContent className="p-5 flex-1 flex flex-col justify-between space-y-4">
@@ -159,10 +159,10 @@ export default function TeacherAnnouncementsPage() {
                       </Badge>
                     ) : null}
                   </div>
-                  <h2 className="text-lg font-extrabold text-slate-900">
+                  <h2 className="text-lg font-extrabold text-white">
                     {ann.title}
                   </h2>
-                  <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+                  <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-line">
                     {ann.description}
                   </p>
                   {ann.expiresAt ? (
@@ -188,24 +188,24 @@ export default function TeacherAnnouncementsPage() {
         </CardHeader>
         <CardContent>
           {myRequests.length === 0 ? (
-            <p className="text-sm text-slate-500">لسه مبعتش أي طلب ميزة إضافية.</p>
+            <p className="text-sm text-slate-400">لسه مبعتش أي طلب ميزة إضافية.</p>
           ) : (
             <div className="space-y-2.5">
               {myRequests.map((req) => (
                 <div
                   key={req.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3.5 text-sm"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-[#1e2d4a] bg-[#0a1122] p-3.5 text-sm"
                 >
                   <div>
-                    <div className="font-bold text-slate-900">{req.title}</div>
-                    <div className="text-xs text-slate-500">
+                    <div className="font-bold text-white">{req.title}</div>
+                    <div className="text-xs text-slate-400">
                       تاريخ الطلب: {formatArDate(req.createdAt)}
                       {req.quotedPriceEgp !== null
                         ? ` • السعر: ${formatEgp(req.quotedPriceEgp)}`
                         : ""}
                     </div>
                     {req.adminNotes ? (
-                      <div className="text-xs text-teal-800 mt-1">
+                      <div className="text-xs text-blue-300 mt-1">
                         رد الإدارة: {req.adminNotes}
                       </div>
                     ) : null}
@@ -242,14 +242,14 @@ export default function TeacherAnnouncementsPage() {
               <img
                 src={selected.imageUrl}
                 alt={selected.title}
-                className="h-40 w-full rounded-xl object-cover border border-slate-200"
+                className="h-40 w-full rounded-xl object-cover border border-[#1e2d4a]"
               />
             ) : null}
-            <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+            <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-line">
               {selected.description}
             </p>
             {selected.priceEgp !== null ? (
-              <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm font-bold text-amber-900">
+              <div className="rounded-xl bg-amber-500/12 border border-amber-500/35 p-3 text-sm font-bold text-amber-200">
                 سعر الميزة: {formatEgp(selected.priceEgp)}
               </div>
             ) : null}

@@ -34,29 +34,29 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
         className={cn(
-          "relative max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl",
+          "print-surface relative max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-[#243554] bg-[#0e1629] shadow-[0_24px_64px_-12px_rgba(0,0,0,0.8)]",
           maxWidthClass
         )}
       >
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-100 bg-white px-6 py-4">
+        <div className="no-print sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#1e2d4a] bg-[#0e1629]/95 px-6 py-4 backdrop-blur-sm">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">{title}</h2>
+            <h2 className="text-lg font-extrabold text-white">{title}</h2>
             {description ? (
-              <p className="mt-0.5 text-sm text-slate-500">{description}</p>
+              <p className="mt-0.5 text-sm text-slate-400">{description}</p>
             ) : null}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-white/5 hover:text-white cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>

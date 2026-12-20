@@ -142,8 +142,8 @@ export default function PaymentsPage() {
     <div className="space-y-5">
       <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">المدفوعات</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-extrabold text-white">المدفوعات</h1>
+          <p className="text-sm text-slate-400">
             تسجيل الاشتراكات، الدفع الجزئي، متابعة المتأخرات، وطباعة الإيصالات.
           </p>
         </div>
@@ -162,7 +162,7 @@ export default function PaymentsPage() {
       </div>
 
       {feedback ? (
-        <div className="no-print rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+        <div className="no-print rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-3 text-sm font-semibold text-emerald-300">
           {feedback}
         </div>
       ) : null}
@@ -170,24 +170,24 @@ export default function PaymentsPage() {
       <div className="no-print grid gap-4 sm:grid-cols-3">
         <Card>
           <CardContent className="p-5">
-            <div className="text-xs font-semibold text-slate-500">إجمالي التحصيل</div>
-            <div className="mt-1 text-2xl font-extrabold text-emerald-700">
+            <div className="text-xs font-semibold text-slate-400">إجمالي التحصيل</div>
+            <div className="mt-1 text-2xl font-extrabold text-emerald-400">
               {formatEgp(summary.totalPaid)}
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-5">
-            <div className="text-xs font-semibold text-slate-500">المبالغ المتأخرة</div>
-            <div className="mt-1 text-2xl font-extrabold text-amber-700">
+            <div className="text-xs font-semibold text-slate-400">المبالغ المتأخرة</div>
+            <div className="mt-1 text-2xl font-extrabold text-amber-400">
               {formatEgp(summary.totalRemaining)}
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-5">
-            <div className="text-xs font-semibold text-slate-500">عدد الإيصالات</div>
-            <div className="mt-1 text-2xl font-extrabold text-slate-900">
+            <div className="text-xs font-semibold text-slate-400">عدد الإيصالات</div>
+            <div className="mt-1 text-2xl font-extrabold text-white">
               {summary.count}
             </div>
           </CardContent>
@@ -218,7 +218,7 @@ export default function PaymentsPage() {
       <Card className="no-print overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-right">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
+            <thead className="bg-[#0a1122] border-b border-[#1e2d4a] text-xs font-bold text-slate-300">
               <tr>
                 <th className="px-4 py-3">الإيصال</th>
                 <th className="px-4 py-3">الطالب</th>
@@ -230,30 +230,30 @@ export default function PaymentsPage() {
                 <th className="px-4 py-3 text-left">إجراءات</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#1e2d4a]">
               {payments.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="p-8 text-center text-slate-500">
+                  <td colSpan={8} className="p-8 text-center text-slate-400">
                     مفيش مدفوعات مسجلة حالياً.
                   </td>
                 </tr>
               ) : (
                 payments.map((p) => (
-                  <tr key={p.id} className="hover:bg-slate-50/70">
+                  <tr key={p.id} className="hover:bg-[#0a1122]/80">
                     <td className="px-4 py-3 font-mono text-xs">{p.receiptNumber}</td>
                     <td className="px-4 py-3">
-                      <div className="font-bold text-slate-900">{p.student.fullName}</div>
-                      <div className="text-xs text-slate-500">
+                      <div className="font-bold text-white">{p.student.fullName}</div>
+                      <div className="text-xs text-slate-400">
                         {p.group?.name || "—"} •{" "}
                         {PAYMENT_METHOD_LABELS[p.paymentMethod] || p.paymentMethod}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-xs font-semibold">{p.billingMonth}</td>
                     <td className="px-4 py-3 font-semibold">{formatEgp(p.amountDue)}</td>
-                    <td className="px-4 py-3 font-bold text-emerald-700">
+                    <td className="px-4 py-3 font-bold text-emerald-400">
                       {formatEgp(p.amountPaid)}
                     </td>
-                    <td className="px-4 py-3 font-bold text-amber-700">
+                    <td className="px-4 py-3 font-bold text-amber-400">
                       {formatEgp(p.remainingAmount)}
                     </td>
                     <td className="px-4 py-3">
@@ -397,9 +397,9 @@ export default function PaymentsPage() {
       >
         {settleRow ? (
           <form onSubmit={handleSettle} className="space-y-4">
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-300">
               الطالب: <strong>{settleRow.student.fullName}</strong> — المتبقي عليه:{" "}
-              <strong className="text-amber-700">
+              <strong className="text-amber-400">
                 {formatEgp(settleRow.remainingAmount)}
               </strong>
             </p>
@@ -436,41 +436,41 @@ export default function PaymentsPage() {
       >
         {receipt ? (
           <div className="space-y-4">
-            <div className="rounded-2xl border-2 border-dashed border-slate-300 p-5 space-y-3 text-sm">
-              <div className="text-center border-b border-slate-200 pb-3">
-                <div className="flex items-center justify-center gap-2 text-teal-800 font-extrabold text-lg">
+            <div className="print-surface rounded-2xl border-2 border-dashed border-[#26385b] p-5 space-y-3 text-sm">
+              <div className="text-center border-b border-[#1e2d4a] pb-3">
+                <div className="flex items-center justify-center gap-2 text-blue-300 font-extrabold text-lg">
                   <CreditCard className="h-5 w-5" />
                   RWN Teacher OS
                 </div>
-                <div className="text-xs text-slate-500 mt-1">
+                <div className="text-xs text-slate-400 mt-1">
                   رقم الإيصال: {receipt.receiptNumber}
                 </div>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">اسم الطالب:</span>
+                <span className="text-slate-400">اسم الطالب:</span>
                 <strong>{receipt.student.fullName}</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">المجموعة:</span>
+                <span className="text-slate-400">المجموعة:</span>
                 <strong>{receipt.group?.name || "—"}</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">عن شهر:</span>
+                <span className="text-slate-400">عن شهر:</span>
                 <strong>{receipt.billingMonth}</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">المطلوب:</span>
+                <span className="text-slate-400">المطلوب:</span>
                 <strong>{formatEgp(receipt.amountDue)}</strong>
               </div>
-              <div className="flex justify-between text-emerald-700">
+              <div className="flex justify-between text-emerald-400">
                 <span>المدفوع:</span>
                 <strong>{formatEgp(receipt.amountPaid)}</strong>
               </div>
-              <div className="flex justify-between text-amber-700">
+              <div className="flex justify-between text-amber-400">
                 <span>المتبقي:</span>
                 <strong>{formatEgp(receipt.remainingAmount)}</strong>
               </div>
-              <div className="flex justify-between text-xs text-slate-500 border-t border-slate-200 pt-2">
+              <div className="flex justify-between text-xs text-slate-400 border-t border-[#1e2d4a] pt-2">
                 <span>التاريخ:</span>
                 <span>{formatArDateTime(receipt.paidAt)}</span>
               </div>

@@ -105,8 +105,8 @@ export default function LessonsPage() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">الحصص</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-extrabold text-white">الحصص</h1>
+          <p className="text-sm text-slate-400">
             إنشاء حصص للمجموعات، تسجيل ملاحظات الشرح، والانتقال السريع لتسجيل الحضور.
           </p>
         </div>
@@ -119,15 +119,15 @@ export default function LessonsPage() {
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-24 animate-pulse rounded-2xl bg-slate-200/70" />
+            <div key={i} className="h-24 animate-pulse rounded-2xl bg-[#16223d]" />
           ))}
         </div>
       ) : lessons.length === 0 ? (
         <Card>
           <CardContent className="p-10 text-center space-y-3">
             <CalendarDays className="mx-auto h-10 w-10 text-slate-400" />
-            <div className="font-bold text-slate-800">مفيش حصص مسجلة لسه</div>
-            <p className="text-sm text-slate-500">
+            <div className="font-bold text-slate-100">مفيش حصص مسجلة لسه</div>
+            <p className="text-sm text-slate-400">
               {groups.length === 0
                 ? "اعمل مجموعة الأول من صفحة المجموعات عشان تقدر تضيف حصص."
                 : "ابدأ بإنشاء حصة النهارده عشان تسجل حضور الطلاب بالباركود."}
@@ -141,7 +141,7 @@ export default function LessonsPage() {
               <CardContent className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-base font-extrabold text-slate-900">
+                    <h3 className="text-base font-extrabold text-white">
                       {lesson.title}
                     </h3>
                     <Badge
@@ -158,17 +158,17 @@ export default function LessonsPage() {
                       {LESSON_STATUS_AR[lesson.status]}
                     </Badge>
                   </div>
-                  <div className="text-xs text-slate-600">
+                  <div className="text-xs text-slate-300">
                     {lesson.group.name} • {formatArDate(lesson.lessonDate)} • من{" "}
                     {lesson.startTime}
                     {lesson.endTime ? ` إلى ${lesson.endTime}` : ""}
                   </div>
-                  <div className="text-xs font-semibold text-teal-700">
+                  <div className="text-xs font-semibold text-blue-400">
                     سجل الحضور: {formatArNumber(lesson._count.attendance)} من{" "}
                     {formatArNumber(lesson.group._count.students)} طالب
                   </div>
                   {lesson.notes ? (
-                    <p className="text-xs text-slate-500 pt-1">
+                    <p className="text-xs text-slate-400 pt-1">
                       ملاحظات: {lesson.notes}
                     </p>
                   ) : null}

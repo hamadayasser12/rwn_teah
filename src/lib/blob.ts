@@ -2,7 +2,7 @@ import crypto from "crypto";
 import { del, get, put } from "@vercel/blob";
 import prisma from "@/lib/prisma";
 import type { FileAccess, FileCategory } from "@/generated/prisma/client";
-import { getBlobToken, getRuntimeDatabaseUrl, isLocalDatabase } from "@/lib/env";
+import { getBlobToken } from "@/lib/env";
 
 export const ALLOWED_IMAGE_MIME_TYPES = [
   "image/jpeg",
@@ -16,8 +16,9 @@ export const ALLOWED_ATTACHMENT_MIME_TYPES = [
 ] as const;
 
 export function getMaxUploadSizeBytes(): number {
-  const configured = Number(process.env.MAX_UPLOAD_SIZE_BYTES || "5242880");
-  return Number.isFinite(configured) && configured > 0 ? configured : 5 * 1024 * 1024;
+  // Default 4MB (safely below Vercel Serverless 4.5MB request body limit)
+  const configured = Number(process.env.MAX_UPLOAD_SIZE_BYTES || "4194304");
+  return Number.isFinite(configured) && configured > 0 ? configured : 4 * 1024 * 1024;
 }
 
 /**
@@ -91,10 +92,15 @@ function categoryToFolder(category: FileCategory): string {
   }
 }
 
-function resolveBlobTokenAndAccess(requestedAccess: FileAccess): {
+function resolveOptionalCloudBlob(requestedAccess: FileAccess): {
   token: string | null;
   vercelAccess: "public" | "private";
 } {
+  // Cloud Vercel Blob is strictly opt-in so images ALWAYS work out-of-the-box via PostgreSQL.
+  if (process.env.USE_VERCEL_BLOB !== "true") {
+    return { token: null, vercelAccess: "public" };
+  }
+
   const privateToken = getBlobToken(true);
   const publicToken = getBlobToken(false);
 
@@ -105,12 +111,11 @@ function resolveBlobTokenAndAccess(requestedAccess: FileAccess): {
     };
   }
 
-  const defaultToken = publicToken || null;
   const storeAccess =
     process.env.BLOB_STORE_ACCESS === "private" ? "private" : "public";
   return {
-    token: defaultToken,
-    vercelAccess: requestedAccess === "PRIVATE" ? storeAccess : storeAccess,
+    token: publicToken || null,
+    vercelAccess: storeAccess,
   };
 }
 
@@ -157,57 +162,54 @@ export async function uploadManagedFile(params: {
   const tenantPrefix = params.tenantId ? `tenants/${params.tenantId}` : "public";
   const storedName = `${tenantPrefix}/${folder}/${uniqueId}.${ext}`;
 
-  const { token, vercelAccess } = resolveBlobTokenAndAccess(params.access);
+  const { token, vercelAccess } = resolveOptionalCloudBlob(params.access);
 
+  // Optional Vercel Blob upload only when explicitly opted in via USE_VERCEL_BLOB=true
   if (token) {
-    const blob = await put(storedName, buffer, {
-      access: vercelAccess,
-      contentType: detectedMime,
-      token,
-      addRandomSuffix: false,
-    });
+    try {
+      const blob = await put(storedName, buffer, {
+        access: vercelAccess,
+        contentType: detectedMime,
+        token,
+        addRandomSuffix: false,
+      });
 
-    const record = await prisma.uploadedFile.create({
-      data: {
-        tenantId: params.tenantId ?? null,
-        ownerUserId: params.ownerUserId ?? null,
-        category: params.category,
-        originalName: params.file.name.slice(0, 200),
-        storedName,
+      const record = await prisma.uploadedFile.create({
+        data: {
+          tenantId: params.tenantId ?? null,
+          ownerUserId: params.ownerUserId ?? null,
+          category: params.category,
+          originalName: params.file.name.slice(0, 200),
+          storedName,
+          mimeType: detectedMime,
+          sizeBytes: buffer.length,
+          access: params.access,
+          blobUrl: blob.url,
+          blobPathname: blob.pathname,
+        },
+      });
+
+      const serveUrl =
+        params.access === "PRIVATE" || vercelAccess === "private"
+          ? `/api/files/${record.id}`
+          : blob.url;
+
+      return {
+        id: record.id,
+        url: serveUrl,
+        blobUrl: blob.url,
+        pathname: blob.pathname,
         mimeType: detectedMime,
         sizeBytes: buffer.length,
         access: params.access,
-        blobUrl: blob.url,
-        blobPathname: blob.pathname,
-      },
-    });
-
-    const serveUrl =
-      params.access === "PRIVATE" || vercelAccess === "private"
-        ? `/api/files/${record.id}`
-        : blob.url;
-
-    return {
-      id: record.id,
-      url: serveUrl,
-      blobUrl: blob.url,
-      pathname: blob.pathname,
-      mimeType: detectedMime,
-      sizeBytes: buffer.length,
-      access: params.access,
-    };
+      };
+    } catch (cloudErr) {
+      console.warn("[storage] Opt-in Vercel Blob failed, falling back to PostgreSQL:", cloudErr);
+    }
   }
 
-  // Strictly block non-Blob storage on Vercel or any remote production database
-  const isLocalDb = isLocalDatabase(getRuntimeDatabaseUrl());
-
-  if (process.env.VERCEL === "1" || !isLocalDb) {
-    throw new Error(
-      "لسه مربطتش تخزين الصور (Vercel Blob). من Vercel: Storage ← Create ← Blob (اختار Public) ← Connect للمشروع وبعدين Redeploy."
-    );
-  }
-
-  // Local development fallback stored inside PostgreSQL (never local filesystem)
+  // Default reliable storage directly inside PostgreSQL (Neon / local Postgres).
+  // Works everywhere with ZERO external bucket configuration or Vercel Blob errors!
   const record = await prisma.uploadedFile.create({
     data: {
       tenantId: params.tenantId ?? null,
@@ -218,22 +220,22 @@ export async function uploadManagedFile(params: {
       mimeType: detectedMime,
       sizeBytes: buffer.length,
       access: params.access,
-      blobUrl: `db-dev://${storedName}`,
+      blobUrl: `db://${storedName}`,
       blobPathname: storedName,
       devPayload: new Uint8Array(buffer),
     },
   });
 
-  const devServeUrl = `/api/files/${record.id}`;
+  const serveUrl = `/api/files/${record.id}`;
   await prisma.uploadedFile.update({
     where: { id: record.id },
-    data: { blobUrl: devServeUrl },
+    data: { blobUrl: serveUrl },
   });
 
   return {
     id: record.id,
-    url: devServeUrl,
-    blobUrl: devServeUrl,
+    url: serveUrl,
+    blobUrl: serveUrl,
     pathname: storedName,
     mimeType: detectedMime,
     sizeBytes: buffer.length,
@@ -245,12 +247,14 @@ export async function deleteManagedFile(fileId: string): Promise<void> {
   const file = await prisma.uploadedFile.findUnique({ where: { id: fileId } });
   if (!file || file.isDeleted) return;
 
-  const { token } = resolveBlobTokenAndAccess(file.access);
+  const privateToken = getBlobToken(true);
+  const publicToken = getBlobToken(false);
+  const token = file.access === "PRIVATE" ? privateToken || publicToken : publicToken;
   if (token && file.blobUrl.startsWith("https://")) {
     try {
       await del(file.blobUrl, { token });
     } catch (err) {
-      console.error("[blob] Failed to delete remote blob:", err);
+      console.error("[storage] Failed to delete legacy remote blob:", err);
     }
   }
 
@@ -275,6 +279,7 @@ export async function readManagedFileStream(fileId: string): Promise<{
   const file = await prisma.uploadedFile.findUnique({ where: { id: fileId } });
   if (!file || file.isDeleted) return null;
 
+  // Primary: direct PostgreSQL binary bytes
   if (file.devPayload) {
     return {
       buffer: Buffer.from(file.devPayload),
@@ -286,9 +291,12 @@ export async function readManagedFileStream(fileId: string): Promise<{
     };
   }
 
-  const { token, vercelAccess } = resolveBlobTokenAndAccess(file.access);
+  // Backward compatibility: read legacy Vercel Blob files if any exist
+  const privateToken = getBlobToken(true);
+  const publicToken = getBlobToken(false);
+  const token = file.access === "PRIVATE" ? privateToken || publicToken : publicToken;
   if (token && file.blobUrl.startsWith("https://")) {
-    if (vercelAccess === "private") {
+    if (file.access === "PRIVATE" || process.env.BLOB_STORE_ACCESS === "private") {
       const result = await get(file.blobPathname, {
         access: "private",
         token,

@@ -83,7 +83,7 @@ async function run() {
   const avatarGet = await fetch(`${BASE}${uploadedFile.url}`);
   assert.equal(avatarGet.status, 200, "Uploaded profile image must be retrievable");
 
-  // TEST 1 & 3: Teacher registers independently -> stays PENDING_APPROVAL
+  // TEST 1 & 3: Teacher registers independently -> immediately gets APPROVED + 3-day free trial!
   const regA = await api("/api/auth/register", {
     method: "POST",
     body: JSON.stringify({
@@ -105,24 +105,27 @@ async function run() {
     }),
   });
   assert.equal(regA.status, 201, `Registration A failed: ${JSON.stringify(regA.json)}`);
-  assert.equal(regA.json.status, "PENDING_APPROVAL");
+  assert.equal(regA.json.status, "APPROVED");
+  assert.equal(regA.json.isTrial, true);
+  assert.equal(regA.json.trialDays, 3);
   const teacherAId = regA.json.teacherId as string;
   const requestAId = regA.json.requestId as string;
-  console.log("PASS [1 & 3]: Teacher A registered independently and remains PENDING_APPROVAL.");
+  let teacherAToken = regA.json.token as string;
+  assert.ok(teacherAToken, "Teacher A must receive session token immediately for 3-day free trial");
+  console.log("PASS [1 & 3]: Teacher A registered independently and received instant 3-day free trial.");
 
-  // TEST 4: Pending teacher cannot log in or access protected APIs
-  const pendingLogin = await api("/api/auth/login", {
-    method: "POST",
-    body: JSON.stringify({ identifier: teacherAEmail, password }),
-  });
-  assert.equal(pendingLogin.status, 403, "Pending teacher login must be blocked (403)");
-  assert.equal(pendingLogin.json.code, "PENDING_APPROVAL");
+  // Verify public packages endpoint returns packages for landing page pricing
+  const pubPkgs = await api("/api/packages");
+  assert.equal(pubPkgs.status, 200);
+  const pkgList = pubPkgs.json.packages as Array<{ code: string }>;
+  assert.ok(pkgList.some((p) => p.code === "BASIC"), "Public packages API must include BASIC");
 
+  // TEST 4: Unauthenticated dashboard API is blocked (401)
   const unauthDash = await api("/api/teacher/dashboard");
   assert.equal(unauthDash.status, 401, "Unauthenticated teacher dashboard API must return 401");
-  console.log("PASS [4]: Pending teacher cannot log in or access protected APIs.");
+  console.log("PASS [4]: Unauthenticated access blocked and public packages API returns pricing.");
 
-  // TEST 5: Super Admin logs in and sees registration request
+  // TEST 5: Super Admin logs in and sees Teacher A registration/trial record
   const adminLogin = await api("/api/auth/login", {
     method: "POST",
     body: JSON.stringify({ identifier: ADMIN_EMAIL, password: ADMIN_PASSWORD }),
@@ -131,35 +134,33 @@ async function run() {
   const adminToken = adminLogin.json.token as string;
   assert.ok(adminToken, "Admin must receive session token");
 
-  const reqList = await api("/api/admin/teacher-requests?status=PENDING_APPROVAL", {
+  const reqList = await api("/api/admin/teacher-requests?status=APPROVED", {
     token: adminToken,
   });
   assert.equal(reqList.status, 200);
   const requests = reqList.json.requests as Array<{ id: string }>;
   assert.ok(
     requests.some((r) => r.id === requestAId),
-    "Admin must see Teacher A registration request"
+    "Admin must see Teacher A registration record"
   );
-  console.log("PASS [5]: Super Admin can see the registration request.");
+  console.log("PASS [5]: Super Admin can see the trial registration record.");
 
-  // TEST 6: Admin approves Teacher A with BASIC package
-  const approveA = await api(`/api/admin/teacher-requests/${requestAId}/action`, {
+  // TEST 6: Trial Teacher A requests package upgrade & accesses dashboard (but blocked from admin APIs)
+  const dashTrial = await api("/api/teacher/dashboard", { token: teacherAToken });
+  assert.equal(dashTrial.status, 200, "Trial teacher must access dashboard API immediately");
+  const trialSub = (dashTrial.json.teacher as { subscription?: { isTrial?: boolean; trialDaysLeft?: number } })?.subscription;
+  assert.equal(trialSub?.isTrial, true, "Dashboard must flag subscription as active trial");
+  assert.ok((trialSub?.trialDaysLeft ?? 0) >= 2, "Trial should have ~3 days left");
+
+  const upgradeReq = await api("/api/auth/request-upgrade", {
     method: "POST",
-    token: adminToken,
-    body: JSON.stringify({
-      action: "APPROVE",
-      packageCode: "BASIC",
-      durationDays: 30,
-      maxDevices: 2,
-      maxStudents: 350,
-      priceEgp: 500,
-    }),
+    token: teacherAToken,
+    body: JSON.stringify({ packageCode: "PRO", note: "عايز أشترك بعد التجربة" }),
   });
-  assert.equal(approveA.status, 200, `Approve A failed: ${JSON.stringify(approveA.json)}`);
-  assert.equal(approveA.json.status, "APPROVED");
-  console.log("PASS [6]: Admin approved Teacher A and created subscription + license.");
+  assert.equal(upgradeReq.status, 200, "Trial teacher must be able to request package upgrade");
+  console.log("PASS [6]: Trial teacher accesses dashboard immediately and can request upgrade.");
 
-  // TEST 7: Approved Teacher A logs in and accesses teacher APIs, but is BLOCKED from admin APIs
+  // TEST 7: Teacher A logs in on desktop device and is BLOCKED from admin APIs
   const loginA = await api("/api/auth/login", {
     method: "POST",
     body: JSON.stringify({
@@ -171,7 +172,7 @@ async function run() {
     }),
   });
   assert.equal(loginA.status, 200, `Approved Teacher A login failed: ${JSON.stringify(loginA.json)}`);
-  let teacherAToken = loginA.json.token as string;
+  teacherAToken = loginA.json.token as string;
 
   const dashA = await api("/api/teacher/dashboard", { token: teacherAToken });
   assert.equal(dashA.status, 200, "Approved teacher must access dashboard API");
@@ -525,22 +526,8 @@ async function run() {
     }),
   });
   assert.equal(regB.status, 201);
-  const approveB = await api(
-    `/api/admin/teacher-requests/${regB.json.requestId}/action`,
-    {
-      method: "POST",
-      token: adminToken,
-      body: JSON.stringify({ action: "APPROVE", packageCode: "BASIC" }),
-    }
-  );
-  assert.equal(approveB.status, 200);
-
-  const loginB = await api("/api/auth/login", {
-    method: "POST",
-    body: JSON.stringify({ identifier: teacherBEmail, password }),
-  });
-  assert.equal(loginB.status, 200);
-  const teacherBToken = loginB.json.token as string;
+  const teacherBToken = regB.json.token as string;
+  assert.ok(teacherBToken, "Teacher B gets instant 3-day free trial token");
 
   const stuB = await api("/api/teacher/students", {
     method: "POST",

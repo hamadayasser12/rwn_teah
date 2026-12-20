@@ -2,12 +2,15 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { CheckCircle2, GraduationCap, ArrowRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowRight, Gift, Sparkles } from "lucide-react";
+import { RwnLogo } from "@/components/rwn-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { AvatarUploader } from "@/components/avatar-uploader";
 import {
@@ -16,7 +19,22 @@ import {
   SUBJECTS,
 } from "@/lib/utils";
 
+function getOrCreateDeviceFingerprint(): string {
+  if (typeof window === "undefined") return "web-ssr";
+  const key = "rwn_device_fp";
+  let fp = window.localStorage.getItem(key);
+  if (!fp) {
+    fp =
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? `web-${crypto.randomUUID()}`
+        : `web-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    window.localStorage.setItem(key, fp);
+  }
+  return fp;
+}
+
 export default function RegisterPage() {
+  const router = useRouter();
   const [form, setForm] = React.useState({
     fullName: "",
     phone: "",
@@ -40,7 +58,6 @@ export default function RegisterPage() {
 
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const [submittedMessage, setSubmittedMessage] = React.useState<string | null>(null);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -67,18 +84,18 @@ export default function RegisterPage() {
           avatarFileId: avatar.fileId,
           avatarUrl: avatar.url,
           avatarUploadToken: avatar.uploadToken,
+          deviceFingerprint: getOrCreateDeviceFingerprint(),
         }),
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "حصل خطأ أثناء إرسال الطلب");
+        setError(data.error || "حصل خطأ أثناء إنشاء الحساب");
         return;
       }
 
-      setSubmittedMessage(
-        data.message ||
-          "تم استلام طلب تسجيلك بنجاح.\nحسابك دلوقتي تحت مراجعة إدارة RWN Tech.\nهنبلغك أول ما يتم قبول طلبك."
-      );
+      // Immediately open the teacher dashboard with their active 3-day free trial!
+      router.push(data.redirectTo || "/dashboard");
+      router.refresh();
     } catch {
       setError("تعذر الاتصال بالسيرفر، اتأكد من الإنترنت وجرب تاني");
     } finally {
@@ -86,70 +103,41 @@ export default function RegisterPage() {
     }
   };
 
-  if (submittedMessage) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-        <Card className="w-full max-w-lg text-center shadow-md">
-          <CardContent className="p-8 space-y-5">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-              <CheckCircle2 className="h-9 w-9" />
-            </div>
-            <h1 className="text-2xl font-extrabold text-slate-900">
-              تم استلام طلب تسجيلك بنجاح
-            </h1>
-            <div className="whitespace-pre-line rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-sm font-semibold leading-7 text-emerald-900">
-              {submittedMessage}
-            </div>
-            <p className="text-xs text-slate-500">
-              مش هتقدر تدخل على لوحة التحكم غير بعد ما إدارة RWN Tech توافق على طلبك وتفعل اشتراكك.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
-              <Link href="/register/status" className="flex-1">
-                <Button variant="outline" className="w-full">
-                  متابعة حالة الطلب
-                </Button>
-              </Link>
-              <Link href="/" className="flex-1">
-                <Button className="w-full">الرجوع للرئيسية</Button>
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6">
-      <div className="mx-auto max-w-3xl">
+    <div className="min-h-screen bg-[#080c16] py-8 px-4 sm:px-6 relative overflow-hidden">
+      <div className="pointer-events-none fixed inset-0 rwn-grid-bg opacity-25" />
+      <div className="pointer-events-none fixed -top-32 right-1/2 translate-x-1/2 h-[360px] w-[720px] rounded-full bg-blue-600/18 blur-[110px]" />
+
+      <div className="relative z-10 mx-auto max-w-3xl">
         <div className="mb-6 flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-teal-700"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-blue-400 transition-colors"
           >
             <ArrowRight className="h-4 w-4" />
             الرجوع للرئيسية
           </Link>
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-700 text-white">
-              <GraduationCap className="h-5 w-5" />
-            </div>
-            <span className="font-extrabold text-slate-900">RWN Teacher OS</span>
-          </div>
+          <RwnLogo size="sm" subtitle="RWN Tech" />
         </div>
 
-        <Card className="shadow-sm">
-          <CardHeader className="border-b border-slate-100 pb-5">
-            <CardTitle className="text-2xl">تسجيل حساب مدرس جديد</CardTitle>
+        <Card className="border-blue-500/25 rwn-glow">
+          <CardHeader className="border-b border-[#1e2d4a] pb-5 space-y-2">
+            <Badge variant="warning" className="w-fit">
+              <Gift className="h-3.5 w-3.5" />
+              تجربة مجانية ٣ أيام كاملة — تفعيل فوري بدون دفع
+            </Badge>
+            <CardTitle className="text-2xl sm:text-3xl">
+              سجّل حسابك وابدأ تجربتك المجانية
+            </CardTitle>
             <CardDescription>
-              سجّل بياناتك وبيانات السنتر، وطلبك هيتبعت فوراً لإدارة RWN Tech للمراجعة والتفعيل.
+              املأ بياناتك وبيانات السنتر، وحسابك هيفتح فوراً لمدة ٣ أيام مجاناً بكل المميزات الأساسية.
             </CardDescription>
           </CardHeader>
 
           <CardContent className="p-6">
             <form onSubmit={handleSubmit} className="space-y-6">
               {error ? (
-                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+                <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-300">
                   {error}
                 </div>
               ) : null}
@@ -160,13 +148,13 @@ export default function RegisterPage() {
                 valueFileId={avatar.fileId}
                 uploadToken={avatar.uploadToken}
                 category="TEACHER_AVATAR"
-                label="الصورة الشخصية"
+                label="الصورة الشخصية (اختياري)"
                 onChange={setAvatar}
               />
 
               {/* Personal & Login Data */}
               <div>
-                <h2 className="mb-3 text-sm font-bold text-teal-800">
+                <h2 className="mb-3 text-sm font-extrabold text-blue-400">
                   بياناتك الشخصية وبيانات الدخول
                 </h2>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -237,8 +225,8 @@ export default function RegisterPage() {
               </div>
 
               {/* Teaching & Center Details */}
-              <div className="border-t border-slate-100 pt-5">
-                <h2 className="mb-3 text-sm font-bold text-teal-800">
+              <div className="border-t border-[#1e2d4a] pt-5">
+                <h2 className="mb-3 text-sm font-extrabold text-blue-400">
                   بيانات السنتر والنشاط التعليمي
                 </h2>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -333,10 +321,10 @@ export default function RegisterPage() {
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100 pt-5">
-                <p className="text-xs text-slate-500">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[#1e2d4a] pt-5">
+                <p className="text-xs text-slate-400">
                   عندك حساب بالفعل؟{" "}
-                  <Link href="/login" className="font-bold text-teal-700 hover:underline">
+                  <Link href="/login" className="font-bold text-blue-400 hover:underline">
                     سجّل دخول من هنا
                   </Link>
                 </p>
@@ -346,7 +334,8 @@ export default function RegisterPage() {
                   disabled={submitting}
                   className="w-full sm:w-auto px-8"
                 >
-                  {submitting ? "جاري إرسال الطلب..." : "إرسال طلب التسجيل"}
+                  <Sparkles className="h-4 w-4" />
+                  {submitting ? "جاري تفعيل حسابك..." : "ابدأ تجربتك المجانية ٣ أيام"}
                 </Button>
               </div>
             </form>

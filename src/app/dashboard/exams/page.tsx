@@ -140,8 +140,8 @@ export default function ExamsPage() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">الامتحانات</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-extrabold text-white">الامتحانات</h1>
+          <p className="text-sm text-slate-400">
             إنشاء امتحانات، رصد الدرجات، حساب النسب المئوية وترتيب الطلاب ومقارنة الأداء.
           </p>
         </div>
@@ -152,7 +152,7 @@ export default function ExamsPage() {
       </div>
 
       {feedback ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+        <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-3 text-sm font-semibold text-emerald-300">
           {feedback}
         </div>
       ) : null}
@@ -161,8 +161,8 @@ export default function ExamsPage() {
         <Card>
           <CardContent className="p-10 text-center space-y-3">
             <BookOpen className="mx-auto h-10 w-10 text-slate-400" />
-            <div className="font-bold text-slate-800">مفيش امتحانات مسجلة لسه</div>
-            <p className="text-sm text-slate-500">
+            <div className="font-bold text-slate-100">مفيش امتحانات مسجلة لسه</div>
+            <p className="text-sm text-slate-400">
               اعمل أول امتحان وارصد درجات طلابك عشان تشوف الترتيب والنسب.
             </p>
           </CardContent>
@@ -174,7 +174,7 @@ export default function ExamsPage() {
               <CardHeader className="flex-row items-center justify-between gap-3 pb-2">
                 <div>
                   <CardTitle>{ex.title}</CardTitle>
-                  <div className="text-xs text-slate-500 mt-1">
+                  <div className="text-xs text-slate-400 mt-1">
                     {ex.group.name} • {formatArDate(ex.examDate)} • الدرجة النهائية:{" "}
                     {ex.maxScore}
                   </div>
@@ -185,36 +185,36 @@ export default function ExamsPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs">
-                  <div className="rounded-xl bg-slate-50 p-3">
-                    <div className="text-slate-500">عدد الممتحنين</div>
-                    <div className="text-lg font-extrabold text-slate-900">
+                  <div className="rounded-xl bg-[#0a1122] p-3">
+                    <div className="text-slate-400">عدد الممتحنين</div>
+                    <div className="text-lg font-extrabold text-white">
                       {formatArNumber(ex.stats.gradedCount)}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-teal-50 p-3">
-                    <div className="text-teal-700">متوسط الأداء</div>
-                    <div className="text-lg font-extrabold text-teal-900">
+                  <div className="rounded-xl bg-blue-500/15 p-3">
+                    <div className="text-blue-400">متوسط الأداء</div>
+                    <div className="text-lg font-extrabold text-blue-200">
                       {ex.stats.avgPercentage}%
                     </div>
                   </div>
-                  <div className="rounded-xl bg-emerald-50 p-3">
-                    <div className="text-emerald-700">أعلى درجة</div>
-                    <div className="text-lg font-extrabold text-emerald-900">
+                  <div className="rounded-xl bg-emerald-500/12 p-3">
+                    <div className="text-emerald-400">أعلى درجة</div>
+                    <div className="text-lg font-extrabold text-emerald-200">
                       {ex.stats.highestScore} / {ex.maxScore}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-amber-50 p-3">
-                    <div className="text-amber-700">أقل درجة</div>
-                    <div className="text-lg font-extrabold text-amber-900">
+                  <div className="rounded-xl bg-amber-500/12 p-3">
+                    <div className="text-amber-400">أقل درجة</div>
+                    <div className="text-lg font-extrabold text-amber-200">
                       {ex.stats.lowestScore} / {ex.maxScore}
                     </div>
                   </div>
                 </div>
 
                 {ex.results.length > 0 ? (
-                  <div className="rounded-xl border border-slate-100 overflow-hidden">
+                  <div className="rounded-xl border border-[#1e2d4a] overflow-hidden">
                     <table className="w-full text-xs text-right">
-                      <thead className="bg-slate-50 text-slate-600 font-bold">
+                      <thead className="bg-[#0a1122] text-slate-300 font-bold">
                         <tr>
                           <th className="px-3 py-2">الترتيب</th>
                           <th className="px-3 py-2">الطالب</th>
@@ -222,7 +222,7 @@ export default function ExamsPage() {
                           <th className="px-3 py-2">النسبة</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-[#1e2d4a]">
                         {ex.results.slice(0, 10).map((r) => (
                           <tr key={r.id}>
                             <td className="px-3 py-2 font-bold">
@@ -233,7 +233,7 @@ export default function ExamsPage() {
                                 #{r.rank ?? "—"}
                               </span>
                             </td>
-                            <td className="px-3 py-2 font-semibold text-slate-900">
+                            <td className="px-3 py-2 font-semibold text-white">
                               {r.student.fullName}
                             </td>
                             <td className="px-3 py-2">
@@ -354,19 +354,19 @@ export default function ExamsPage() {
         {gradingExam ? (
           <form onSubmit={saveGrades} className="space-y-4">
             {groupStudents.length === 0 ? (
-              <p className="text-sm text-slate-500">مفيش طلاب نشطين في المجموعة دي.</p>
+              <p className="text-sm text-slate-400">مفيش طلاب نشطين في المجموعة دي.</p>
             ) : (
               <div className="space-y-2 max-h-96 overflow-y-auto">
                 {groupStudents.map((st) => (
                   <div
                     key={st.id}
-                    className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3.5 py-2"
+                    className="flex items-center justify-between gap-3 rounded-xl bg-[#0a1122] px-3.5 py-2"
                   >
                     <div>
-                      <div className="text-sm font-bold text-slate-900">
+                      <div className="text-sm font-bold text-white">
                         {st.fullName}
                       </div>
-                      <div className="text-xs text-slate-500" dir="ltr">
+                      <div className="text-xs text-slate-400" dir="ltr">
                         {st.barcode}
                       </div>
                     </div>
@@ -383,7 +383,7 @@ export default function ExamsPage() {
                           setScoreInputs((p) => ({ ...p, [st.id]: e.target.value }))
                         }
                       />
-                      <span className="text-xs text-slate-500">
+                      <span className="text-xs text-slate-400">
                         / {gradingExam.maxScore}
                       </span>
                     </div>

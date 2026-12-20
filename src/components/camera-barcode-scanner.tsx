@@ -86,18 +86,18 @@ export function CameraBarcodeScanner({ onDetected }: CameraBarcodeScannerProps) 
       </div>
 
       {error ? (
-        <p className="text-xs font-semibold text-red-600">{error}</p>
+        <p className="text-xs font-semibold text-rose-400">{error}</p>
       ) : null}
 
       {active ? (
-        <div className="relative overflow-hidden rounded-2xl border-2 border-teal-500 bg-black max-w-md">
+        <div className="relative overflow-hidden rounded-2xl border-2 border-blue-500 bg-black max-w-md">
           <video
             ref={videoRef}
             className="w-full h-56 object-cover"
             muted
             playsInline
           />
-          <div className="pointer-events-none absolute inset-x-6 top-1/2 h-0.5 -translate-y-1/2 bg-teal-400 shadow-[0_0_8px_#2dd4bf]" />
+          <div className="pointer-events-none absolute inset-x-6 top-1/2 h-0.5 -translate-y-1/2 bg-blue-400 shadow-[0_0_10px_#3b82f6]" />
           <div className="bg-slate-900/80 px-3 py-1.5 text-center text-xs text-white">
             وجّه باركود الطالب (Code 128) قدام الخط الأخضر
           </div>

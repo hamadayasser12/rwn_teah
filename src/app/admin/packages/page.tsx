@@ -112,16 +112,16 @@ export default function AdminPackagesPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">
+        <h1 className="text-2xl font-extrabold text-white">
           إدارة باقات الاشتراك
         </h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-400">
           عدّل الأسعار، المدة، عدد الأجهزة، عدد الطلاب، والمميزات المتاحة لكل باقة ديناميكياً من قاعدة البيانات.
         </p>
       </div>
 
       {feedback ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">
+        <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-3 text-sm font-bold text-emerald-300">
           {feedback}
         </div>
       ) : null}
@@ -142,29 +142,29 @@ export default function AdminPackagesPage() {
                     تعديل
                   </Button>
                 </div>
-                <p className="text-xs text-slate-500 mt-1">{pkg.descriptionAr}</p>
+                <p className="text-xs text-slate-400 mt-1">{pkg.descriptionAr}</p>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="rounded-xl bg-slate-50 p-3.5 flex items-baseline justify-between">
-                  <span className="text-2xl font-extrabold text-slate-900">
+                <div className="rounded-xl bg-[#0a1122] p-3.5 flex items-baseline justify-between">
+                  <span className="text-2xl font-extrabold text-white">
                     {formatEgp(pkg.priceEgp)}
                   </span>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-slate-400">
                     كل {formatArNumber(pkg.durationDays)} يوم
                   </span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                  <div className="rounded-lg bg-indigo-50 p-2">
-                    <div className="text-slate-500">الأجهزة</div>
+                  <div className="rounded-lg bg-indigo-500/15 p-2">
+                    <div className="text-slate-400">الأجهزة</div>
                     <div className="font-extrabold">{formatArNumber(pkg.maxDevices)}</div>
                   </div>
-                  <div className="rounded-lg bg-teal-50 p-2">
-                    <div className="text-slate-500">الطلاب</div>
+                  <div className="rounded-lg bg-blue-500/15 p-2">
+                    <div className="text-slate-400">الطلاب</div>
                     <div className="font-extrabold">{formatArNumber(pkg.maxStudents)}</div>
                   </div>
-                  <div className="rounded-lg bg-emerald-50 p-2">
-                    <div className="text-slate-500">مشتركين</div>
+                  <div className="rounded-lg bg-emerald-500/12 p-2">
+                    <div className="text-slate-400">مشتركين</div>
                     <div className="font-extrabold">
                       {formatArNumber(pkg._count.subscriptions)}
                     </div>
@@ -172,7 +172,7 @@ export default function AdminPackagesPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <div className="text-xs font-bold text-slate-600 flex items-center gap-1.5">
+                  <div className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
                     <Package className="h-3.5 w-3.5" />
                     المميزات المفعلة ({enabledFeatures.length})
                   </div>
@@ -256,7 +256,7 @@ export default function AdminPackagesPage() {
 
           <div>
             <Label>المميزات المتاحة في الباقة</Label>
-            <div className="grid gap-2 sm:grid-cols-2 rounded-xl border border-slate-200 p-3">
+            <div className="grid gap-2 sm:grid-cols-2 rounded-xl border border-[#1e2d4a] p-3">
               {features.map((f) => (
                 <label
                   key={f.key}

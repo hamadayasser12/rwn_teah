@@ -185,19 +185,19 @@ function AttendancePageInner() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">
+        <h1 className="text-2xl font-extrabold text-white">
           الحضور والغياب بالباركود (Code 128)
         </h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-400">
           امسح كارت الطالب بجهاز USB Barcode أو بالكاميرا أو سجّل يدوياً مع منع التكرار تلقائياً.
         </p>
       </div>
 
       {/* Lesson Selector + Scanner Station */}
-      <Card className="border-teal-200">
+      <Card className="border-blue-500/35">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Barcode className="h-5 w-5 text-teal-700" />
+            <Barcode className="h-5 w-5 text-blue-400" />
             محطة مسح الباركود السريع
           </CardTitle>
         </CardHeader>
@@ -245,12 +245,12 @@ function AttendancePageInner() {
             </form>
           </div>
 
-          <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-200 cursor-pointer">
             <input
               type="checkbox"
               checked={allowCrossGroup}
               onChange={(e) => setAllowCrossGroup(e.target.checked)}
-              className="rounded border-slate-300"
+              className="rounded border-[#26385b]"
             />
             السماح بحضور طالب من مجموعة تانية (حصة تعويضية)
           </label>
@@ -267,20 +267,20 @@ function AttendancePageInner() {
             <div
               className={`rounded-2xl border p-4 text-sm font-bold space-y-1 ${
                 scanResult.ok
-                  ? "border-emerald-300 bg-emerald-50 text-emerald-900"
-                  : "border-red-300 bg-red-50 text-red-800"
+                  ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-200"
+                  : "border-rose-500/40 bg-rose-500/12 text-rose-300"
               }`}
             >
               <div className="flex items-center gap-2">
                 {scanResult.ok ? (
-                  <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
+                  <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
                 ) : (
-                  <AlertTriangle className="h-5 w-5 text-red-600 shrink-0" />
+                  <AlertTriangle className="h-5 w-5 text-rose-400 shrink-0" />
                 )}
                 <span>{scanResult.message}</span>
               </div>
               {scanResult.warning ? (
-                <div className="text-xs font-semibold text-amber-800 bg-amber-100/80 rounded-lg px-3 py-1.5 mt-1">
+                <div className="text-xs font-semibold text-amber-300 bg-amber-500/20 rounded-lg px-3 py-1.5 mt-1">
                   {scanResult.warning}
                 </div>
               ) : null}
@@ -307,7 +307,7 @@ function AttendancePageInner() {
             </div>
 
             {filteredRoster.length === 0 ? (
-              <div className="p-6 text-center text-sm text-slate-500">
+              <div className="p-6 text-center text-sm text-slate-400">
                 مفيش طلاب في المجموعة دي لسه.
               </div>
             ) : (
@@ -317,13 +317,13 @@ function AttendancePageInner() {
                   return (
                     <div
                       key={st.id}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[#1e2d4a] bg-[#0a1122]/80 px-3.5 py-2.5"
                     >
                       <div>
-                        <div className="text-sm font-bold text-slate-900">
+                        <div className="text-sm font-bold text-white">
                           {st.fullName}
                         </div>
-                        <div className="text-xs text-slate-500" dir="ltr">
+                        <div className="text-xs text-slate-400" dir="ltr">
                           {st.barcode}
                         </div>
                       </div>
@@ -372,7 +372,7 @@ function AttendancePageInner() {
           </CardHeader>
           <CardContent>
             {records.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-500">
+              <div className="p-8 text-center text-sm text-slate-400">
                 لسه مفيش حضور متسجل في الحصة دي.
               </div>
             ) : (
@@ -380,13 +380,13 @@ function AttendancePageInner() {
                 {records.map((r) => (
                   <div
                     key={r.id}
-                    className="flex items-center justify-between rounded-xl border border-slate-100 px-3.5 py-2.5 text-sm"
+                    className="flex items-center justify-between rounded-xl border border-[#1e2d4a] px-3.5 py-2.5 text-sm"
                   >
                     <div>
-                      <div className="font-bold text-slate-900">
+                      <div className="font-bold text-white">
                         {r.student.fullName}
                       </div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-slate-400">
                         {r.student.barcode} • {formatArDateTime(r.scannedAt)}
                       </div>
                     </div>
@@ -415,7 +415,7 @@ function AttendancePageInner() {
 export default function AttendancePage() {
   return (
     <React.Suspense
-      fallback={<div className="h-64 animate-pulse rounded-2xl bg-slate-200/70" />}
+      fallback={<div className="h-64 animate-pulse rounded-2xl bg-[#16223d]" />}
     >
       <AttendancePageInner />
     </React.Suspense>

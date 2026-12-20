@@ -11,20 +11,20 @@ const cairo = Cairo({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#0f766e",
+  themeColor: "#080c16",
   width: "device-width",
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  title: "RWN Teacher OS — نظام إدارة المدرسين والسناتر",
+  title: "RWN Teacher OS — نظام إدارة المدرسين والسناتر | RWN Tech",
   description:
-    "منصة مصرية متكاملة من RWN Tech لإدارة الطلاب، المجموعات، الحضور بالباركود، المدفوعات، والامتحانات.",
+    "منصة RWN Tech المصرية لإدارة الطلاب، المجموعات، الحضور بالباركود Code 128، المدفوعات، والامتحانات. جرّبها مجاناً ٣ أيام!",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     title: "RWN Teacher OS",
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
   },
   icons: {
     icon: [
@@ -43,8 +43,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ar-EG" dir="rtl" className={cairo.variable}>
-      <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
+    <html lang="ar-EG" dir="rtl" className={`${cairo.variable} dark`}>
+      <body className="min-h-screen bg-[#080c16] font-sans text-slate-50 antialiased selection:bg-blue-600/40 selection:text-white">
         {children}
         <PwaRegister />
       </body>

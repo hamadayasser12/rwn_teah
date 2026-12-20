@@ -148,11 +148,11 @@ export default function RegistrationStatusPage() {
       (statusData.status === "REJECTED" && statusData.allowResubmission));
 
   return (
-    <div className="min-h-screen bg-slate-50 py-10 px-4">
+    <div className="min-h-screen bg-[#0a1122] py-10 px-4">
       <div className="mx-auto max-w-2xl space-y-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-teal-700"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-blue-400"
         >
           <ArrowRight className="h-4 w-4" />
           الرجوع للرئيسية
@@ -168,7 +168,7 @@ export default function RegistrationStatusPage() {
           <CardContent>
             <form onSubmit={checkStatus} className="space-y-4">
               {error ? (
-                <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">
+                <div className="rounded-xl border border-rose-500/35 bg-rose-500/12 p-3 text-sm font-semibold text-rose-300">
                   {error}
                 </div>
               ) : null}
@@ -203,7 +203,7 @@ export default function RegistrationStatusPage() {
         </Card>
 
         {resubmitMsg ? (
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">
+          <div className="rounded-2xl border border-emerald-500/35 bg-emerald-500/12 p-4 text-sm font-semibold text-emerald-300">
             {resubmitMsg}
           </div>
         ) : null}
@@ -229,7 +229,7 @@ export default function RegistrationStatusPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {statusData.status === "PENDING_APPROVAL" ? (
-                <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                <div className="flex items-start gap-3 rounded-xl border border-amber-500/35 bg-amber-500/12 p-4 text-sm text-amber-200">
                   <Clock className="mt-0.5 h-5 w-5 shrink-0" />
                   <div>
                     <div className="font-bold">حسابك مستني موافقة إدارة RWN Tech</div>
@@ -239,7 +239,7 @@ export default function RegistrationStatusPage() {
               ) : null}
 
               {statusData.status === "APPROVED" ? (
-                <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+                <div className="flex items-start gap-3 rounded-xl border border-emerald-500/35 bg-emerald-500/12 p-4 text-sm text-emerald-200">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
                   <div className="space-y-2">
                     <div className="font-bold">تم قبول حسابك وتفعيله بنجاح!</div>
@@ -251,7 +251,7 @@ export default function RegistrationStatusPage() {
               ) : null}
 
               {statusData.status === "NEEDS_INFORMATION" ? (
-                <div className="flex items-start gap-3 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">
+                <div className="flex items-start gap-3 rounded-xl border border-sky-500/35 bg-sky-500/12 p-4 text-sm text-sky-200">
                   <Info className="mt-0.5 h-5 w-5 shrink-0" />
                   <div>
                     <div className="font-bold">رسالة من إدارة RWN Tech:</div>
@@ -261,7 +261,7 @@ export default function RegistrationStatusPage() {
               ) : null}
 
               {statusData.status === "REJECTED" ? (
-                <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
+                <div className="flex items-start gap-3 rounded-xl border border-rose-500/35 bg-rose-500/12 p-4 text-sm text-rose-200">
                   <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
                   <div>
                     <div className="font-bold">سبب الرفض:</div>
@@ -271,7 +271,7 @@ export default function RegistrationStatusPage() {
               ) : null}
 
               {statusData.status === "SUSPENDED" ? (
-                <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
+                <div className="flex items-start gap-3 rounded-xl border border-rose-500/35 bg-rose-500/12 p-4 text-sm text-rose-200">
                   <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
                   <div>
                     <div className="font-bold">حسابك موقوف حالياً</div>
@@ -286,9 +286,9 @@ export default function RegistrationStatusPage() {
               {canResubmit ? (
                 <form
                   onSubmit={handleResubmit}
-                  className="space-y-4 border-t border-slate-100 pt-5"
+                  className="space-y-4 border-t border-[#1e2d4a] pt-5"
                 >
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-bold text-white">
                     تحديث البيانات وإعادة إرسال الطلب
                   </h3>
                   <AvatarUploader

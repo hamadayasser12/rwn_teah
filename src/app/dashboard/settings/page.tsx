@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AvatarUploader } from "@/components/avatar-uploader";
+import { TrialUpgradeCard } from "@/components/trial-upgrade-card";
 import {
   EDUCATIONAL_STAGES,
   EGYPT_GOVERNORATES,
@@ -43,6 +44,8 @@ interface SettingsPayload {
     maxDevices: number;
     maxStudents: number;
     enabledFeatures: string[];
+    isTrial?: boolean;
+    trialDaysLeft?: number | null;
   } | null;
   license: { licenseKey: string; status: string } | null;
   devices: Array<{
@@ -129,20 +132,20 @@ export default function TeacherSettingsPage() {
   };
 
   if (!data) {
-    return <div className="h-64 animate-pulse rounded-2xl bg-slate-200/70" />;
+    return <div className="h-64 animate-pulse rounded-2xl bg-[#16223d]" />;
   }
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">الإعدادات</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="text-2xl font-extrabold text-white">الإعدادات</h1>
+        <p className="text-sm text-slate-400">
           تحديث بيانات ملفك الشخصي، صورتك، ومراجعة تفاصيل اشتراكك وأجهزتك المفعلة.
         </p>
       </div>
 
       {feedback ? (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+        <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-3 text-sm font-semibold text-emerald-300">
           {feedback}
         </div>
       ) : null}
@@ -273,7 +276,7 @@ export default function TeacherSettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <ShieldCheck className="h-5 w-5 text-teal-700" />
+                <ShieldCheck className="h-5 w-5 text-blue-400" />
                 تفاصيل اشتراكك
               </CardTitle>
             </CardHeader>
@@ -281,39 +284,51 @@ export default function TeacherSettingsPage() {
               {data.subscription ? (
                 <>
                   <div className="flex justify-between">
-                    <span className="text-slate-500">الباقة:</span>
+                    <span className="text-slate-400">الباقة:</span>
                     <Badge>{data.subscription.packageNameAr}</Badge>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-500">قيمة الاشتراك:</span>
+                    <span className="text-slate-400">قيمة الاشتراك:</span>
                     <strong>{formatEgp(data.subscription.priceEgp)}</strong>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-500">الحد الأقصى للطلاب:</span>
+                    <span className="text-slate-400">الحد الأقصى للطلاب:</span>
                     <strong>{formatArNumber(data.subscription.maxStudents)}</strong>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-500">الأجهزة المسموحة:</span>
+                    <span className="text-slate-400">الأجهزة المسموحة:</span>
                     <strong>{formatArNumber(data.subscription.maxDevices)}</strong>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-500">تاريخ الانتهاء:</span>
+                    <span className="text-slate-400">تاريخ الانتهاء:</span>
                     <strong>{formatArDate(data.subscription.expiresAt)}</strong>
                   </div>
+                  {data.subscription.isTrial ? (
+                    <div className="mt-3 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 space-y-2.5">
+                      <div className="text-xs font-bold text-amber-200">
+                        أنت حالياً على التجربة المجانية
+                        {data.subscription.trialDaysLeft !== null &&
+                        data.subscription.trialDaysLeft !== undefined
+                          ? ` — متبقي ${formatArNumber(data.subscription.trialDaysLeft)} يوم`
+                          : ""}
+                      </div>
+                      <TrialUpgradeCard />
+                    </div>
+                  ) : null}
                   {data.license ? (
-                    <div className="mt-3 rounded-xl bg-slate-50 p-3 text-xs space-y-1">
-                      <div className="flex items-center gap-1.5 font-bold text-slate-700">
+                    <div className="mt-3 rounded-xl bg-[#0a1122] p-3 text-xs space-y-1">
+                      <div className="flex items-center gap-1.5 font-bold text-slate-200">
                         <KeyRound className="h-3.5 w-3.5" />
                         مفتاح الترخيص
                       </div>
-                      <code dir="ltr" className="block font-mono text-teal-800">
+                      <code dir="ltr" className="block font-mono text-blue-300">
                         {data.license.licenseKey}
                       </code>
                     </div>
                   ) : null}
                 </>
               ) : (
-                <p className="text-slate-500">لا يوجد اشتراك نشط.</p>
+                <p className="text-slate-400">لا يوجد اشتراك نشط.</p>
               )}
             </CardContent>
           </Card>
@@ -321,22 +336,22 @@ export default function TeacherSettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <Laptop className="h-5 w-5 text-teal-700" />
+                <Laptop className="h-5 w-5 text-blue-400" />
                 أجهزتك المسجلة ({data.devices.length})
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {data.devices.length === 0 ? (
-                <p className="text-xs text-slate-500">مفيش أجهزة مسجلة لسه.</p>
+                <p className="text-xs text-slate-400">مفيش أجهزة مسجلة لسه.</p>
               ) : (
                 data.devices.map((d) => (
                   <div
                     key={d.id}
-                    className="flex items-center justify-between rounded-xl bg-slate-50 p-3 text-xs"
+                    className="flex items-center justify-between rounded-xl bg-[#0a1122] p-3 text-xs"
                   >
                     <div>
-                      <div className="font-bold text-slate-800">{d.deviceName}</div>
-                      <div className="text-slate-500">
+                      <div className="font-bold text-slate-100">{d.deviceName}</div>
+                      <div className="text-slate-400">
                         {d.platform === "WINDOWS_DESKTOP" ? "ويندوز ديسكتوب" : "ويب"}
                       </div>
                     </div>
