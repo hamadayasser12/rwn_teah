@@ -17,6 +17,7 @@ import {
   Zap,
 } from "lucide-react";
 import prisma from "@/lib/prisma";
+import { formatArNumber, formatEgp } from "@/lib/utils";
 import { RwnLogo } from "@/components/rwn-logo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +29,8 @@ interface PublicPackage {
   code: string;
   nameAr: string;
   descriptionAr: string | null;
+  priceEgp: number;
+  durationDays: number;
   features: string[];
 }
 
@@ -37,6 +40,8 @@ const FALLBACK_PACKAGES: PublicPackage[] = [
     code: "STARTER",
     nameAr: "باقة البداية",
     descriptionAr: "بداية سريعة وبسيطة لتنظيم شغلك اليومي بسهولة",
+    priceEgp: 300,
+    durationDays: 30,
     features: ["إدارة الطلاب", "المجموعات والحصص", "المدفوعات والإيصالات"],
   },
   {
@@ -44,6 +49,8 @@ const FALLBACK_PACKAGES: PublicPackage[] = [
     code: "BASIC",
     nameAr: "الباقة الأساسية",
     descriptionAr: "الأكثر اختياراً — إدارة كاملة للسنتر بالباركود والامتحانات",
+    priceEgp: 500,
+    durationDays: 30,
     features: [
       "إدارة الطلاب",
       "المجموعات والحصص",
@@ -58,6 +65,8 @@ const FALLBACK_PACKAGES: PublicPackage[] = [
     code: "PRO",
     nameAr: "باقة المحترفين",
     descriptionAr: "إمكانيات متقدمة وتقارير PDF وتطبيق ويندوز أوفلاين",
+    priceEgp: 850,
+    durationDays: 30,
     features: [
       "إدارة الطلاب",
       "المجموعات والحصص",
@@ -74,6 +83,8 @@ const FALLBACK_PACKAGES: PublicPackage[] = [
     code: "PREMIUM",
     nameAr: "الباقة المميزة",
     descriptionAr: "كل المميزات والإضافات الحديثة مفتوحة في مكان واحد",
+    priceEgp: 1400,
+    durationDays: 30,
     features: [
       "إدارة الطلاب",
       "المجموعات والحصص",
@@ -114,6 +125,8 @@ async function getPublicPackages(): Promise<PublicPackage[]> {
       code: p.code,
       nameAr: p.nameAr,
       descriptionAr: PUBLIC_PACKAGE_DESCRIPTIONS[p.code] ?? null,
+      priceEgp: p.priceEgp,
+      durationDays: p.durationDays,
       features: p.packageFeatures.map((pf) => pf.feature.nameAr),
     }));
   } catch {
@@ -424,7 +437,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* PACKAGES SECTION — Clean features only (no internal costs or quotas exposed!) */}
+        {/* PACKAGES SECTION — Pricing & features only (no student/device quotas) */}
         <section id="packages" className="py-12 sm:py-16 scroll-mt-20">
           <div className="mx-auto max-w-2xl text-center">
             <Badge variant="default" className="mb-3">
@@ -473,7 +486,15 @@ export default async function HomePage() {
                       {pkg.descriptionAr}
                     </p>
 
-                    <div className="my-4 border-t border-[#1e2d4a] pt-4">
+                    <div className="my-4 border-t border-[#1e2d4a] pt-4 space-y-2.5">
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-3xl font-extrabold text-white">
+                          {formatEgp(pkg.priceEgp)}
+                        </span>
+                        <span className="text-xs font-semibold text-slate-400">
+                          / {pkg.durationDays === 30 ? "شهرياً" : `${formatArNumber(pkg.durationDays)} يوم`}
+                        </span>
+                      </div>
                       <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-3 py-1 text-[11px] font-bold text-emerald-300">
                         <Gift className="h-3.5 w-3.5" />
                         تجربة مجانية ٣ أيام عند التسجيل

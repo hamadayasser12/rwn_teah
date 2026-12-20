@@ -17,6 +17,7 @@ import {
   SUBJECTS,
   formatArDate,
   formatArNumber,
+  formatEgp,
 } from "@/lib/utils";
 
 interface SettingsPayload {
@@ -37,6 +38,7 @@ interface SettingsPayload {
   subscription: {
     packageNameAr: string;
     packageCode: string;
+    priceEgp: number;
     startsAt: string;
     expiresAt: string;
     enabledFeatures: string[];
@@ -286,6 +288,14 @@ export default function TeacherSettingsPage() {
                   <div className="flex items-center justify-between">
                     <span className="text-slate-400">الباقة:</span>
                     <Badge>{data.subscription.packageNameAr}</Badge>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400">قيمة الاشتراك:</span>
+                    <strong>
+                      {data.subscription.isTrial
+                        ? "مجاناً (فترة تجربة)"
+                        : formatEgp(data.subscription.priceEgp)}
+                    </strong>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-slate-400">تاريخ الانتهاء:</span>
