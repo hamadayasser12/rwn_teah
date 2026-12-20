@@ -17,7 +17,6 @@ import {
   SUBJECTS,
   formatArDate,
   formatArNumber,
-  formatEgp,
 } from "@/lib/utils";
 
 interface SettingsPayload {
@@ -38,11 +37,8 @@ interface SettingsPayload {
   subscription: {
     packageNameAr: string;
     packageCode: string;
-    priceEgp: number;
     startsAt: string;
     expiresAt: string;
-    maxDevices: number;
-    maxStudents: number;
     enabledFeatures: string[];
     isTrial?: boolean;
     trialDaysLeft?: number | null;
@@ -136,22 +132,22 @@ export default function TeacherSettingsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-white">الإعدادات</h1>
-        <p className="text-sm text-slate-400">
-          تحديث بيانات ملفك الشخصي، صورتك، ومراجعة تفاصيل اشتراكك وأجهزتك المفعلة.
+    <div className="space-y-5 sm:space-y-6">
+      <div className="rwn-fade-up">
+        <h1 className="text-xl sm:text-2xl font-extrabold text-white">الإعدادات</h1>
+        <p className="text-xs sm:text-sm text-slate-400">
+          تحديث بيانات ملفك الشخصي، صورتك، ومراجعة حالة اشتراكك وأجهزتك المفعلة.
         </p>
       </div>
 
       {feedback ? (
-        <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-3 text-sm font-semibold text-emerald-300">
+        <div className="rwn-fade-up rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-3 text-sm font-semibold text-emerald-300">
           {feedback}
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2 rwn-fade-up rwn-delay-1">
           <CardHeader>
             <CardTitle>بيانات المدرس والسنتر</CardTitle>
           </CardHeader>
@@ -272,7 +268,7 @@ export default function TeacherSettingsPage() {
           </CardContent>
         </Card>
 
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6 rwn-fade-up rwn-delay-2">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
@@ -283,23 +279,15 @@ export default function TeacherSettingsPage() {
             <CardContent className="space-y-2.5 text-sm">
               {data.subscription ? (
                 <>
-                  <div className="flex justify-between">
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400">حالة الحساب:</span>
+                    <Badge variant="success">مفعل وشغال</Badge>
+                  </div>
+                  <div className="flex items-center justify-between">
                     <span className="text-slate-400">الباقة:</span>
                     <Badge>{data.subscription.packageNameAr}</Badge>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">قيمة الاشتراك:</span>
-                    <strong>{formatEgp(data.subscription.priceEgp)}</strong>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">الحد الأقصى للطلاب:</span>
-                    <strong>{formatArNumber(data.subscription.maxStudents)}</strong>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">الأجهزة المسموحة:</span>
-                    <strong>{formatArNumber(data.subscription.maxDevices)}</strong>
-                  </div>
-                  <div className="flex justify-between">
+                  <div className="flex items-center justify-between">
                     <span className="text-slate-400">تاريخ الانتهاء:</span>
                     <strong>{formatArDate(data.subscription.expiresAt)}</strong>
                   </div>

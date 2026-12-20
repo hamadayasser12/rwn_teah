@@ -21,9 +21,24 @@ export async function GET(request: Request) {
     }),
   ]);
 
+  const sub = guard.auth.teacher.subscription;
+  const publicSubscription = sub
+    ? {
+        id: sub.id,
+        packageCode: sub.packageCode,
+        packageNameAr: sub.packageNameAr,
+        status: sub.status,
+        startsAt: sub.startsAt,
+        expiresAt: sub.expiresAt,
+        enabledFeatures: sub.enabledFeatures,
+        isTrial: sub.isTrial,
+        trialDaysLeft: sub.trialDaysLeft,
+      }
+    : null;
+
   return NextResponse.json({
     profile,
-    subscription: guard.auth.teacher.subscription,
+    subscription: publicSubscription,
     devices,
     license,
   });

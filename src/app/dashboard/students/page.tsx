@@ -222,15 +222,15 @@ export default function StudentsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="no-print rwn-fade-up flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-white">الطلاب</h1>
-          <p className="text-sm text-slate-400">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-white">الطلاب</h1>
+          <p className="text-xs sm:text-sm text-slate-400">
             إدارة بيانات الطلاب، كروت الباركود Code 128، واستيراد وتصدير Excel.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
           <input
             ref={excelInputRef}
             type="file"
@@ -241,6 +241,7 @@ export default function StudentsPage() {
           <Button
             variant="outline"
             size="sm"
+            className="w-full sm:w-auto"
             onClick={() => excelInputRef.current?.click()}
           >
             <Upload className="h-4 w-4" />
@@ -250,6 +251,7 @@ export default function StudentsPage() {
             variant="outline"
             size="sm"
             type="button"
+            className="w-full sm:w-auto"
             onClick={() => {
               window.open("/api/teacher/students/export", "_blank", "noopener");
             }}
@@ -260,13 +262,14 @@ export default function StudentsPage() {
           <Button
             variant="outline"
             size="sm"
+            className="w-full sm:w-auto"
             onClick={() => setPrintCardsOpen(true)}
             disabled={students.length === 0}
           >
             <Printer className="h-4 w-4" />
-            طباعة كروت الباركود
+            كروت الباركود
           </Button>
-          <Button size="sm" onClick={openAdd}>
+          <Button size="sm" className="w-full sm:w-auto" onClick={openAdd}>
             <Plus className="h-4 w-4" />
             إضافة طالب
           </Button>
@@ -286,8 +289,8 @@ export default function StudentsPage() {
       ) : null}
 
       {/* Filters */}
-      <Card className="no-print">
-        <CardContent className="p-4 grid gap-3 sm:grid-cols-3">
+      <Card className="no-print rwn-fade-up rwn-delay-1">
+        <CardContent className="p-3 sm:p-4 grid gap-2.5 sm:gap-3 sm:grid-cols-3">
           <div className="relative">
             <Search className="pointer-events-none absolute right-3 top-2.5 h-4 w-4 text-slate-400" />
             <Input
@@ -319,8 +322,109 @@ export default function StudentsPage() {
         </CardContent>
       </Card>
 
-      {/* Students Table */}
-      <Card className="no-print overflow-hidden">
+      {/* Mobile Students Cards */}
+      <div className="no-print md:hidden space-y-2.5 rwn-fade-up rwn-delay-2">
+        {loading ? (
+          Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-28 animate-pulse rounded-2xl bg-[#131e36]" />
+          ))
+        ) : students.length === 0 ? (
+          <Card>
+            <CardContent className="p-8 text-center text-sm text-slate-400">
+              مفيش طلاب مطابقين للبحث حالياً.
+            </CardContent>
+          </Card>
+        ) : (
+          students.map((st) => (
+            <Card key={st.id} className="overflow-hidden active:scale-[0.99] transition-transform">
+              <CardContent className="p-3.5 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-extrabold text-white truncate">{st.fullName}</div>
+                    <div className="text-xs text-slate-400 mt-0.5">
+                      {st.gradeLevel} •{" "}
+                      <span className="text-blue-400 font-semibold">
+                        {st.group?.name || "بدون مجموعة"}
+                      </span>
+                    </div>
+                  </div>
+                  <Badge
+                    variant={
+                      st.status === "ACTIVE"
+                        ? "success"
+                        : st.status === "ARCHIVED"
+                          ? "secondary"
+                          : "danger"
+                    }
+                  >
+                    {st.status === "ACTIVE"
+                      ? "نشط"
+                      : st.status === "ARCHIVED"
+                        ? "مؤرشف"
+                        : "موقوف"}
+                  </Badge>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#0a1122] px-3 py-2 text-[11px]">
+                  <code dir="ltr" className="font-bold text-sky-300">
+                    {st.barcode}
+                  </code>
+                  <span dir="ltr" className="text-slate-300 font-semibold">
+                    {st.phone}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                  <span>ولي الأمر: <span dir="ltr" className="text-slate-300">{st.guardianPhone}</span></span>
+                  <span>{formatArDate(st.enrolledAt)}</span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-1.5 pt-1 border-t border-[#1e2d4a]">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 text-xs"
+                    onClick={() => openProfile(st.id)}
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                    عرض
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 text-xs"
+                    onClick={() => openEdit(st)}
+                  >
+                    <Edit3 className="h-3.5 w-3.5" />
+                    تعديل
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 text-xs"
+                    onClick={() => toggleArchive(st)}
+                  >
+                    {st.status === "ARCHIVED" ? (
+                      <>
+                        <RotateCcw className="h-3.5 w-3.5 text-emerald-400" />
+                        استعادة
+                      </>
+                    ) : (
+                      <>
+                        <Archive className="h-3.5 w-3.5 text-amber-400" />
+                        أرشفة
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Students Table */}
+      <Card className="no-print hidden md:block overflow-hidden rwn-fade-up rwn-delay-2">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-right">
             <thead className="bg-[#0a1122] border-b border-[#1e2d4a] text-xs font-bold text-slate-300">
@@ -424,7 +528,7 @@ export default function StudentsPage() {
                           {st.status === "ARCHIVED" ? (
                             <RotateCcw className="h-4 w-4 text-emerald-400" />
                           ) : (
-                            <Archive className="h-4 w-4 text-amber-600" />
+                            <Archive className="h-4 w-4 text-amber-400" />
                           )}
                         </Button>
                       </div>

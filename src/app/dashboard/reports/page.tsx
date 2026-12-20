@@ -87,11 +87,12 @@ export default function ReportsPage() {
       {/* Report Tabs + Group Filter */}
       <Card className="no-print">
         <CardContent className="p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
             {REPORT_TYPES.map((rt) => (
               <Button
                 key={rt.key}
                 size="sm"
+                className="w-full sm:w-auto text-xs"
                 variant={type === rt.key ? "default" : "outline"}
                 onClick={() => setType(rt.key)}
               >

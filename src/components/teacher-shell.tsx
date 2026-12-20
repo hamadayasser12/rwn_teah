@@ -49,6 +49,13 @@ const NAV_ITEMS = [
   { href: "/dashboard/settings", label: "الإعدادات", icon: Settings },
 ];
 
+const MOBILE_BOTTOM_NAV = [
+  { href: "/dashboard", label: "الرئيسية", icon: LayoutDashboard },
+  { href: "/dashboard/students", label: "الطلاب", icon: Users },
+  { href: "/dashboard/attendance", label: "الحضور", icon: QrCode, center: true },
+  { href: "/dashboard/payments", label: "المدفوعات", icon: CreditCard },
+];
+
 interface NotificationItem {
   id: string;
   title: string;
@@ -210,7 +217,26 @@ export function TeacherShell({
               </button>
             </div>
             {renderNav()}
-            <div className="border-t border-[#1e2d4a] p-4">
+            <div className="border-t border-[#1e2d4a] p-4 space-y-3">
+              <div
+                className={cn(
+                  "rounded-xl border px-3 py-2.5 text-xs",
+                  isTrial
+                    ? "bg-amber-500/10 border-amber-500/35 text-amber-200"
+                    : "bg-blue-500/10 border-blue-500/30 text-blue-200"
+                )}
+              >
+                <div className="flex items-center gap-1.5 text-[11px] opacity-80">
+                  {isTrial ? <Gift className="h-3.5 w-3.5 text-amber-400" /> : null}
+                  <span>{isTrial ? "فترة التجربة المجانية" : "باقتك الحالية"}</span>
+                </div>
+                <div className="font-extrabold text-white mt-0.5">{packageNameAr}</div>
+                {isTrial && trialDaysLeft !== null ? (
+                  <div className="text-[11px] text-amber-300 font-bold mt-0.5">
+                    متبقي {formatArNumber(trialDaysLeft)} يوم
+                  </div>
+                ) : null}
+              </div>
               <Button
                 variant="ghost"
                 className="w-full justify-start text-rose-400 hover:bg-rose-500/10"
@@ -227,18 +253,29 @@ export function TeacherShell({
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col lg:pr-64 min-w-0">
         {/* Top Bar */}
-        <header className="no-print sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-[#1e2d4a] bg-[#0b1120]/90 px-4 sm:px-6 backdrop-blur-lg">
-          <div className="flex items-center gap-3">
+        <header className="no-print sticky top-0 z-20 flex h-14 sm:h-16 items-center justify-between gap-2.5 sm:gap-4 border-b border-[#1e2d4a] bg-[#0b1120]/90 px-3 sm:px-6 backdrop-blur-lg">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="القائمة"
-              className="rounded-xl p-2 text-slate-300 hover:bg-white/5 lg:hidden cursor-pointer"
+              className="rounded-xl p-2 text-slate-300 hover:bg-white/5 lg:hidden cursor-pointer shrink-0"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="hidden sm:block">
-              <span className="text-sm font-extrabold text-white">{centerName}</span>
+            <div className="flex items-center gap-2 min-w-0 lg:hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/brand/rwn-logo.png"
+                alt="RWN Tech"
+                className="h-7 w-7 rounded-lg object-cover border border-blue-500/35 shrink-0"
+              />
+              <span className="text-xs sm:text-sm font-extrabold text-white truncate max-w-[130px] sm:max-w-xs">
+                {centerName}
+              </span>
+            </div>
+            <div className="hidden lg:block min-w-0">
+              <span className="text-sm font-extrabold text-white truncate">{centerName}</span>
             </div>
           </div>
 
@@ -359,8 +396,86 @@ export function TeacherShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="flex-1 p-3.5 pb-24 sm:p-6 lg:p-8 lg:pb-8">
+          <div key={pathname} className="rwn-page-in">
+            {children}
+          </div>
+        </main>
       </div>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="التنقل السريع"
+        className="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#1e2d4a] bg-[#0b1120]/95 backdrop-blur-xl safe-bottom"
+      >
+        <div className="grid grid-cols-5 items-end px-1.5 pt-1.5 pb-2">
+          {MOBILE_BOTTOM_NAV.map((item) => {
+            const active =
+              item.href === "/dashboard"
+                ? pathname === "/dashboard"
+                : pathname.startsWith(item.href);
+
+            if (item.center) {
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="flex flex-col items-center justify-center -mt-6 group"
+                >
+                  <span
+                    className={cn(
+                      "flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-white border-2 border-[#080c16] transition-transform active:scale-95",
+                      active ? "rwn-pulse-ring scale-105" : "shadow-[0_10px_24px_-6px_rgba(37,99,235,0.7)]"
+                    )}
+                  >
+                    <item.icon className="h-6 w-6" />
+                  </span>
+                  <span
+                    className={cn(
+                      "mt-1 text-[10px] font-extrabold",
+                      active ? "text-blue-400" : "text-slate-400"
+                    )}
+                  >
+                    {item.label}
+                  </span>
+                </Link>
+              );
+            }
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 transition-all active:scale-95",
+                  active ? "text-blue-400" : "text-slate-400 hover:text-slate-200"
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex h-7 w-10 items-center justify-center rounded-xl transition-colors",
+                    active ? "bg-blue-500/18" : ""
+                  )}
+                >
+                  <item.icon className="h-[18px] w-[18px]" />
+                </span>
+                <span className="text-[10px] font-bold">{item.label}</span>
+              </Link>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-slate-400 hover:text-slate-200 transition-all active:scale-95 cursor-pointer"
+          >
+            <span className="flex h-7 w-10 items-center justify-center rounded-xl">
+              <Menu className="h-[18px] w-[18px]" />
+            </span>
+            <span className="text-[10px] font-bold">المزيد</span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }

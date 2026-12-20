@@ -70,9 +70,9 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#080c16] p-4 relative overflow-hidden">
       <div className="pointer-events-none fixed inset-0 rwn-grid-bg opacity-30" />
-      <div className="pointer-events-none fixed -top-32 left-1/2 -translate-x-1/2 h-[380px] w-[620px] rounded-full bg-blue-600/20 blur-[110px]" />
+      <div className="pointer-events-none fixed -top-32 left-1/2 -translate-x-1/2 h-[380px] w-[620px] rounded-full bg-blue-600/20 blur-[110px] rwn-drift" />
 
-      <div className="relative z-10 w-full max-w-md space-y-5">
+      <div className="relative z-10 w-full max-w-md space-y-5 rwn-fade-up">
         <div className="flex items-center justify-between">
           <Link
             href="/"
@@ -90,7 +90,7 @@ export default function LoginPage() {
             <img
               src="/brand/rwn-logo.png"
               alt="RWN Tech"
-              className="mx-auto h-16 w-16 rounded-2xl border border-blue-500/35 object-cover shadow-lg shadow-blue-600/25"
+              className="mx-auto h-16 w-16 rounded-2xl border border-blue-500/35 object-cover shadow-lg shadow-blue-600/25 rwn-float"
             />
             <CardTitle className="text-2xl">تسجيل الدخول</CardTitle>
             <CardDescription>أهلاً بيك في RWN Teacher OS</CardDescription>

@@ -9,7 +9,9 @@ import {
   FileBarChart2,
   Gift,
   Laptop,
+  ScanLine,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   Users,
   Zap,
@@ -18,7 +20,6 @@ import prisma from "@/lib/prisma";
 import { RwnLogo } from "@/components/rwn-logo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { formatArNumber, formatEgp } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -27,10 +28,6 @@ interface PublicPackage {
   code: string;
   nameAr: string;
   descriptionAr: string | null;
-  priceEgp: number;
-  durationDays: number;
-  maxDevices: number;
-  maxStudents: number;
   features: string[];
 }
 
@@ -39,22 +36,14 @@ const FALLBACK_PACKAGES: PublicPackage[] = [
     id: "starter",
     code: "STARTER",
     nameAr: "باقة البداية",
-    descriptionAr: "مناسبة للمدرسين الجدد لحد ١٠٠ طالب وجهاز واحد",
-    priceEgp: 300,
-    durationDays: 30,
-    maxDevices: 1,
-    maxStudents: 100,
+    descriptionAr: "بداية سريعة وبسيطة لتنظيم شغلك اليومي بسهولة",
     features: ["إدارة الطلاب", "المجموعات والحصص", "المدفوعات والإيصالات"],
   },
   {
     id: "basic",
     code: "BASIC",
     nameAr: "الباقة الأساسية",
-    descriptionAr: "الأكثر طلباً — إدارة كاملة بالباركود لحد ٣٥٠ طالب وجهازين",
-    priceEgp: 500,
-    durationDays: 30,
-    maxDevices: 2,
-    maxStudents: 350,
+    descriptionAr: "الأكثر اختياراً — إدارة كاملة للسنتر بالباركود والامتحانات",
     features: [
       "إدارة الطلاب",
       "المجموعات والحصص",
@@ -68,11 +57,7 @@ const FALLBACK_PACKAGES: PublicPackage[] = [
     id: "pro",
     code: "PRO",
     nameAr: "باقة المحترفين",
-    descriptionAr: "للأعداد الكبيرة والسناتر مع تقارير PDF وتطبيق ويندوز أوفلاين",
-    priceEgp: 850,
-    durationDays: 30,
-    maxDevices: 4,
-    maxStudents: 1000,
+    descriptionAr: "إمكانيات متقدمة وتقارير PDF وتطبيق ويندوز أوفلاين",
     features: [
       "إدارة الطلاب",
       "المجموعات والحصص",
@@ -88,11 +73,7 @@ const FALLBACK_PACKAGES: PublicPackage[] = [
     id: "premium",
     code: "PREMIUM",
     nameAr: "الباقة المميزة",
-    descriptionAr: "كل المميزات مفتوحة بلا قيود مع عدد أجهزة وطلاب ضخم",
-    priceEgp: 1400,
-    durationDays: 30,
-    maxDevices: 10,
-    maxStudents: 5000,
+    descriptionAr: "كل المميزات والإضافات الحديثة مفتوحة في مكان واحد",
     features: [
       "إدارة الطلاب",
       "المجموعات والحصص",
@@ -107,6 +88,13 @@ const FALLBACK_PACKAGES: PublicPackage[] = [
     ],
   },
 ];
+
+const PUBLIC_PACKAGE_DESCRIPTIONS: Record<string, string> = {
+  STARTER: "بداية سريعة وبسيطة لتنظيم شغلك اليومي بسهولة",
+  BASIC: "الأكثر اختياراً — إدارة كاملة للسنتر بالباركود والامتحانات",
+  PRO: "إمكانيات متقدمة وتقارير PDF وتطبيق ويندوز أوفلاين",
+  PREMIUM: "كل المميزات والإضافات الحديثة مفتوحة في مكان واحد",
+};
 
 async function getPublicPackages(): Promise<PublicPackage[]> {
   try {
@@ -125,11 +113,7 @@ async function getPublicPackages(): Promise<PublicPackage[]> {
       id: p.id,
       code: p.code,
       nameAr: p.nameAr,
-      descriptionAr: p.descriptionAr,
-      priceEgp: p.priceEgp,
-      durationDays: p.durationDays,
-      maxDevices: p.maxDevices,
-      maxStudents: p.maxStudents,
+      descriptionAr: PUBLIC_PACKAGE_DESCRIPTIONS[p.code] ?? null,
       features: p.packageFeatures.map((pf) => pf.feature.nameAr),
     }));
   } catch {
@@ -144,22 +128,22 @@ export default async function HomePage() {
     {
       icon: Users,
       title: "إدارة الطلاب والمجموعات",
-      desc: "ملف كامل لكل طالب مع رقم ولي الأمر والصف والمجموعة واستيراد وتصدير Excel بضغطة واحدة.",
+      desc: "ملف متكامل لكل طالب مع بيانات ولي الأمر واستيراد وتصدير Excel بضغطة واحدة.",
     },
     {
       icon: Barcode,
       title: "حضور سريع بالباركود Code 128",
-      desc: "دعم كامل لماسح الباركود USB وكاميرا الموبايل وطباعة كروت الطلاب ومنع التكرار تلقائياً.",
+      desc: "دعم كامل لماسح الباركود USB وكاميرا الموبايل وطباعة كروت الطلاب ومنع التكرار.",
     },
     {
       icon: CreditCard,
-      title: "متابعة المدفوعات والمتأخرات",
-      desc: "تسجيل الدفع الكلي والجزئي وإصدار إيصالات جاهزة للطباعة ومعرفة المتأخرات في لحظة.",
+      title: "متابعة المدفوعات والإيصالات",
+      desc: "تسجيل الدفع الكلي والجزئي وإصدار إيصالات جاهزة للطباعة ومعرفة المتأخرات فوراً.",
     },
     {
       icon: BookOpen,
       title: "الامتحانات والدرجات والترتيب",
-      desc: "رصد درجات الطلاب وحساب النسب المئوية وترتيب الأوائل ومقارنة أداء المجموعات.",
+      desc: "رصد درجات الطلاب وحساب النسب المئوية وترتيب الأوائل ومقارنة الأداء.",
     },
     {
       icon: FileBarChart2,
@@ -167,47 +151,78 @@ export default async function HomePage() {
       desc: "تقارير تفصيلية للحضور والمدفوعات والمتأخرات والامتحانات جاهزة للطباعة والمشاركة.",
     },
     {
-      icon: Laptop,
-      title: "موبايل + ويب + ويندوز أوفلاين",
-      desc: "ثبّت المنصة كتطبيق PWA على موبايلك أو اشتغل على الكمبيوتر حتى لو الإنترنت قطع.",
+      icon: Smartphone,
+      title: "مصمم للموبايل والكمبيوتر",
+      desc: "تطبيق أندرويد و PWA للموبايل مع شريط تنقل سفلي سريع وتطبيق ويندوز أوفلاين.",
+    },
+  ];
+
+  const liveWorkflow = [
+    {
+      icon: ScanLine,
+      step: "٠١",
+      title: "امسح كارت الطالب",
+      desc: "بالكاميرا أو ماسح الباركود USB في أقل من ثانية.",
+    },
+    {
+      icon: CheckCircle2,
+      step: "٠٢",
+      title: "يتسجّل الحضور تلقائي",
+      desc: "تأكيد فوري مع التحقق من المجموعة ومنع التكرار.",
+    },
+    {
+      icon: FileBarChart2,
+      step: "٠٣",
+      title: "تقارير وإيصالات جاهزة",
+      desc: "كل حركة بتسمّع لحظياً في التقارير وسجل الطالب.",
     },
   ];
 
   return (
     <div className="min-h-screen bg-[#080c16] text-slate-50 relative overflow-x-clip">
-      {/* Subtle Ambient Background Grid & Glow */}
-      <div className="pointer-events-none fixed inset-0 rwn-grid-bg opacity-35" />
-      <div className="pointer-events-none fixed -top-40 right-1/2 translate-x-1/2 h-[420px] w-[780px] rounded-full bg-blue-600/18 blur-[120px]" />
+      {/* Animated Ambient Orbs & Grid */}
+      <div className="pointer-events-none fixed inset-0 rwn-grid-bg opacity-30" />
+      <div className="pointer-events-none fixed -top-36 right-1/2 translate-x-1/2 h-[380px] w-[680px] rounded-full bg-blue-600/20 blur-[110px] rwn-drift" />
+      <div className="pointer-events-none fixed bottom-10 -left-24 h-[280px] w-[280px] rounded-full bg-sky-500/10 blur-[100px] rwn-drift rwn-delay-4" />
 
-      {/* Top Sticky Navbar — Zero admin links exposed */}
-      <header className="sticky top-0 z-30 border-b border-[#1e2d4a]/80 bg-[#080c16]/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <Link href="/">
-            <RwnLogo size="md" subtitle="BUILDING YOUR DIGITAL FUTURE" />
+      {/* Mobile-First Sticky Navbar — Zero admin links exposed */}
+      <header className="sticky top-0 z-30 border-b border-[#1e2d4a]/80 bg-[#080c16]/88 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6 sm:py-3">
+          <Link href="/" className="min-w-0">
+            <RwnLogo
+              size="sm"
+              subtitle="RWN Tech"
+              className="sm:hidden"
+            />
+            <RwnLogo
+              size="md"
+              subtitle="BUILDING YOUR DIGITAL FUTURE"
+              className="hidden sm:flex"
+            />
           </Link>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-300">
             <a href="#features" className="hover:text-blue-400 transition-colors">
               المميزات
             </a>
-            <a href="#pricing" className="hover:text-blue-400 transition-colors">
-              الباقات والأسعار
+            <a href="#packages" className="hover:text-blue-400 transition-colors">
+              الباقات
             </a>
             <a href="#how-it-works" className="hover:text-blue-400 transition-colors">
               كيف تبدأ
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0">
             <Link href="/login">
-              <Button variant="outline" size="sm">
-                تسجيل الدخول
+              <Button variant="outline" size="sm" className="px-3">
+                دخول
               </Button>
             </Link>
             <Link href="/register">
-              <Button size="sm">
+              <Button size="sm" className="px-3 sm:px-4">
                 <Gift className="h-3.5 w-3.5" />
-                جرّب ٣ أيام مجاناً
+                <span>٣ أيام مجاناً</span>
               </Button>
             </Link>
           </div>
@@ -216,113 +231,142 @@ export default async function HomePage() {
 
       <main className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         {/* HERO SECTION */}
-        <section className="py-12 sm:py-16 lg:py-22 text-center">
-          {/* Free Trial Badge */}
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-500/40 bg-blue-500/10 px-4 py-1.5 text-xs sm:text-sm font-bold text-blue-300 shadow-[0_0_24px_-6px_rgba(59,130,246,0.5)]">
-            <Sparkles className="h-4 w-4 text-sky-400" />
-            عرض حصري: جرّب المنصة مجاناً لمدة ٣ أيام كاملة بدون دفع أو فيزا
+        <section className="pt-10 pb-12 sm:py-16 lg:py-20 text-center">
+          {/* Shimmering 3-Day Free Trial Pill */}
+          <div className="rwn-fade-up mb-5 inline-flex items-center gap-2 rounded-full border border-blue-500/45 rwn-shimmer px-4 py-1.5 text-xs sm:text-sm font-bold text-blue-200 shadow-[0_0_24px_-6px_rgba(59,130,246,0.5)]">
+            <Sparkles className="h-4 w-4 text-sky-400 shrink-0" />
+            <span>جرّب المنصة مجاناً لمدة ٣ أيام كاملة بدون دفع</span>
           </div>
 
-          <h1 className="mx-auto max-w-4xl text-3xl font-extrabold leading-[1.25] tracking-tight text-white sm:text-5xl lg:text-6xl">
+          <h1 className="rwn-fade-up rwn-delay-1 mx-auto max-w-4xl text-[28px] sm:text-5xl lg:text-6xl font-extrabold leading-[1.3] tracking-tight text-white">
             أدِر طلابك وسنترك باحترافية مع{" "}
-            <span className="bg-gradient-to-l from-sky-300 via-blue-400 to-blue-500 bg-clip-text text-transparent">
+            <span className="rwn-gradient-text bg-gradient-to-l from-sky-300 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
               RWN Teacher OS
             </span>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-            أقوى نظام مصري لإدارة الطلاب، المجموعات، الحضور بالباركود Code 128، المدفوعات،
-            والامتحانات من مكان واحد سريع ومريح على الموبايل والكمبيوتر.
+          <p className="rwn-fade-up rwn-delay-2 mx-auto mt-4 sm:mt-5 max-w-2xl text-sm sm:text-lg leading-relaxed text-slate-300">
+            منصة عربية مصرية سريعة ومريحة لإدارة الطلاب، المجموعات، الحضور بالباركود،
+            المدفوعات، والامتحانات — مصممة خصيصاً لتشتغل بسلاسة على موبايلك والكمبيوتر.
           </p>
 
-          <div className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
+          <div className="rwn-fade-up rwn-delay-3 mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
             <Link href="/register" className="w-full sm:w-auto">
-              <Button size="lg" className="w-full sm:w-auto px-9 text-base">
+              <Button size="lg" className="w-full sm:w-auto px-8 rwn-pulse-ring active:scale-[0.97]">
                 <Gift className="h-5 w-5" />
                 ابدأ تجربتك المجانية (٣ أيام)
                 <ArrowLeft className="h-4 w-4" />
               </Button>
             </Link>
-            <a href="#pricing" className="w-full sm:w-auto">
+            <a href="#packages" className="w-full sm:w-auto">
               <Button
                 variant="outline"
                 size="lg"
-                className="w-full sm:w-auto px-8"
+                className="w-full sm:w-auto px-8 active:scale-[0.97]"
               >
-                شوف الباقات والأسعار
+                تعرّف على الباقات
               </Button>
             </a>
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs font-semibold text-slate-400">
+          <div className="rwn-fade-up rwn-delay-4 mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] sm:text-xs font-semibold text-slate-400">
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-blue-400" />
+              <CheckCircle2 className="h-3.5 w-3.5 text-blue-400" />
               تفعيل فوري خلال ثواني
             </span>
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-blue-400" />
-              ٣ أيام مجاناً بدون أي التزام
+              <CheckCircle2 className="h-3.5 w-3.5 text-blue-400" />
+              ٣ أيام مجاناً بدون فيزا
             </span>
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-blue-400" />
-              عزل وحماية كاملة لبيانات كل مدرس
-            </span>
-            <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-blue-400" />
-              الأسعار تبدأ من ٣٠٠ ج.م / شهرياً
+              <CheckCircle2 className="h-3.5 w-3.5 text-blue-400" />
+              خصوصية تامة لبيانات كل مدرس
             </span>
           </div>
 
-          {/* Sleek Hero Dashboard Mockup Showcase */}
-          <div className="relative mx-auto mt-14 max-w-5xl rounded-3xl border border-blue-500/25 bg-gradient-to-b from-[#111c34] to-[#0b1222] p-2 sm:p-3 shadow-[0_30px_90px_-20px_rgba(37,99,235,0.35)]">
+          {/* Animated Real Product Workflow Showcase (NO fake numbers!) */}
+          <div className="rwn-fade-up rwn-delay-5 relative mx-auto mt-10 sm:mt-14 max-w-4xl rounded-3xl border border-blue-500/30 bg-gradient-to-b from-[#111c34] to-[#0b1222] p-2 sm:p-3 shadow-[0_26px_80px_-20px_rgba(37,99,235,0.4)]">
             <div className="rounded-2xl border border-[#1e2d4a] bg-[#0a1020] p-4 sm:p-6 text-right">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1e2d4a] pb-4">
-                <div className="flex items-center gap-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/brand/rwn-logo.png"
-                    alt="RWN Tech"
-                    className="h-9 w-9 rounded-xl border border-blue-500/30 object-cover scale-110"
-                  />
+              <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#1e2d4a] pb-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="rwn-float">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/brand/rwn-logo.png"
+                      alt="RWN Tech"
+                      className="h-9 w-9 rounded-xl border border-blue-500/35 object-cover scale-110"
+                    />
+                  </div>
                   <div>
-                    <div className="text-sm font-extrabold text-white">
-                      لوحة تحكم المدرس — معاينة حية
+                    <div className="text-xs sm:text-sm font-extrabold text-white">
+                      نظام الحضور الذكي بالباركود Code 128
                     </div>
-                    <div className="text-xs text-blue-300/80">
-                      تجربة مجانية ٣ أيام مفعّلة • وضع متصل
+                    <div className="text-[11px] text-blue-300/80">
+                      كل حركة بتتحفظ لحظياً وتظهرلك بياناتك الحقيقية فقط
                     </div>
                   </div>
                 </div>
                 <Badge variant="success">
                   <Zap className="h-3 w-3" />
-                  ماسح الباركود جاهز
+                  جاهز للتشغيل الفوري
                 </Badge>
               </div>
 
-              <div className="mt-5 grid gap-3 sm:grid-cols-4">
-                {[
-                  { label: "إجمالي الطلاب", value: "٢٤٨ طالب", color: "text-blue-400" },
-                  { label: "حضور النهارده", value: "١٨٦ حاضر", color: "text-emerald-400" },
-                  { label: "تحصيل الشهر", value: "٨٢,٤٠٠ ج.م", color: "text-sky-300" },
-                  { label: "المجموعات النشطة", value: "٩ مجموعات", color: "text-indigo-300" },
-                ].map((kpi) => (
-                  <div
-                    key={kpi.label}
-                    className="rounded-xl border border-[#1e2d4a] bg-[#0f182e] p-4"
-                  >
-                    <div className="text-xs text-slate-400">{kpi.label}</div>
-                    <div className={`mt-1.5 text-xl font-extrabold ${kpi.color}`}>
-                      {kpi.value}
-                    </div>
+              {/* Interactive Animated Barcode Beam + 3-Step Flow */}
+              <div className="mt-5 grid gap-3 sm:gap-4 md:grid-cols-3 items-stretch">
+                {/* Animated Laser Barcode Scanner Card */}
+                <div className="relative overflow-hidden rounded-2xl border border-blue-500/30 bg-[#0d162a] p-4 flex flex-col items-center justify-center min-h-[120px]">
+                  <div className="flex items-end gap-1 h-12 opacity-90">
+                    {[3, 1, 2, 1, 4, 1, 2, 3, 1, 2, 1, 3, 2, 1, 4, 1, 2, 1, 3, 1, 2].map((w, i) => (
+                      <span
+                        key={i}
+                        className="bg-slate-100 rounded-[1px]"
+                        style={{
+                          width: `${w * 2.2}px`,
+                          height: i % 3 === 0 ? "100%" : "82%",
+                        }}
+                      />
+                    ))}
                   </div>
-                ))}
+                  <div className="rwn-scan-line pointer-events-none absolute inset-x-4 h-0.5 bg-gradient-to-l from-transparent via-blue-400 to-transparent shadow-[0_0_14px_2px_rgba(59,130,246,0.9)]" />
+                  <div className="mt-2.5 text-[11px] font-bold text-blue-300">
+                    مسح سريع بالكاميرا أو USB
+                  </div>
+                </div>
+
+                {/* Live Steps */}
+                <div className="md:col-span-2 grid gap-2.5 sm:grid-cols-3">
+                  {liveWorkflow.map((w) => (
+                    <div
+                      key={w.step}
+                      className="rounded-2xl border border-[#1e2d4a] bg-[#0f182e] p-3.5 text-right flex flex-col justify-between transition-colors hover:border-blue-500/45"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600/15 text-blue-400">
+                          <w.icon className="h-4 w-4" />
+                        </div>
+                        <span className="text-[11px] font-extrabold text-blue-400/70">
+                          {w.step}
+                        </span>
+                      </div>
+                      <div className="mt-3">
+                        <div className="text-xs sm:text-sm font-extrabold text-white">
+                          {w.title}
+                        </div>
+                        <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+                          {w.desc}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
         </section>
 
         {/* FEATURES SECTION */}
-        <section id="features" className="py-16 scroll-mt-20">
+        <section id="features" className="py-12 sm:py-16 scroll-mt-20">
           <div className="mx-auto max-w-2xl text-center">
             <Badge variant="default" className="mb-3">
               كل اللي السنتر محتاجه
@@ -330,24 +374,24 @@ export default async function HomePage() {
             <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
               مميزات مصممة لراحة المدرس المصري
             </h2>
-            <p className="mt-3 text-sm sm:text-base text-slate-400">
-              بواجهة عربية مصرية مريحة للعين وسريعة جداً على الموبايل واللابتوب.
+            <p className="mt-2.5 text-sm sm:text-base text-slate-400">
+              مناسبة تماماً لشاشات الموبايل الصغيرة وتطبيق الأندرويد والكمبيوتر.
             </p>
           </div>
 
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map((item) => (
+          <div className="mt-8 sm:mt-10 grid gap-3.5 sm:gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+            {features.map((item, idx) => (
               <div
                 key={item.title}
-                className="group rounded-2xl border border-[#1e2d4a] bg-[#0e1629]/85 p-6 transition-all hover:border-blue-500/50 hover:bg-[#111d36] hover:-translate-y-0.5"
+                className={`rwn-fade-up rwn-delay-${Math.min(idx + 1, 6)} group rounded-2xl border border-[#1e2d4a] bg-[#0e1629]/85 p-5 sm:p-6 transition-all hover:border-blue-500/50 hover:bg-[#111d36] active:scale-[0.99]`}
               >
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-blue-500/30 bg-blue-600/15 text-blue-400 transition-colors group-hover:bg-blue-600 group-hover:text-white">
-                  <item.icon className="h-6 w-6" />
+                <div className="mb-3.5 flex h-11 w-11 items-center justify-center rounded-xl border border-blue-500/30 bg-blue-600/15 text-blue-400 transition-transform duration-300 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white">
+                  <item.icon className="h-5 w-5" />
                 </div>
-                <h3 className="text-base font-extrabold text-white">
+                <h3 className="text-sm sm:text-base font-extrabold text-white">
                   {item.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">
+                <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-slate-400">
                   {item.desc}
                 </p>
               </div>
@@ -356,23 +400,23 @@ export default async function HomePage() {
         </section>
 
         {/* 3-DAY FREE TRIAL BANNER */}
-        <section className="my-6 rounded-3xl border border-blue-500/35 bg-gradient-to-l from-blue-700/30 via-[#0f1c38] to-[#0b1326] p-7 sm:p-10 rwn-glow">
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
-            <div className="text-center lg:text-right space-y-2.5 max-w-2xl">
+        <section className="my-4 sm:my-6 rounded-3xl border border-blue-500/35 bg-gradient-to-l from-blue-700/30 via-[#0f1c38] to-[#0b1326] p-6 sm:p-10 rwn-glow">
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-5">
+            <div className="text-center lg:text-right space-y-2 max-w-2xl">
               <Badge variant="warning" className="text-xs px-3 py-1">
                 <Gift className="h-3.5 w-3.5" />
                 عرض لفترة محدودة
               </Badge>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
-                جرّب RWN Teacher OS مجاناً ٣ أيام كاملة قبل ما تدفع جنيه!
+              <h2 className="text-xl sm:text-3xl font-extrabold text-white">
+                جرّب RWN Teacher OS مجاناً ٣ أيام كاملة!
               </h2>
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+              <p className="text-xs sm:text-base text-slate-300 leading-relaxed">
                 سجّل حسابك دلوقتي واستخدم الحضور بالباركود وإدارة الطلاب والمدفوعات والامتحانات
-                فوراً لمدة ٣ أيام — وبعد التجربة اختار الباقة المناسبة ليك وكل بياناتك محفوظة بالكامل.
+                فوراً لمدة ٣ أيام — وبعد التجربة اختار الباقة المناسبة مع احتفاظ كامل ببياناتك.
               </p>
             </div>
             <Link href="/register" className="shrink-0 w-full sm:w-auto">
-              <Button size="lg" variant="amber" className="w-full sm:w-auto px-8">
+              <Button size="lg" variant="amber" className="w-full sm:w-auto px-8 active:scale-[0.97]">
                 <Gift className="h-5 w-5" />
                 فعّل تجربتي المجانية دلوقتي
               </Button>
@@ -380,43 +424,43 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* PRICING / PACKAGES SECTION */}
-        <section id="pricing" className="py-16 scroll-mt-20">
+        {/* PACKAGES SECTION — Clean features only (no internal costs or quotas exposed!) */}
+        <section id="packages" className="py-12 sm:py-16 scroll-mt-20">
           <div className="mx-auto max-w-2xl text-center">
             <Badge variant="default" className="mb-3">
-              الباقات والأسعار
+              باقات المنصة
             </Badge>
             <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
-              اختار الباقة المناسبة لحجم سنترك
+              اختار الباقة المناسبة لشغلك
             </h2>
-            <p className="mt-3 text-sm sm:text-base text-slate-400">
-              كل الباقات تبدأ بتجربة مجانية ٣ أيام كاملة — وتقدر ترقّي أو تعدّل باقتك في أي وقت.
+            <p className="mt-2.5 text-sm sm:text-base text-slate-400">
+              كل الباقات تبدأ بتجربة مجانية ٣ أيام كاملة — وتقدر تتواصل مع إدارة RWN Tech لتفعيل أو ترقية باقتك.
             </p>
           </div>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4 items-stretch">
-            {packages.map((pkg) => {
+          <div className="mt-8 sm:mt-12 grid gap-4 sm:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-4 items-stretch">
+            {packages.map((pkg, idx) => {
               const isPopular = pkg.code === "BASIC";
               return (
                 <div
                   key={pkg.id}
-                  className={`relative flex flex-col justify-between rounded-3xl border p-6 transition-all ${
+                  className={`rwn-fade-up rwn-delay-${Math.min(idx + 1, 6)} relative flex flex-col justify-between rounded-3xl border p-5 sm:p-6 transition-all duration-300 hover:-translate-y-1 ${
                     isPopular
                       ? "border-blue-500 bg-gradient-to-b from-[#132347] to-[#0d162b] rwn-glow lg:-translate-y-2"
-                      : "border-[#1e2d4a] bg-[#0e1629]/90 hover:border-blue-500/40"
+                      : "border-[#1e2d4a] bg-[#0e1629]/90 hover:border-blue-500/45"
                   }`}
                 >
                   {isPopular ? (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-l from-blue-600 to-sky-500 px-3.5 py-1 text-xs font-extrabold text-white shadow-lg">
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-l from-blue-600 to-sky-500 px-3.5 py-1 text-[11px] font-extrabold text-white shadow-lg">
                         <Sparkles className="h-3 w-3" />
-                        الأكثر طلباً
+                        الأكثر اختياراً
                       </span>
                     </div>
                   ) : null}
 
                   <div>
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center justify-between gap-2 pt-1">
                       <h3 className="text-lg font-extrabold text-white">
                         {pkg.nameAr}
                       </h3>
@@ -425,35 +469,18 @@ export default async function HomePage() {
                       </span>
                     </div>
 
-                    <p className="mt-2 min-h-[40px] text-xs leading-relaxed text-slate-400">
+                    <p className="mt-2 text-xs leading-relaxed text-slate-400">
                       {pkg.descriptionAr}
                     </p>
 
-                    <div className="mt-5 flex items-baseline gap-1.5 border-y border-[#1e2d4a] py-4">
-                      <span className="text-3xl font-extrabold text-white">
-                        {formatEgp(pkg.priceEgp)}
-                      </span>
-                      <span className="text-xs text-slate-400">
-                        / {formatArNumber(pkg.durationDays)} يوم
-                      </span>
-                    </div>
-
-                    <div className="mt-4 grid grid-cols-2 gap-2 text-center text-xs">
-                      <div className="rounded-xl bg-[#091020] border border-[#1e2d4a] py-2 px-1">
-                        <div className="text-slate-400">عدد الطلاب</div>
-                        <div className="font-extrabold text-blue-300">
-                          {formatArNumber(pkg.maxStudents)}
-                        </div>
-                      </div>
-                      <div className="rounded-xl bg-[#091020] border border-[#1e2d4a] py-2 px-1">
-                        <div className="text-slate-400">الأجهزة</div>
-                        <div className="font-extrabold text-blue-300">
-                          {formatArNumber(pkg.maxDevices)}
-                        </div>
+                    <div className="my-4 border-t border-[#1e2d4a] pt-4">
+                      <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-3 py-1 text-[11px] font-bold text-emerald-300">
+                        <Gift className="h-3.5 w-3.5" />
+                        تجربة مجانية ٣ أيام عند التسجيل
                       </div>
                     </div>
 
-                    <ul className="mt-5 space-y-2.5 text-xs text-slate-200">
+                    <ul className="space-y-2.5 text-xs sm:text-sm text-slate-200">
                       {pkg.features.map((feat) => (
                         <li key={feat} className="flex items-start gap-2">
                           <Check className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" />
@@ -467,7 +494,7 @@ export default async function HomePage() {
                     <Link href="/register" className="block">
                       <Button
                         variant={isPopular ? "default" : "outline"}
-                        className="w-full"
+                        className="w-full active:scale-[0.97]"
                       >
                         ابدأ ٣ أيام مجاناً
                       </Button>
@@ -480,17 +507,17 @@ export default async function HomePage() {
         </section>
 
         {/* HOW IT WORKS */}
-        <section id="how-it-works" className="py-12 scroll-mt-20">
-          <div className="rounded-3xl border border-[#1e2d4a] bg-[#0e1629]/85 p-8 sm:p-10">
+        <section id="how-it-works" className="py-10 sm:py-12 scroll-mt-20">
+          <div className="rounded-3xl border border-[#1e2d4a] bg-[#0e1629]/85 p-6 sm:p-10">
             <div className="text-center max-w-xl mx-auto">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+              <h2 className="text-xl sm:text-3xl font-extrabold text-white">
                 إزاي تبدأ في ٣ خطوات بسيطة؟
               </h2>
-              <p className="mt-2 text-sm text-slate-400">
+              <p className="mt-2 text-xs sm:text-sm text-slate-400">
                 بدون أي إعدادات معقدة — شغلك يبدأ خلال دقيقتين.
               </p>
             </div>
-            <div className="mt-10 grid gap-6 md:grid-cols-3">
+            <div className="mt-8 grid gap-4 sm:gap-6 md:grid-cols-3">
               {[
                 {
                   step: "١",
@@ -500,25 +527,25 @@ export default async function HomePage() {
                 {
                   step: "٢",
                   title: "تفعيل فوري ٣ أيام مجاناً",
-                  desc: "حسابك بيفتح على طول وتبدأ تجرب المنصة بكل المميزات بدون دفع أي مبلغ.",
+                  desc: "حسابك بيفتح على طول وتبدأ تجرب المنصة بكل المميزات بدون أي التزام.",
                 },
                 {
                   step: "٣",
-                  title: "اختار باقتك وكمّل شغل",
-                  desc: "بعد التجربة اختار الباقة المناسبة ليك مع احتفاظ كامل بكل بيانات طلابك.",
+                  title: "كمّل شغل ببياناتك الحقيقية",
+                  desc: "بعد التجربة تواصل مع إدارة RWN Tech لتفعيل باقتك مع حفظ كل بيانات طلابك.",
                 },
               ].map((s) => (
                 <div
                   key={s.step}
-                  className="flex flex-col items-center rounded-2xl border border-[#1e2d4a] bg-[#091020] p-6 text-center"
+                  className="flex flex-col items-center rounded-2xl border border-[#1e2d4a] bg-[#091020] p-5 sm:p-6 text-center transition-all hover:border-blue-500/40"
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-xl font-extrabold text-white shadow-lg shadow-blue-600/30">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-lg font-extrabold text-white shadow-lg shadow-blue-600/30">
                     {s.step}
                   </div>
-                  <h3 className="mt-4 text-base font-extrabold text-white">
+                  <h3 className="mt-3.5 text-sm sm:text-base font-extrabold text-white">
                     {s.title}
                   </h3>
-                  <p className="mt-2 text-sm text-slate-400 leading-relaxed">
+                  <p className="mt-1.5 text-xs sm:text-sm text-slate-400 leading-relaxed">
                     {s.desc}
                   </p>
                 </div>
@@ -528,20 +555,20 @@ export default async function HomePage() {
         </section>
 
         {/* TRUST BAR */}
-        <section className="py-10 flex flex-wrap items-center justify-center gap-6 text-xs font-semibold text-slate-400">
+        <section className="py-8 flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-[11px] sm:text-xs font-semibold text-slate-400">
           <span className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-blue-400" />
             تشفير وحماية كاملة لبيانات الطلاب والمدرسين
           </span>
           <span className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-blue-400" />
+            <Laptop className="h-4 w-4 text-blue-400" />
             يعمل على Android و iPhone و Windows والويب
           </span>
         </section>
       </main>
 
-      <footer className="relative z-10 mt-8 border-t border-[#1e2d4a] bg-[#060911] py-8">
-        <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6">
+      <footer className="relative z-10 mt-6 border-t border-[#1e2d4a] bg-[#060911] py-7">
+        <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6 text-center sm:text-right">
           <RwnLogo size="sm" subtitle="BUILDING YOUR DIGITAL FUTURE" />
           <p className="text-xs text-slate-500">
             جميع الحقوق محفوظة © {new Date().getFullYear()} RWN Tech — RWN Teacher OS

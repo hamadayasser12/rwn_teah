@@ -40,3 +40,9 @@ next-env.d.ts
 *.db
 *.sqlite
 *.sqlite3
+
+# android build artifacts & signing keys
+/mobile-android/build
+*.jks
+*.keystore
+/mobile-android/keystore.properties

@@ -9,6 +9,7 @@ import { Select } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
+import { AnimatedNumber } from "@/components/animated-number";
 import {
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
@@ -140,14 +141,15 @@ export default function PaymentsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="no-print rwn-fade-up flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-white">المدفوعات</h1>
-          <p className="text-sm text-slate-400">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-white">المدفوعات</h1>
+          <p className="text-xs sm:text-sm text-slate-400">
             تسجيل الاشتراكات، الدفع الجزئي، متابعة المتأخرات، وطباعة الإيصالات.
           </p>
         </div>
         <Button
+          className="w-full sm:w-auto"
           onClick={() => {
             if (students[0] && !form.studentId) {
               handleStudentChange(students[0].id);
@@ -162,41 +164,41 @@ export default function PaymentsPage() {
       </div>
 
       {feedback ? (
-        <div className="no-print rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-3 text-sm font-semibold text-emerald-300">
+        <div className="no-print rwn-fade-up rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-4 py-3 text-sm font-semibold text-emerald-300">
           {feedback}
         </div>
       ) : null}
 
-      <div className="no-print grid gap-4 sm:grid-cols-3">
+      <div className="no-print grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4 rwn-fade-up rwn-delay-1">
         <Card>
-          <CardContent className="p-5">
-            <div className="text-xs font-semibold text-slate-400">إجمالي التحصيل</div>
-            <div className="mt-1 text-2xl font-extrabold text-emerald-400">
-              {formatEgp(summary.totalPaid)}
+          <CardContent className="p-3.5 sm:p-5">
+            <div className="text-[11px] sm:text-xs font-semibold text-slate-400">إجمالي التحصيل</div>
+            <div className="mt-1 text-lg sm:text-2xl font-extrabold text-emerald-400 truncate">
+              <AnimatedNumber value={summary.totalPaid} isCurrency />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-5">
-            <div className="text-xs font-semibold text-slate-400">المبالغ المتأخرة</div>
-            <div className="mt-1 text-2xl font-extrabold text-amber-400">
-              {formatEgp(summary.totalRemaining)}
+          <CardContent className="p-3.5 sm:p-5">
+            <div className="text-[11px] sm:text-xs font-semibold text-slate-400">المبالغ المتأخرة</div>
+            <div className="mt-1 text-lg sm:text-2xl font-extrabold text-amber-400 truncate">
+              <AnimatedNumber value={summary.totalRemaining} isCurrency />
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-5">
-            <div className="text-xs font-semibold text-slate-400">عدد الإيصالات</div>
-            <div className="mt-1 text-2xl font-extrabold text-white">
-              {summary.count}
+        <Card className="col-span-2 sm:col-span-1">
+          <CardContent className="p-3.5 sm:p-5 flex sm:block items-center justify-between">
+            <div className="text-[11px] sm:text-xs font-semibold text-slate-400">عدد الإيصالات</div>
+            <div className="sm:mt-1 text-lg sm:text-2xl font-extrabold text-white">
+              <AnimatedNumber value={summary.count} />
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Filters */}
-      <Card className="no-print">
-        <CardContent className="p-4 grid gap-3 sm:grid-cols-2">
+      <Card className="no-print rwn-fade-up rwn-delay-2">
+        <CardContent className="p-3 sm:p-4 grid gap-2.5 sm:gap-3 sm:grid-cols-2">
           <Select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -214,8 +216,100 @@ export default function PaymentsPage() {
         </CardContent>
       </Card>
 
-      {/* Payments Table */}
-      <Card className="no-print overflow-hidden">
+      {/* Mobile Payments Cards */}
+      <div className="no-print md:hidden space-y-2.5 rwn-fade-up rwn-delay-3">
+        {payments.length === 0 ? (
+          <Card>
+            <CardContent className="p-8 text-center text-sm text-slate-400">
+              مفيش مدفوعات مسجلة حالياً.
+            </CardContent>
+          </Card>
+        ) : (
+          payments.map((p) => (
+            <Card key={p.id} className="overflow-hidden active:scale-[0.99] transition-transform">
+              <CardContent className="p-3.5 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-extrabold text-white truncate">
+                      {p.student.fullName}
+                    </div>
+                    <div className="text-[11px] text-slate-400 mt-0.5">
+                      {p.group?.name || "—"} • شهر {p.billingMonth} •{" "}
+                      {PAYMENT_METHOD_LABELS[p.paymentMethod] || p.paymentMethod}
+                    </div>
+                  </div>
+                  <Badge
+                    variant={
+                      p.status === "PAID"
+                        ? "success"
+                        : p.status === "PARTIAL"
+                          ? "warning"
+                          : "danger"
+                    }
+                  >
+                    {PAYMENT_STATUS_LABELS[p.status]}
+                  </Badge>
+                </div>
+
+                <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[#0a1122] p-2.5 text-center text-[11px]">
+                  <div>
+                    <div className="text-slate-400">المطلوب</div>
+                    <div className="font-bold text-slate-100 mt-0.5">
+                      {formatEgp(p.amountDue)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-slate-400">المدفوع</div>
+                    <div className="font-bold text-emerald-400 mt-0.5">
+                      {formatEgp(p.amountPaid)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-slate-400">المتبقي</div>
+                    <div className="font-bold text-amber-400 mt-0.5">
+                      {formatEgp(p.remainingAmount)}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#1e2d4a]">
+                  <span className="font-mono text-[10px] text-slate-400">
+                    {p.receiptNumber}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {p.remainingAmount > 0 ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8 text-xs"
+                        onClick={() => {
+                          setSettleRow(p);
+                          setExtraAmount(String(p.remainingAmount));
+                        }}
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        سداد المتبقي
+                      </Button>
+                    ) : null}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-8 text-xs"
+                      onClick={() => setReceipt(p)}
+                    >
+                      <Printer className="h-3.5 w-3.5" />
+                      إيصال
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Payments Table */}
+      <Card className="no-print hidden md:block overflow-hidden rwn-fade-up rwn-delay-3">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-right">
             <thead className="bg-[#0a1122] border-b border-[#1e2d4a] text-xs font-bold text-slate-300">

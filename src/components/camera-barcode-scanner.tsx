@@ -97,9 +97,9 @@ export function CameraBarcodeScanner({ onDetected }: CameraBarcodeScannerProps) 
             muted
             playsInline
           />
-          <div className="pointer-events-none absolute inset-x-6 top-1/2 h-0.5 -translate-y-1/2 bg-blue-400 shadow-[0_0_10px_#3b82f6]" />
+          <div className="pointer-events-none absolute inset-x-6 h-0.5 bg-blue-400 shadow-[0_0_12px_#3b82f6] rwn-scan-line" />
           <div className="bg-slate-900/80 px-3 py-1.5 text-center text-xs text-white">
-            وجّه باركود الطالب (Code 128) قدام الخط الأخضر
+            وجّه باركود الطالب (Code 128) قدام الخط الأزرق
           </div>
         </div>
       ) : null}

@@ -135,9 +135,9 @@ export default function TeacherAnnouncementsPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-5 md:grid-cols-2">
-          {announcements.map((ann) => (
-            <Card key={ann.id} className="overflow-hidden flex flex-col justify-between">
+        <div className="grid gap-4 sm:gap-5 md:grid-cols-2">
+          {announcements.map((ann, idx) => (
+            <Card key={ann.id} className={`rwn-fade-up rwn-delay-${Math.min(idx + 1, 6)} overflow-hidden flex flex-col justify-between`}>
               {ann.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img

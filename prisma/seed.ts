@@ -134,7 +134,7 @@ const PACKAGES: Array<{
   {
     code: PackageCode.STARTER,
     nameAr: "باقة البداية",
-    descriptionAr: "مناسبة للمدرسين الجدد لحد ١٠٠ طالب وجهاز واحد",
+    descriptionAr: "بداية سريعة وبسيطة لتنظيم شغلك اليومي بسهولة",
     priceEgp: 300,
     durationDays: 30,
     maxDevices: 1,
@@ -145,7 +145,7 @@ const PACKAGES: Array<{
   {
     code: PackageCode.BASIC,
     nameAr: "الباقة الأساسية",
-    descriptionAr: "الأكثر طلباً — إدارة كاملة بالباركود لحد ٣٥٠ طالب وجهازين",
+    descriptionAr: "الأكثر اختياراً — إدارة كاملة للسنتر بالباركود والامتحانات",
     priceEgp: 500,
     durationDays: 30,
     maxDevices: 2,
@@ -163,7 +163,7 @@ const PACKAGES: Array<{
   {
     code: PackageCode.PRO,
     nameAr: "باقة المحترفين",
-    descriptionAr: "للأعداد الكبيرة والسناتر مع تقارير PDF وتطبيق ويندوز أوفلاين",
+    descriptionAr: "إمكانيات متقدمة وتقارير PDF وتطبيق ويندوز أوفلاين",
     priceEgp: 850,
     durationDays: 30,
     maxDevices: 4,
@@ -183,7 +183,7 @@ const PACKAGES: Array<{
   {
     code: PackageCode.PREMIUM,
     nameAr: "الباقة المميزة",
-    descriptionAr: "كل المميزات مفتوحة بلا قيود مع عدد أجهزة وطلاب مفتوح",
+    descriptionAr: "كل المميزات والإضافات الحديثة مفتوحة في مكان واحد",
     priceEgp: 1400,
     durationDays: 30,
     maxDevices: 10,

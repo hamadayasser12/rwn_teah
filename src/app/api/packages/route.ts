@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 
+const PUBLIC_PACKAGE_DESCRIPTIONS: Record<string, string> = {
+  STARTER: "بداية سريعة وبسيطة لتنظيم شغلك اليومي بسهولة",
+  BASIC: "الأكثر اختياراً — إدارة كاملة للسنتر بالباركود والامتحانات",
+  PRO: "إمكانيات متقدمة وتقارير PDF وتطبيق ويندوز أوفلاين",
+  PREMIUM: "كل المميزات والإضافات الحديثة مفتوحة في مكان واحد",
+};
+
 export async function GET() {
   try {
     const packages = await prisma.package.findMany({
@@ -14,16 +21,13 @@ export async function GET() {
       },
     });
 
+    // Public catalog intentionally hides internal quotas, device limits, and costs from teacher views
     return NextResponse.json({
       packages: packages.map((pkg) => ({
         id: pkg.id,
         code: pkg.code,
         nameAr: pkg.nameAr,
-        descriptionAr: pkg.descriptionAr,
-        priceEgp: pkg.priceEgp,
-        durationDays: pkg.durationDays,
-        maxDevices: pkg.maxDevices,
-        maxStudents: pkg.maxStudents,
+        descriptionAr: PUBLIC_PACKAGE_DESCRIPTIONS[pkg.code] ?? null,
         features: pkg.packageFeatures.map((pf) => ({
           key: pf.feature.key,
           nameAr: pf.feature.nameAr,

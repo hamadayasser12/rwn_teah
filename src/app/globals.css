@@ -32,6 +32,7 @@
 
 * {
   border-color: var(--color-border);
+  -webkit-tap-highlight-color: transparent;
 }
 
 html {
@@ -39,6 +40,7 @@ html {
   font-family: var(--font-cairo), "Cairo", system-ui, sans-serif;
   background-color: #080c16;
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -46,22 +48,21 @@ body {
   color: #f8fafc;
   font-feature-settings: "kern" 1;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
   background-image:
     radial-gradient(ellipse 80% 50% at 50% -15%, rgba(37, 99, 235, 0.16), transparent 65%),
     radial-gradient(ellipse 40% 35% at 10% 25%, rgba(56, 189, 248, 0.06), transparent 60%);
   background-attachment: fixed;
 }
 
-/* Native select dropdown options legible on dark background */
 select option {
   background-color: #0e1629;
   color: #f8fafc;
 }
 
-/* Sleek dark scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: #080c16;
@@ -74,7 +75,10 @@ select option {
   background: #2f4670;
 }
 
-/* Brand glow utilities */
+/* ============================================================================
+   RWN TECH BRAND & MOTION SYSTEM (GPU-accelerated, mobile-smooth)
+   ============================================================================ */
+
 .rwn-glow {
   box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25), 0 14px 40px -12px rgba(37, 99, 235, 0.4);
 }
@@ -82,7 +86,170 @@ select option {
   background-image:
     linear-gradient(to right, rgba(30, 45, 74, 0.35) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(30, 45, 74, 0.35) 1px, transparent 1px);
-  background-size: 48px 48px;
+  background-size: 44px 44px;
+}
+
+@keyframes rwnFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes rwnPageIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes rwnSheetUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 48px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes rwnFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes rwnDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, 18px, 0) scale(1.08);
+  }
+}
+
+@keyframes rwnShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes rwnScanLine {
+  0% {
+    top: 12%;
+    opacity: 0.4;
+  }
+  50% {
+    top: 84%;
+    opacity: 1;
+  }
+  100% {
+    top: 12%;
+    opacity: 0.4;
+  }
+}
+
+@keyframes rwnPulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.55), 0 10px 26px -6px rgba(37, 99, 235, 0.75);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(59, 130, 246, 0), 0 10px 26px -6px rgba(37, 99, 235, 0.75);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0), 0 10px 26px -6px rgba(37, 99, 235, 0.75);
+  }
+}
+
+@keyframes rwnGradientShift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.rwn-fade-up {
+  opacity: 0;
+  animation: rwnFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.rwn-page-in {
+  animation: rwnPageIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.rwn-sheet-up {
+  animation: rwnSheetUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.rwn-float {
+  animation: rwnFloat 4.2s ease-in-out infinite;
+}
+.rwn-drift {
+  animation: rwnDrift 11s ease-in-out infinite;
+}
+.rwn-pulse-ring {
+  animation: rwnPulseRing 2.6s ease-out infinite;
+}
+.rwn-scan-line {
+  animation: rwnScanLine 2.4s ease-in-out infinite;
+}
+.rwn-gradient-text {
+  background-size: 200% auto;
+  animation: rwnGradientShift 5s ease-in-out infinite;
+}
+.rwn-shimmer {
+  background-image: linear-gradient(
+    110deg,
+    rgba(37, 99, 235, 0.08) 0%,
+    rgba(56, 189, 248, 0.28) 45%,
+    rgba(37, 99, 235, 0.08) 100%
+  );
+  background-size: 220% 100%;
+  animation: rwnShimmer 4s linear infinite;
+}
+
+.rwn-delay-1 { animation-delay: 60ms; }
+.rwn-delay-2 { animation-delay: 120ms; }
+.rwn-delay-3 { animation-delay: 180ms; }
+.rwn-delay-4 { animation-delay: 240ms; }
+.rwn-delay-5 { animation-delay: 300ms; }
+.rwn-delay-6 { animation-delay: 360ms; }
+.rwn-delay-7 { animation-delay: 420ms; }
+.rwn-delay-8 { animation-delay: 480ms; }
+
+/* Safe bottom padding for mobile nav bars & notched phones */
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rwn-fade-up,
+  .rwn-page-in,
+  .rwn-sheet-up,
+  .rwn-float,
+  .rwn-drift,
+  .rwn-pulse-ring,
+  .rwn-scan-line,
+  .rwn-gradient-text,
+  .rwn-shimmer {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 /* Clean white print styles for barcode cards, payment receipts, and PDF reports */

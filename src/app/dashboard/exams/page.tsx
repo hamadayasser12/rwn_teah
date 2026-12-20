@@ -169,9 +169,9 @@ export default function ExamsPage() {
         </Card>
       ) : (
         <div className="space-y-4">
-          {exams.map((ex) => (
-            <Card key={ex.id}>
-              <CardHeader className="flex-row items-center justify-between gap-3 pb-2">
+          {exams.map((ex, idx) => (
+            <Card key={ex.id} className={`rwn-fade-up rwn-delay-${Math.min(idx + 1, 6)}`}>
+              <CardHeader className="flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2">
                 <div>
                   <CardTitle>{ex.title}</CardTitle>
                   <div className="text-xs text-slate-400 mt-1">
@@ -179,7 +179,7 @@ export default function ExamsPage() {
                     {ex.maxScore}
                   </div>
                 </div>
-                <Button size="sm" onClick={() => openGrading(ex)}>
+                <Button size="sm" className="w-full sm:w-auto" onClick={() => openGrading(ex)}>
                   رصد / تعديل الدرجات
                 </Button>
               </CardHeader>
@@ -212,7 +212,7 @@ export default function ExamsPage() {
                 </div>
 
                 {ex.results.length > 0 ? (
-                  <div className="rounded-xl border border-[#1e2d4a] overflow-hidden">
+                  <div className="rounded-xl border border-[#1e2d4a] overflow-x-auto">
                     <table className="w-full text-xs text-right">
                       <thead className="bg-[#0a1122] text-slate-300 font-bold">
                         <tr>

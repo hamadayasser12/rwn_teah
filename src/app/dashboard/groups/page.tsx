@@ -158,9 +158,12 @@ export default function GroupsPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {groups.map((g) => (
-            <Card key={g.id} className="flex flex-col justify-between">
+        <div className="grid gap-3.5 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {groups.map((g, idx) => (
+            <Card
+              key={g.id}
+              className={`rwn-fade-up rwn-delay-${Math.min(idx + 1, 6)} flex flex-col justify-between hover:border-blue-500/40 transition-colors`}
+            >
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between gap-2">
                   <div>

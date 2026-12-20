@@ -136,8 +136,8 @@ export default function LessonsPage() {
         </Card>
       ) : (
         <div className="space-y-3">
-          {lessons.map((lesson) => (
-            <Card key={lesson.id}>
+          {lessons.map((lesson, idx) => (
+            <Card key={lesson.id} className={`rwn-fade-up rwn-delay-${Math.min(idx + 1, 6)}`}>
               <CardContent className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">

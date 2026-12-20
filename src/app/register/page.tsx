@@ -106,9 +106,9 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-[#080c16] py-8 px-4 sm:px-6 relative overflow-hidden">
       <div className="pointer-events-none fixed inset-0 rwn-grid-bg opacity-25" />
-      <div className="pointer-events-none fixed -top-32 right-1/2 translate-x-1/2 h-[360px] w-[720px] rounded-full bg-blue-600/18 blur-[110px]" />
+      <div className="pointer-events-none fixed -top-32 right-1/2 translate-x-1/2 h-[360px] w-[720px] rounded-full bg-blue-600/18 blur-[110px] rwn-drift" />
 
-      <div className="relative z-10 mx-auto max-w-3xl">
+      <div className="relative z-10 mx-auto max-w-3xl rwn-fade-up">
         <div className="mb-6 flex items-center justify-between">
           <Link
             href="/"
@@ -122,7 +122,7 @@ export default function RegisterPage() {
 
         <Card className="border-blue-500/25 rwn-glow">
           <CardHeader className="border-b border-[#1e2d4a] pb-5 space-y-2">
-            <Badge variant="warning" className="w-fit">
+            <Badge variant="warning" className="w-fit rwn-shimmer">
               <Gift className="h-3.5 w-3.5" />
               تجربة مجانية ٣ أيام كاملة — تفعيل فوري بدون دفع
             </Badge>

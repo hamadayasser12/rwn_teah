@@ -122,8 +122,28 @@ export async function GET(request: Request) {
     .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
     .slice(0, 8);
 
+  const sub = guard.auth.teacher.subscription;
+  const safeTeacher = {
+    id: guard.auth.teacher.id,
+    status: guard.auth.teacher.status,
+    tenantStatus: guard.auth.teacher.tenantStatus,
+    profile: guard.auth.teacher.profile,
+    subscription: sub
+      ? {
+          id: sub.id,
+          packageCode: sub.packageCode,
+          packageNameAr: sub.packageNameAr,
+          status: sub.status,
+          startsAt: sub.startsAt,
+          expiresAt: sub.expiresAt,
+          isTrial: sub.isTrial,
+          trialDaysLeft: sub.trialDaysLeft,
+        }
+      : null,
+  };
+
   return NextResponse.json({
-    teacher: guard.auth.teacher,
+    teacher: safeTeacher,
     stats: {
       totalStudents,
       activeStudents,

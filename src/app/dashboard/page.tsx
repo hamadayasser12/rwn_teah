@@ -19,6 +19,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { AnimatedNumber } from "@/components/animated-number";
 import { formatArDate, formatArDateTime, formatArNumber, formatEgp } from "@/lib/utils";
 
 interface DashboardData {
@@ -87,9 +88,9 @@ export default function TeacherDashboardPage() {
     return (
       <div className="space-y-4">
         <div className="h-28 animate-pulse rounded-3xl bg-[#131e36]" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-2.5 sm:gap-4 grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="h-28 animate-pulse rounded-2xl bg-[#131e36]" />
+            <div key={i} className="h-24 sm:h-28 animate-pulse rounded-2xl bg-[#131e36]" />
           ))}
         </div>
       </div>
@@ -108,50 +109,51 @@ export default function TeacherDashboardPage() {
   const sub = data.teacher.subscription;
 
   const statCards = [
-    { label: "إجمالي الطلاب", value: formatArNumber(s.totalStudents), icon: Users, color: "bg-blue-500/15 text-blue-400 border-blue-500/25" },
-    { label: "الطلاب النشطين", value: formatArNumber(s.activeStudents), icon: UserCheck, color: "bg-emerald-500/15 text-emerald-400 border-emerald-500/25" },
-    { label: "المجموعات", value: formatArNumber(s.totalGroups), icon: Layers, color: "bg-sky-500/15 text-sky-400 border-sky-500/25" },
-    { label: "حصص النهارده", value: formatArNumber(s.todayLessonsCount), icon: CalendarDays, color: "bg-indigo-500/15 text-indigo-400 border-indigo-500/25" },
-    { label: "حضور النهارده", value: formatArNumber(s.todayPresent), icon: CheckCircle2, color: "bg-green-500/15 text-green-400 border-green-500/25" },
-    { label: "غياب النهارده", value: formatArNumber(s.todayAbsent), icon: UserX, color: "bg-rose-500/15 text-rose-400 border-rose-500/25" },
-    { label: "إجمالي التحصيل", value: formatEgp(s.totalCollectedEgp), icon: TrendingUp, color: "bg-emerald-500/15 text-emerald-300 border-emerald-500/25" },
-    { label: "المبالغ المتأخرة", value: formatEgp(s.totalOutstandingEgp), icon: CreditCard, color: "bg-amber-500/15 text-amber-400 border-amber-500/25" },
+    { label: "إجمالي الطلاب", rawValue: s.totalStudents, isCurrency: false, icon: Users, color: "bg-blue-500/15 text-blue-400 border-blue-500/25" },
+    { label: "الطلاب النشطين", rawValue: s.activeStudents, isCurrency: false, icon: UserCheck, color: "bg-emerald-500/15 text-emerald-400 border-emerald-500/25" },
+    { label: "المجموعات", rawValue: s.totalGroups, isCurrency: false, icon: Layers, color: "bg-sky-500/15 text-sky-400 border-sky-500/25" },
+    { label: "حصص النهارده", rawValue: s.todayLessonsCount, isCurrency: false, icon: CalendarDays, color: "bg-indigo-500/15 text-indigo-400 border-indigo-500/25" },
+    { label: "حضور النهارده", rawValue: s.todayPresent, isCurrency: false, icon: CheckCircle2, color: "bg-green-500/15 text-green-400 border-green-500/25" },
+    { label: "غياب النهارده", rawValue: s.todayAbsent, isCurrency: false, icon: UserX, color: "bg-rose-500/15 text-rose-400 border-rose-500/25" },
+    { label: "إجمالي التحصيل", rawValue: s.totalCollectedEgp, isCurrency: true, icon: TrendingUp, color: "bg-emerald-500/15 text-emerald-300 border-emerald-500/25" },
+    { label: "المبالغ المتأخرة", rawValue: s.totalOutstandingEgp, isCurrency: true, icon: CreditCard, color: "bg-amber-500/15 text-amber-400 border-amber-500/25" },
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Welcome Banner */}
-      <div className="relative overflow-hidden flex flex-col md:flex-row md:items-center md:justify-between gap-5 rounded-3xl border border-blue-500/35 bg-gradient-to-l from-blue-700/40 via-[#102042] to-[#0b1326] p-6 sm:p-7 rwn-glow">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-300">
+      <div className="rwn-fade-up relative overflow-hidden flex flex-col md:flex-row md:items-center md:justify-between gap-4 sm:gap-5 rounded-2xl sm:rounded-3xl border border-blue-500/35 bg-gradient-to-l from-blue-700/40 via-[#102042] to-[#0b1326] p-4 sm:p-7 rwn-glow">
+        <div className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-sky-500/15 blur-3xl rwn-drift" />
+        <div className="relative space-y-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-sky-300">
             <span>RWN Teacher OS</span>
             {sub?.isTrial ? (
-              <Badge variant="warning">
+              <Badge variant="warning" className="rwn-shimmer">
                 <Gift className="h-3 w-3" />
                 تجربة مجانية — باقي {formatArNumber(sub.trialDaysLeft ?? 0)} يوم
               </Badge>
             ) : null}
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
+          <h1 className="text-xl sm:text-3xl font-extrabold text-white">
             أهلاً بيك، {data.teacher.profile?.fullName}
           </h1>
-          <p className="text-sm text-slate-300">
-            عندك {formatArNumber(s.totalStudents)} طالب مسجل في{" "}
-            {formatArNumber(s.totalGroups)} مجموعة نشطة.
+          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            عندك <strong className="text-white"><AnimatedNumber value={s.totalStudents} /></strong> طالب مسجل في{" "}
+            <strong className="text-white"><AnimatedNumber value={s.totalGroups} /></strong> مجموعة نشطة.
             {sub?.isTrial && sub.expiresAt ? (
               <> • تنتهي التجربة المجانية يوم {formatArDate(sub.expiresAt)}</>
             ) : null}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2.5 shrink-0">
-          <Link href="/dashboard/attendance">
-            <Button>
+        <div className="relative flex flex-col sm:flex-row sm:flex-wrap gap-2 shrink-0">
+          <Link href="/dashboard/attendance" className="w-full sm:w-auto">
+            <Button className="w-full sm:w-auto rwn-pulse-ring">
               <QrCode className="h-4 w-4" />
               تسجيل حضور بالباركود
             </Button>
           </Link>
-          <Link href="/dashboard/students">
-            <Button variant="outline">
+          <Link href="/dashboard/students" className="w-full sm:w-auto">
+            <Button variant="outline" className="w-full sm:w-auto">
               <Users className="h-4 w-4" />
               إضافة طالب
             </Button>
@@ -161,15 +163,15 @@ export default function TeacherDashboardPage() {
 
       {/* Unpaid Alert */}
       {s.unpaidPaymentsCount > 0 ? (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-5 py-3.5 text-amber-200">
-          <div className="flex items-center gap-2.5 text-sm font-bold">
+        <div className="rwn-fade-up rwn-delay-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 sm:px-5 py-3 text-amber-200">
+          <div className="flex items-center gap-2.5 text-xs sm:text-sm font-bold">
             <AlertCircle className="h-5 w-5 text-amber-400 shrink-0" />
             <span>
               لسه فيه {formatArNumber(s.unpaidPaymentsCount)} طلاب مدفعوش الاشتراك بالكامل
             </span>
           </div>
-          <Link href="/dashboard/payments">
-            <Button size="sm" variant="amber">
+          <Link href="/dashboard/payments" className="w-full sm:w-auto">
+            <Button size="sm" variant="amber" className="w-full sm:w-auto">
               عرض المدفوعات والمتأخرات
             </Button>
           </Link>
@@ -178,7 +180,7 @@ export default function TeacherDashboardPage() {
 
       {/* Dynamic RWN Tech Announcements */}
       {data.announcements.length > 0 ? (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-3 sm:gap-4 md:grid-cols-2 rwn-fade-up rwn-delay-2">
           {data.announcements.slice(0, 2).map((ann) => (
             <Card
               key={ann.id}
@@ -217,18 +219,25 @@ export default function TeacherDashboardPage() {
       ) : null}
 
       {/* 8 KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {statCards.map((c) => (
-          <Card key={c.label} className="hover:border-blue-500/40 transition-colors">
-            <CardContent className="p-5 flex items-center justify-between gap-3">
-              <div>
-                <div className="text-xs font-semibold text-slate-400">{c.label}</div>
-                <div className="mt-1.5 text-2xl font-extrabold text-white">
-                  {c.value}
+      <div className="grid gap-2.5 sm:gap-4 grid-cols-2 lg:grid-cols-4">
+        {statCards.map((c, idx) => (
+          <Card
+            key={c.label}
+            className={`rwn-fade-up rwn-delay-${Math.min(idx + 1, 8)} hover:border-blue-500/45 hover:-translate-y-0.5 transition-all duration-300`}
+          >
+            <CardContent className="p-3.5 sm:p-5 flex items-center justify-between gap-2 sm:gap-3">
+              <div className="min-w-0">
+                <div className="text-[11px] sm:text-xs font-semibold text-slate-400 truncate">
+                  {c.label}
+                </div>
+                <div className="mt-1 sm:mt-1.5 text-lg sm:text-2xl font-extrabold text-white truncate">
+                  <AnimatedNumber value={c.rawValue} isCurrency={c.isCurrency} />
                 </div>
               </div>
-              <div className={`flex h-12 w-12 items-center justify-center rounded-2xl border ${c.color}`}>
-                <c.icon className="h-6 w-6" />
+              <div
+                className={`flex h-9 w-9 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl border ${c.color}`}
+              >
+                <c.icon className="h-4 w-4 sm:h-6 sm:w-6" />
               </div>
             </CardContent>
           </Card>
@@ -236,7 +245,7 @@ export default function TeacherDashboardPage() {
       </div>
 
       {/* Today's Lessons & Recent Activities */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-2 rwn-fade-up rwn-delay-4">
         <Card>
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle>حصص النهارده</CardTitle>

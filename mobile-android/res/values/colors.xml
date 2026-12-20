@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="rwn_bg">#080C16</color>
+    <color name="rwn_surface">#0E1629</color>
+    <color name="rwn_primary">#2563EB</color>
+    <color name="rwn_accent">#3B82F6</color>
+</resources>

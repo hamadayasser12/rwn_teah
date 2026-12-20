@@ -236,7 +236,11 @@ export function AdminShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+          <div key={pathname} className="rwn-page-in">
+            {children}
+          </div>
+        </main>
       </div>
     </div>
   );
