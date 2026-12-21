@@ -14,6 +14,7 @@ datasource db {
 enum UserRole {
   SUPER_ADMIN
   TEACHER
+  ASSISTANT
 }
 
 enum TeacherStatus {
@@ -189,7 +190,9 @@ model User {
   updatedAt    DateTime  @updatedAt @map("updated_at")
 
   teacher          Teacher?
+  assistant        TeacherAssistant?
   sessions         UserSession[]
+  passwordResets   PasswordResetToken[]
   notifications    Notification[]
   auditLogs        AuditLog[]
   uploadedFiles    UploadedFile[]
@@ -235,6 +238,7 @@ model Tenant {
   updatedAt DateTime     @updatedAt @map("updated_at")
 
   teachers             Teacher[]
+  assistants           TeacherAssistant[]
   teacherProfiles      TeacherProfile[]
   registrationRequests TeacherRegistrationRequest[]
   students             Student[]
@@ -248,6 +252,8 @@ model Tenant {
   licenses             License[]
   devices              Device[]
   announcementViews    AnnouncementView[]
+  whatsappConfig       WhatsAppConfig?
+  whatsappLogs         WhatsAppMessageLog[]
   addOnRequests        AddOnRequest[]
   notifications        Notification[]
   auditLogs            AuditLog[]
@@ -283,6 +289,7 @@ model Teacher {
   devices              Device[]
   announcementViews    AnnouncementView[]
   addOnRequests        AddOnRequest[]
+  assistants           TeacherAssistant[]
   syncOperations       SyncOperation[]
 
   @@index([status])
@@ -396,8 +403,9 @@ model Student {
   group       Group?        @relation(fields: [groupId], references: [id], onDelete: SetNull)
   avatarFile  UploadedFile? @relation("StudentAvatarFile", fields: [avatarFileId], references: [id], onDelete: SetNull)
   attendance  Attendance[]
-  payments    Payment[]
-  examResults ExamResult[]
+  payments     Payment[]
+  examResults  ExamResult[]
+  whatsappLogs WhatsAppMessageLog[]
 
   @@unique([tenantId, barcode])
   @@index([tenantId, status])
@@ -483,37 +491,60 @@ model Payment {
 }
 
 model Exam {
-  id           String   @id @default(uuid())
-  tenantId     String   @map("tenant_id")
-  groupId      String   @map("group_id")
-  title        String
-  examDate     DateTime @map("exam_date")
-  maxScore     Float    @map("max_score")
-  passingScore Float?   @map("passing_score")
-  notes        String?
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  id              String   @id @default(uuid())
+  tenantId        String   @map("tenant_id")
+  groupId         String   @map("group_id")
+  title           String
+  examDate        DateTime @map("exam_date")
+  maxScore        Float    @map("max_score")
+  passingScore    Float?   @map("passing_score")
+  notes           String?
+  isOnline        Boolean  @default(false) @map("is_online")
+  publicCode      String?  @unique @map("public_code")
+  durationMinutes Int?     @map("duration_minutes")
+  isPublished     Boolean  @default(false) @map("is_published")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
 
-  tenant  Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  group   Group        @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  results ExamResult[]
+  tenant    Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  group     Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  questions ExamQuestion[]
+  results   ExamResult[]
 
   @@index([tenantId, groupId])
   @@index([tenantId, examDate])
   @@map("exams")
 }
 
+model ExamQuestion {
+  id           String   @id @default(uuid())
+  examId       String   @map("exam_id")
+  orderIndex   Int      @default(0) @map("order_index")
+  questionText String   @map("question_text")
+  optionsJson  Json     @map("options_json")
+  correctIndex Int      @map("correct_index")
+  points       Float    @default(1)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  exam Exam @relation(fields: [examId], references: [id], onDelete: Cascade)
+
+  @@index([examId, orderIndex])
+  @@map("exam_questions")
+}
+
 model ExamResult {
-  id         String   @id @default(uuid())
-  tenantId   String   @map("tenant_id")
-  examId     String   @map("exam_id")
-  studentId  String   @map("student_id")
-  score      Float
-  percentage Float
-  rank       Int?
-  notes      String?
-  createdAt  DateTime @default(now()) @map("created_at")
-  updatedAt  DateTime @updatedAt @map("updated_at")
+  id          String   @id @default(uuid())
+  tenantId    String   @map("tenant_id")
+  examId      String   @map("exam_id")
+  studentId   String   @map("student_id")
+  score       Float
+  percentage  Float
+  rank        Int?
+  notes       String?
+  answersJson Json?    @map("answers_json")
+  autoGraded  Boolean  @default(false) @map("auto_graded")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
 
   tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   exam    Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
@@ -720,6 +751,9 @@ model AddOnRequest {
   featureKey     String?            @map("feature_key")
   title          String
   quotedPriceEgp Int?               @map("quoted_price_egp")
+  paymentMethod  String?            @map("payment_method")
+  paymentPhone   String?            @map("payment_phone")
+  receiptUrl     String?            @map("receipt_url")
   teacherNote    String?            @map("teacher_note")
   status         AddOnRequestStatus @default(PENDING)
   adminNotes     String?            @map("admin_notes")
@@ -838,4 +872,82 @@ model UploadedFile {
   @@index([tenantId, category])
   @@index([ownerUserId])
   @@map("uploaded_files")
+}
+
+// ============================================================================
+// 7. ASSISTANTS, PASSWORD RESET, AUTOMATED WHATSAPP ENGINE
+// ============================================================================
+
+model TeacherAssistant {
+  id              String   @id @default(uuid())
+  userId          String   @unique @map("user_id")
+  teacherId       String   @map("teacher_id")
+  tenantId        String   @map("tenant_id")
+  jobTitle        String   @default("سكرتير / مساعد") @map("job_title")
+  permissionsJson Json     @map("permissions_json")
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([teacherId])
+  @@map("teacher_assistants")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  codeHash  String    @map("code_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model WhatsAppConfig {
+  id               String   @id @default(uuid())
+  tenantId         String   @unique @map("tenant_id")
+  enabled          Boolean  @default(true)
+  provider         String   @default("WEBHOOK")
+  apiUrl           String?  @map("api_url")
+  apiToken         String?  @map("api_token")
+  phoneNumberId    String?  @map("phone_number_id")
+  autoOnAttendance Boolean  @default(true) @map("auto_on_attendance")
+  autoOnAbsent     Boolean  @default(true) @map("auto_on_absent")
+  autoOnExamGrade  Boolean  @default(true) @map("auto_on_exam_grade")
+  autoOnPayment    Boolean  @default(true) @map("auto_on_payment")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("whatsapp_configs")
+}
+
+model WhatsAppMessageLog {
+  id               String    @id @default(uuid())
+  tenantId         String    @map("tenant_id")
+  studentId        String?   @map("student_id")
+  recipientPhone   String    @map("recipient_phone")
+  eventType        String    @map("event_type")
+  messageBody      String    @map("message_body")
+  status           String    @default("QUEUED")
+  providerResponse String?   @map("provider_response")
+  sentAt           DateTime? @map("sent_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  student Student? @relation(fields: [studentId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, status])
+  @@map("whatsapp_message_logs")
 }

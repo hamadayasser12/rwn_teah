@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireApprovedTeacher } from "@/lib/auth";
+import { dispatchAutomatedWhatsApp } from "@/lib/whatsapp";
 import { generateReceiptNumber } from "@/lib/utils";
 import { paymentSchema } from "@/lib/validations";
 
@@ -99,6 +100,16 @@ export async function POST(request: Request) {
         student: { select: { id: true, fullName: true, phone: true, barcode: true } },
         group: { select: { id: true, name: true } },
       },
+    });
+
+    // Auto-dispatch WhatsApp payment receipt to parent (PREMIUM)
+    const centerName = guard.auth.teacher.profile?.centerName || "السنتر";
+    void dispatchAutomatedWhatsApp({
+      tenantId,
+      studentId: student.id,
+      recipientPhone: student.guardianPhone || student.phone,
+      eventType: "PAYMENT",
+      messageBody: `السلام عليكم ولي أمر الطالب/ة ${student.fullName}،\nتم تسجيل دفعة مالية لشهر ${data.billingMonth} في ${centerName}:\n• المدفوع: ${amountPaid} ج.م\n• المتبقي: ${remainingAmount} ج.م\n• رقم الإيصال: ${payment.receiptNumber}`,
     });
 
     return NextResponse.json(

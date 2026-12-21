@@ -113,10 +113,17 @@ const FEATURES = [
   },
   {
     key: "whatsapp_alerts_addon",
-    nameAr: "إشعارات واتساب لأولياء الأمور",
-    descriptionAr: "إرسال رسائل تلقائية لولي الأمر بالحضور والغياب والدرجات",
+    nameAr: "إشعارات واتساب تلقائية لأولياء الأمور",
+    descriptionAr: "إرسال رسائل تلقائية لولي الأمر بالحضور والغياب والدرجات والمدفوعات",
     isAddon: true,
     addonPriceEgp: 250,
+  },
+  {
+    key: "parent_portal_addon",
+    nameAr: "بوابة ولي الأمر والطالب",
+    descriptionAr: "بوابة مخصصة لولي الأمر والطالب لمتابعة الحضور والدرجات والمدفوعات بالكود",
+    isAddon: true,
+    addonPriceEgp: 200,
   },
 ];
 
@@ -200,6 +207,7 @@ const PACKAGES: Array<{
       "desktop_offline_sync",
       "online_exams_addon",
       "whatsapp_alerts_addon",
+      "parent_portal_addon",
     ],
   },
   {

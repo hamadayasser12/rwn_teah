@@ -9,12 +9,15 @@ import {
   Download,
   FileBarChart2,
   Gift,
+  GraduationCap,
   Laptop,
+  MessageCircle,
   ScanLine,
   ShieldCheck,
   Smartphone,
   Sparkles,
   Users,
+  Wallet,
   Zap,
 } from "lucide-react";
 import prisma from "@/lib/prisma";
@@ -95,8 +98,10 @@ const FALLBACK_PACKAGES: PublicPackage[] = [
       "استيراد وتصدير Excel",
       "تقارير PDF احترافية",
       "تطبيق ويندوز والعمل أوفلاين",
-      "الامتحانات الإلكترونية",
-      "إشعارات واتساب لأولياء الأمور",
+      "الامتحانات الإلكترونية والتصحيح التلقائي",
+      "إشعارات واتساب تلقائية لأولياء الأمور",
+      "بوابة ولي الأمر والطالب",
+      "حسابات المساعدين والسكرتارية",
     ],
   },
 ];
@@ -222,9 +227,12 @@ export default async function HomePage() {
             <a href="#packages" className="hover:text-blue-400 transition-colors">
               الباقات
             </a>
-            <a href="#how-it-works" className="hover:text-blue-400 transition-colors">
-              كيف تبدأ
-            </a>
+            <Link href="/portal" className="hover:text-blue-400 transition-colors">
+              بوابة ولي الأمر
+            </Link>
+            <Link href="/download" className="hover:text-blue-400 transition-colors">
+              تحميل التطبيق
+            </Link>
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -539,6 +547,64 @@ export default async function HomePage() {
                 </div>
               );
             })}
+          </div>
+        </section>
+
+        {/* UNIFIED PLATFORM SHOWCASE: WEB + ANDROID + WINDOWS + PORTAL + PAYMENT */}
+        <section className="py-10 sm:py-12">
+          <div className="grid gap-4 md:grid-cols-3">
+            <div className="rounded-3xl border border-blue-500/30 bg-gradient-to-b from-[#111c34] to-[#0a1122] p-6 space-y-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-600/20 border border-blue-500/35 text-blue-400">
+                <Smartphone className="h-5 w-5" />
+              </div>
+              <h3 className="text-base font-extrabold text-white">
+                تطبيق أندرويد + ويندوز + ويب
+              </h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                منصة واحدة شغالة على الموبايل (APK مباشر)، الكمبيوتر (Windows Desktop أوفلاين)، والمتصفح بمزامنة لحظية.
+              </p>
+              <Link href="/download" className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-400 hover:underline">
+                <Download className="h-3.5 w-3.5" />
+                تحميل نسخ الأندرويد وويندوز
+              </Link>
+            </div>
+
+            <div className="rounded-3xl border border-emerald-500/30 bg-gradient-to-b from-[#0e1f2d] to-[#0a1122] p-6 space-y-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400">
+                <GraduationCap className="h-5 w-5" />
+              </div>
+              <h3 className="text-base font-extrabold text-white">
+                بوابة ولي الأمر + واتساب تلقائي
+              </h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                ولي الأمر يتابع حضور ابنه ودرجاته المصححة تلقائياً ومصروفاته من البوابة، مع إرسال رسائل واتساب تلقائية بدون تدخل يدوي.
+              </p>
+              <Link href="/portal" className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 hover:underline">
+                <GraduationCap className="h-3.5 w-3.5" />
+                دخول بوابة ولي الأمر والطالب
+              </Link>
+            </div>
+
+            <div className="rounded-3xl border border-sky-500/30 bg-gradient-to-b from-[#101c34] to-[#0a1122] p-6 space-y-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-500/15 border border-sky-500/35 text-sky-400">
+                <Wallet className="h-5 w-5" />
+              </div>
+              <h3 className="text-base font-extrabold text-white">
+                مساعدين + اشتراك فودافون كاش وإنستاباي
+              </h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                أضف حسابات للسكرتارية بصلاحيات محددة، وفعّل باقتك فوراً عبر فودافون كاش أو إنستاباي على رقم <span dir="ltr" className="text-white font-bold">01032190560</span>.
+              </p>
+              <a
+                href="https://wa.me/201032190560"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-400 hover:underline"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                دعم RWN Tech المباشر (01032190560)
+              </a>
+            </div>
           </div>
         </section>
 

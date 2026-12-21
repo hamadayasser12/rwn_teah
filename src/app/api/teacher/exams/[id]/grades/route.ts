@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireApprovedTeacher } from "@/lib/auth";
+import { dispatchAutomatedWhatsApp } from "@/lib/whatsapp";
 import { examGradesBatchSchema } from "@/lib/validations";
 
 export async function POST(
@@ -105,6 +106,27 @@ export async function POST(
         },
       });
     });
+
+    // Auto-dispatch WhatsApp grade notifications to parents (PREMIUM)
+    const centerName = guard.auth.teacher.profile?.centerName || "السنتر";
+    const gradedStudentIds = parsed.data.grades.map((g) => g.studentId);
+    const studentsForWa = await prisma.student.findMany({
+      where: { id: { in: gradedStudentIds }, tenantId },
+      select: { id: true, fullName: true, phone: true, guardianPhone: true },
+    });
+    const studentMap = new Map(studentsForWa.map((s) => [s.id, s]));
+    for (const r of results) {
+      if (!gradedStudentIds.includes(r.studentId)) continue;
+      const st = studentMap.get(r.studentId);
+      if (!st) continue;
+      void dispatchAutomatedWhatsApp({
+        tenantId,
+        studentId: st.id,
+        recipientPhone: st.guardianPhone || st.phone,
+        eventType: "EXAM_GRADE",
+        messageBody: `السلام عليكم ولي أمر الطالب/ة ${st.fullName}،\nتم رصد درجة امتحان "${exam.title}" في ${centerName}:\n• الدرجة: ${r.score} / ${exam.maxScore}\n• النسبة: ${r.percentage}%${r.rank ? `\n• الترتيب: #${r.rank}` : ""}`,
+      });
+    }
 
     return NextResponse.json({
       ok: true,

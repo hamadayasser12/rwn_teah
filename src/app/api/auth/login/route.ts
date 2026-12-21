@@ -54,6 +54,26 @@ export async function POST(request: Request) {
             },
           },
         },
+        assistant: {
+          include: {
+            teacher: {
+              include: {
+                tenant: true,
+                profile: true,
+                subscriptions: {
+                  orderBy: { createdAt: "desc" },
+                  take: 1,
+                  include: { package: true },
+                },
+                licenses: {
+                  where: { status: "ACTIVE" },
+                  orderBy: { createdAt: "desc" },
+                  take: 1,
+                },
+              },
+            },
+          },
+        },
       },
     });
 
@@ -124,11 +144,18 @@ export async function POST(request: Request) {
       });
     }
 
-    // Teacher login flow — strictly enforce server-side approval & suspension gates
-    const teacher = user.teacher;
+    // Teacher & Assistant login flow — strictly enforce server-side approval & suspension gates
+    if (user.role === "ASSISTANT" && (!user.assistant || !user.assistant.isActive)) {
+      return NextResponse.json(
+        { error: "حساب المساعد ده موقوف حالياً من المدرس" },
+        { status: 403 }
+      );
+    }
+
+    const teacher = user.teacher ?? user.assistant?.teacher ?? null;
     if (!teacher) {
       return NextResponse.json(
-        { error: "بيانات حساب المدرس غير مكتملة" },
+        { error: "بيانات الحساب غير مكتملة" },
         { status: 403 }
       );
     }

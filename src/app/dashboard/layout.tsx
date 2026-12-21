@@ -113,12 +113,22 @@ export default async function DashboardLayout({
 
   return (
     <TeacherShell
-      teacherName={teacher.profile?.fullName || auth.user.fullName}
+      teacherName={
+        auth.user.role === "ASSISTANT"
+          ? `${auth.user.fullName} (${auth.assistant?.jobTitle || "مساعد"})`
+          : teacher.profile?.fullName || auth.user.fullName
+      }
       centerName={teacher.profile?.centerName || "السنتر التعليمي"}
       avatarUrl={teacher.profile?.avatarUrl || null}
       packageNameAr={sub.packageNameAr}
       isTrial={sub.isTrial}
       trialDaysLeft={sub.trialDaysLeft}
+      isAssistant={auth.user.role === "ASSISTANT"}
+      assistantPermissions={
+        auth.assistant
+          ? (auth.assistant.permissions as unknown as Record<string, boolean>)
+          : null
+      }
     >
       {children}
     </TeacherShell>

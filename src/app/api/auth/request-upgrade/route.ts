@@ -19,6 +19,14 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => ({}));
     const packageCode = String(body.packageCode || "BASIC").toUpperCase();
     const note = body.note ? String(body.note).trim().slice(0, 500) : null;
+    const paymentMethod =
+      body.paymentMethod === "INSTAPAY" ? "INSTAPAY" : "VODAFONE_CASH";
+    const paymentPhone = body.paymentPhone
+      ? String(body.paymentPhone).trim().slice(0, 40)
+      : null;
+    const receiptUrl = body.receiptUrl
+      ? String(body.receiptUrl).trim().slice(0, 500)
+      : null;
 
     const pkg = await prisma.package.findFirst({
       where: { code: packageCode as "STARTER" | "BASIC" | "PRO" | "PREMIUM" | "CUSTOM" },
@@ -31,19 +39,26 @@ export async function POST(request: Request) {
         featureKey: `package_${packageCode}`,
         title: `طلب تفعيل باقة ${pkg?.nameAr || packageCode}`,
         quotedPriceEgp: pkg?.priceEgp ?? null,
-        teacherNote: note || "طلب ترقية أو تجديد بعد التجربة المجانية",
+        paymentMethod,
+        paymentPhone,
+        receiptUrl,
+        teacherNote: note || "طلب ترقية أو تجديد عبر فودافون كاش / إنستاباي",
         status: "PENDING",
       },
     });
 
+    const methodLabel = paymentMethod === "INSTAPAY" ? "إنستاباي (InstaPay)" : "فودافون كاش";
     await notifyAllSuperAdmins({
       type: "PACKAGE_UPGRADE_REQUEST",
       title: `طلب اشتراك / ترقية: ${pkg?.nameAr || packageCode}`,
-      body: `أ/ ${auth.teacher.profile?.fullName || auth.user.fullName} (${auth.teacher.profile?.phone || auth.user.phone}) طلب تفعيل ${pkg?.nameAr || packageCode}.`,
+      body: `أ/ ${auth.teacher.profile?.fullName || auth.user.fullName} (${auth.teacher.profile?.phone || auth.user.phone}) طلب تفعيل ${pkg?.nameAr || packageCode} عبر ${methodLabel}${paymentPhone ? ` من رقم ${paymentPhone}` : ""}${receiptUrl ? " (مرفق إيصال التحويل)" : ""}.`,
       linkUrl: "/admin/teachers",
       metadata: {
         teacherId: auth.teacher.id,
         packageCode,
+        paymentMethod,
+        paymentPhone,
+        receiptUrl,
         requestId: reqRecord.id,
       },
     });

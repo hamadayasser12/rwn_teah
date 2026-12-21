@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireApprovedTeacher } from "@/lib/auth";
+import { dispatchAutomatedWhatsApp } from "@/lib/whatsapp";
 import { barcodeScanSchema } from "@/lib/validations";
 import { currentBillingMonth } from "@/lib/utils";
 
@@ -147,6 +148,18 @@ export async function POST(request: Request) {
       !payment || payment.status !== "PAID"
         ? `تنبيه: الطالب لسه مدفعش اشتراك شهر ${month} بالكامل`
         : null;
+
+    // Auto-dispatch WhatsApp notification to parent (PREMIUM)
+    const centerName = guard.auth.teacher.profile?.centerName || "السنتر";
+    const statusAr =
+      status === "ABSENT" ? "غائب ❌" : status === "LATE" ? "متأخر ⏰" : "حاضر ✅";
+    void dispatchAutomatedWhatsApp({
+      tenantId,
+      studentId: student.id,
+      recipientPhone: student.guardianPhone || student.phone,
+      eventType: status === "ABSENT" ? "ABSENT" : "ATTENDANCE",
+      messageBody: `السلام عليكم ولي أمر الطالب/ة ${student.fullName}،\nتم تسجيل ${statusAr} في حصة "${lesson.title}" بـ ${centerName}.${unpaidWarning ? `\n${unpaidWarning}` : ""}`,
+    });
 
     return NextResponse.json(
       {

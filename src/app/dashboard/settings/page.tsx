@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AvatarUploader } from "@/components/avatar-uploader";
 import { TrialUpgradeCard } from "@/components/trial-upgrade-card";
+import { ChangePasswordCard } from "@/components/change-password-card";
 import {
   EDUCATIONAL_STAGES,
   EGYPT_GOVERNORATES,
@@ -361,6 +362,8 @@ export default function TeacherSettingsPage() {
               )}
             </CardContent>
           </Card>
+
+          <ChangePasswordCard />
         </div>
       </div>
     </div>

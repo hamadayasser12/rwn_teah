@@ -3,6 +3,8 @@ import {
   ArrowRight,
   CheckCircle2,
   Download,
+  Laptop,
+  MessageCircle,
   ShieldCheck,
   Smartphone,
   Sparkles,
@@ -13,9 +15,9 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
 export const metadata = {
-  title: "تحميل تطبيق RWN Teacher OS للأندرويد (APK)",
+  title: "تحميل تطبيق RWN Teacher OS للأندرويد وويندوز",
   description:
-    "حمّل تطبيق RWN Teacher OS لأجهزة الأندرويد مباشرة وتابع طلابك والحضور بالباركود والمدفوعات من موبايلك.",
+    "حمّل تطبيق RWN Teacher OS للأندرويد (APK) وتطبيق ويندوز للكمبيوتر (Desktop) وتابع سنترك وطلابك من أي جهاز.",
 };
 
 export default function DownloadPage() {
@@ -115,6 +117,49 @@ export default function DownloadPage() {
                   /downloads/RWN-Teacher-OS.apk
                 </code>
               </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="rwn-fade-up rwn-delay-1 border-sky-500/30 bg-gradient-to-b from-[#0f1b33] to-[#0b1222]">
+          <CardContent className="p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-500/15 border border-sky-500/35 text-sky-400">
+                  <Laptop className="h-6 w-6" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-extrabold text-white">
+                    تطبيق ويندوز للكمبيوتر (Windows Desktop)
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    نسخة سطح المكتب بالعمل أوفلاين (SQLite) ودعم ماسح الباركود USB والمزامنة التلقائية
+                  </p>
+                </div>
+              </div>
+              <Badge variant="default">Windows 10 / 11</Badge>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href="https://github.com/hamadayasser12/rwn_teah/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Button variant="outline" className="border-sky-500/40 text-sky-200 hover:bg-sky-500/15">
+                  <Download className="h-4 w-4" />
+                  تحميل نسخة ويندوز (.exe / .msi)
+                </Button>
+              </a>
+              <a
+                href="https://wa.me/201032190560?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%86%D8%B3%D8%AE%D8%A9%20%D9%88%D9%8A%D9%86%D8%AF%D9%88%D8%B2%20%D9%84%D9%85%D9%86%D8%B5%D8%A9%20RWN%20Teacher%20OS"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 hover:underline"
+              >
+                <MessageCircle className="h-4 w-4" />
+                تواصل مع الدعم لتفعيل نسخة السنتر (01032190560)
+              </a>
             </div>
           </CardContent>
         </Card>

@@ -14,8 +14,11 @@ import {
   LogOut,
   Megaphone,
   Menu,
+  MessageCircle,
   QrCode,
   Settings,
+  Sparkles,
+  UserCog,
   Users,
   Layers,
   Wifi,
@@ -25,6 +28,7 @@ import {
 import { cn, formatArDateTime, formatArNumber } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { RwnLogo } from "@/components/rwn-logo";
+import { AnnouncementPopup } from "@/components/announcement-popup";
 
 export interface TeacherShellProps {
   teacherName: string;
@@ -33,20 +37,25 @@ export interface TeacherShellProps {
   packageNameAr: string;
   isTrial?: boolean;
   trialDaysLeft?: number | null;
+  isAssistant?: boolean;
+  assistantPermissions?: Record<string, boolean> | null;
   children: React.ReactNode;
 }
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "الرئيسية", icon: LayoutDashboard },
-  { href: "/dashboard/students", label: "الطلاب", icon: Users },
-  { href: "/dashboard/groups", label: "المجموعات", icon: Layers },
-  { href: "/dashboard/lessons", label: "الحصص", icon: CalendarDays },
-  { href: "/dashboard/attendance", label: "الحضور والغياب", icon: QrCode },
-  { href: "/dashboard/payments", label: "المدفوعات", icon: CreditCard },
-  { href: "/dashboard/exams", label: "الامتحانات", icon: BookOpen },
-  { href: "/dashboard/reports", label: "التقارير", icon: FileBarChart2 },
-  { href: "/dashboard/announcements", label: "الإعلانات", icon: Megaphone },
-  { href: "/dashboard/settings", label: "الإعدادات", icon: Settings },
+  { href: "/dashboard", label: "الرئيسية", icon: LayoutDashboard, perm: null, teacherOnly: false },
+  { href: "/dashboard/students", label: "الطلاب", icon: Users, perm: "students", teacherOnly: false },
+  { href: "/dashboard/groups", label: "المجموعات", icon: Layers, perm: "groups", teacherOnly: false },
+  { href: "/dashboard/lessons", label: "الحصص", icon: CalendarDays, perm: "lessons", teacherOnly: false },
+  { href: "/dashboard/attendance", label: "الحضور والغياب", icon: QrCode, perm: "attendance", teacherOnly: false },
+  { href: "/dashboard/payments", label: "المدفوعات", icon: CreditCard, perm: "payments", teacherOnly: false },
+  { href: "/dashboard/exams", label: "الامتحانات", icon: BookOpen, perm: "exams", teacherOnly: false },
+  { href: "/dashboard/online-exams", label: "الامتحانات الإلكترونية", icon: Sparkles, perm: "exams", teacherOnly: false },
+  { href: "/dashboard/whatsapp", label: "واتساب تلقائي", icon: MessageCircle, perm: null, teacherOnly: true },
+  { href: "/dashboard/assistants", label: "المساعدين والسكرتارية", icon: UserCog, perm: null, teacherOnly: true },
+  { href: "/dashboard/reports", label: "التقارير", icon: FileBarChart2, perm: "reports", teacherOnly: false },
+  { href: "/dashboard/announcements", label: "الإعلانات", icon: Megaphone, perm: null, teacherOnly: true },
+  { href: "/dashboard/settings", label: "الإعدادات", icon: Settings, perm: null, teacherOnly: true },
 ];
 
 const MOBILE_BOTTOM_NAV = [
@@ -72,6 +81,8 @@ export function TeacherShell({
   packageNameAr,
   isTrial = false,
   trialDaysLeft = null,
+  isAssistant = false,
+  assistantPermissions = null,
   children,
 }: TeacherShellProps) {
   const pathname = usePathname();
@@ -128,9 +139,18 @@ export function TeacherShell({
     router.refresh();
   };
 
+  const visibleNavItems = NAV_ITEMS.filter((item) => {
+    if (!isAssistant) return true;
+    if (item.teacherOnly) return false;
+    if (item.perm && assistantPermissions) {
+      return assistantPermissions[item.perm] === true;
+    }
+    return true;
+  });
+
   const renderNav = () => (
     <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-      {NAV_ITEMS.map((item) => {
+      {visibleNavItems.map((item) => {
         const active =
           item.href === "/dashboard"
             ? pathname === "/dashboard"
@@ -476,6 +496,7 @@ export function TeacherShell({
           </button>
         </div>
       </nav>
+      {!isAssistant ? <AnnouncementPopup /> : null}
     </div>
   );
 }

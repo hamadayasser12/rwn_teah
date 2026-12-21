@@ -126,7 +126,17 @@ export default function LoginPage() {
               </div>
 
               <div>
-                <Label htmlFor="password">كلمة المرور</Label>
+                <div className="flex items-center justify-between mb-1">
+                  <Label htmlFor="password" className="mb-0">
+                    كلمة المرور
+                  </Label>
+                  <Link
+                    href="/forgot-password"
+                    className="text-xs font-bold text-blue-400 hover:text-blue-300 hover:underline"
+                  >
+                    نسيت كلمة المرور؟
+                  </Link>
+                </div>
                 <Input
                   id="password"
                   type="password"

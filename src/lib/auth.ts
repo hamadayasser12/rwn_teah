@@ -109,6 +109,16 @@ export async function revokeAllUserSessions(userId: string): Promise<number> {
   return result.count;
 }
 
+export interface AssistantPermissions {
+  students: boolean;
+  groups: boolean;
+  lessons: boolean;
+  attendance: boolean;
+  payments: boolean;
+  exams: boolean;
+  reports: boolean;
+}
+
 export interface AuthContext {
   sessionId: string;
   user: {
@@ -119,6 +129,12 @@ export interface AuthContext {
     role: UserRole;
     isActive: boolean;
   };
+  assistant: {
+    id: string;
+    jobTitle: string;
+    isActive: boolean;
+    permissions: AssistantPermissions;
+  } | null;
   teacher: {
     id: string;
     tenantId: string;
@@ -235,6 +251,30 @@ export async function getAuthContext(request?: Request): Promise<AuthContext | n
               },
             },
           },
+          assistant: {
+            include: {
+              teacher: {
+                include: {
+                  tenant: true,
+                  profile: true,
+                  subscriptions: {
+                    orderBy: { createdAt: "desc" },
+                    take: 1,
+                    include: {
+                      package: {
+                        include: {
+                          packageFeatures: {
+                            where: { enabled: true },
+                            include: { feature: true },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
         },
       },
     },
@@ -260,13 +300,15 @@ export async function getAuthContext(request?: Request): Promise<AuthContext | n
         : "تم إلغاء تفعيل الجهاز ده من إدارة RWN Tech";
   }
 
+  const effectiveTeacher = user.teacher ?? user.assistant?.teacher ?? null;
+
   // Also check explicit desktop X-Device-Fingerprint header if provided
   const deviceFp = request?.headers.get("x-device-fingerprint");
-  if (!deviceBlockedReason && deviceFp && user.teacher) {
+  if (!deviceBlockedReason && deviceFp && effectiveTeacher) {
     const device = await prisma.device.findUnique({
       where: {
         teacherId_deviceFingerprint: {
-          teacherId: user.teacher.id,
+          teacherId: effectiveTeacher.id,
           deviceFingerprint: deviceFp,
         },
       },
@@ -279,9 +321,28 @@ export async function getAuthContext(request?: Request): Promise<AuthContext | n
     }
   }
 
+  let assistantCtx: AuthContext["assistant"] = null;
+  if (user.assistant) {
+    const rawPerms = (user.assistant.permissionsJson ?? {}) as Partial<AssistantPermissions>;
+    assistantCtx = {
+      id: user.assistant.id,
+      jobTitle: user.assistant.jobTitle,
+      isActive: user.assistant.isActive,
+      permissions: {
+        students: rawPerms.students !== false,
+        groups: rawPerms.groups !== false,
+        lessons: rawPerms.lessons !== false,
+        attendance: rawPerms.attendance !== false,
+        payments: rawPerms.payments !== false,
+        exams: rawPerms.exams !== false,
+        reports: rawPerms.reports === true,
+      },
+    };
+  }
+
   let teacherCtx: AuthContext["teacher"] = null;
-  if (user.teacher) {
-    const latestSub = user.teacher.subscriptions[0] ?? null;
+  if (effectiveTeacher) {
+    const latestSub = effectiveTeacher.subscriptions[0] ?? null;
     const enabledAddons = Array.isArray(latestSub?.enabledAddonKeys)
       ? (latestSub.enabledAddonKeys as string[])
       : [];
@@ -290,27 +351,27 @@ export async function getAuthContext(request?: Request): Promise<AuthContext | n
     const enabledFeatures = Array.from(new Set([...packageFeatures, ...enabledAddons]));
 
     teacherCtx = {
-      id: user.teacher.id,
-      tenantId: user.teacher.tenantId,
-      status: user.teacher.status,
-      tenantStatus: user.teacher.tenant.status,
-      rejectionReason: user.teacher.rejectionReason,
-      allowResubmission: user.teacher.allowResubmission,
-      infoRequestMessage: user.teacher.infoRequestMessage,
-      suspensionReason: user.teacher.suspensionReason,
-      profile: user.teacher.profile
+      id: effectiveTeacher.id,
+      tenantId: effectiveTeacher.tenantId,
+      status: effectiveTeacher.status,
+      tenantStatus: effectiveTeacher.tenant.status,
+      rejectionReason: effectiveTeacher.rejectionReason,
+      allowResubmission: effectiveTeacher.allowResubmission,
+      infoRequestMessage: effectiveTeacher.infoRequestMessage,
+      suspensionReason: effectiveTeacher.suspensionReason,
+      profile: effectiveTeacher.profile
         ? {
-            fullName: user.teacher.profile.fullName,
-            phone: user.teacher.profile.phone,
-            email: user.teacher.profile.email,
-            avatarUrl: user.teacher.profile.avatarUrl,
-            centerName: user.teacher.profile.centerName,
-            subject: user.teacher.profile.subject,
-            educationalStage: user.teacher.profile.educationalStage,
-            governorate: user.teacher.profile.governorate,
-            city: user.teacher.profile.city,
-            centerAddress: user.teacher.profile.centerAddress,
-            bio: user.teacher.profile.bio,
+            fullName: effectiveTeacher.profile.fullName,
+            phone: effectiveTeacher.profile.phone,
+            email: effectiveTeacher.profile.email,
+            avatarUrl: effectiveTeacher.profile.avatarUrl,
+            centerName: effectiveTeacher.profile.centerName,
+            subject: effectiveTeacher.profile.subject,
+            educationalStage: effectiveTeacher.profile.educationalStage,
+            governorate: effectiveTeacher.profile.governorate,
+            city: effectiveTeacher.profile.city,
+            centerAddress: effectiveTeacher.profile.centerAddress,
+            bio: effectiveTeacher.profile.bio,
           }
         : null,
       subscription: latestSub
@@ -355,6 +416,7 @@ export async function getAuthContext(request?: Request): Promise<AuthContext | n
       role: user.role,
       isActive: user.isActive,
     },
+    assistant: assistantCtx,
     teacher: teacherCtx,
     deviceId: session.deviceId,
     deviceBlockedReason,
@@ -444,11 +506,24 @@ export async function requireApprovedTeacher(
     };
   }
 
-  if (auth.user.role !== "TEACHER" || !auth.teacher) {
+  const isTeacherOrAssistant =
+    (auth.user.role === "TEACHER" || auth.user.role === "ASSISTANT") && Boolean(auth.teacher);
+
+  if (!isTeacherOrAssistant || !auth.teacher) {
     return {
       ok: false,
       response: NextResponse.json(
-        { error: "الصفحة دي مخصصة لحسابات المدرسين بس", code: "FORBIDDEN_TEACHER" },
+        { error: "الصفحة دي مخصصة لحسابات المدرسين والمساعدين بس", code: "FORBIDDEN_TEACHER" },
+        { status: 403 }
+      ),
+    };
+  }
+
+  if (auth.user.role === "ASSISTANT" && (!auth.assistant || !auth.assistant.isActive)) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "حساب المساعد ده موقوف حالياً من المدرس", code: "ASSISTANT_SUSPENDED" },
         { status: 403 }
       ),
     };
@@ -550,4 +625,19 @@ export async function requireApprovedTeacher(
 
 export function hasFeature(auth: ApprovedTeacherAuth, featureKey: string): boolean {
   return auth.teacher.subscription?.enabledFeatures.includes(featureKey) ?? false;
+}
+
+export function isAssistantUser(auth: AuthContext): boolean {
+  return auth.user.role === "ASSISTANT";
+}
+
+export function hasAssistantPermission(
+  auth: ApprovedTeacherAuth,
+  permission: keyof AssistantPermissions
+): boolean {
+  if (auth.user.role === "TEACHER") return true;
+  if (auth.user.role === "ASSISTANT" && auth.assistant?.isActive) {
+    return auth.assistant.permissions[permission] === true;
+  }
+  return false;
 }

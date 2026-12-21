@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cairo } from "next/font/google";
 import { PwaRegister } from "@/components/pwa-register";
+import { WhatsAppSupportFab } from "@/components/whatsapp-support-fab";
 import "./globals.css";
 
 const cairo = Cairo({
@@ -47,6 +48,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-[#080c16] font-sans text-slate-50 antialiased selection:bg-blue-600/40 selection:text-white">
         {children}
         <PwaRegister />
+        <WhatsAppSupportFab />
       </body>
     </html>
   );
