@@ -142,23 +142,22 @@ export default function DownloadPage() {
 
             <div className="flex flex-wrap items-center gap-3">
               <a
-                href="https://github.com/hamadayasser12/rwn_teah/releases/latest"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/downloads/RWN-Teacher-OS-Windows.exe"
+                download="RWN-Teacher-OS-Windows.exe"
               >
-                <Button variant="outline" className="border-sky-500/40 text-sky-200 hover:bg-sky-500/15">
+                <Button className="bg-sky-600 hover:bg-sky-500 text-white">
                   <Download className="h-4 w-4" />
-                  تحميل نسخة ويندوز (.exe / .msi)
+                  تحميل نسخة ويندوز مباشرة (.exe)
                 </Button>
               </a>
               <a
-                href="https://wa.me/201032190560?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%86%D8%B3%D8%AE%D8%A9%20%D9%88%D9%8A%D9%86%D8%AF%D9%88%D8%B2%20%D9%84%D9%85%D9%86%D8%B5%D8%A9%20RWN%20Teacher%20OS"
+                href="https://wa.me/201032190560?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D9%81%D9%8A%20%D9%86%D8%B3%D8%AE%D8%A9%20%D9%88%D9%8A%D9%86%D8%AF%D9%88%D8%B2%20%D9%84%D9%85%D9%86%D8%B5%D8%A9%20RWN%20Teacher%20OS"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 hover:underline"
               >
                 <MessageCircle className="h-4 w-4" />
-                تواصل مع الدعم لتفعيل نسخة السنتر (01032190560)
+                تواصل مع الدعم الفني (01032190560)
               </a>
             </div>
           </CardContent>

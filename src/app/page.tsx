@@ -26,7 +26,7 @@ import { RwnLogo } from "@/components/rwn-logo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 interface PublicPackage {
   id: string;
@@ -297,10 +297,24 @@ export default async function HomePage() {
               <Button
                 variant="secondary"
                 size="lg"
-                className="w-full sm:w-auto px-7 border border-blue-500/35 hover:border-blue-400/60 active:scale-[0.97]"
+                className="w-full sm:w-auto px-6 border border-blue-500/35 hover:border-blue-400/60 active:scale-[0.97]"
               >
                 <Download className="h-4 w-4 text-sky-400" />
-                تحميل تطبيق أندرويد (APK)
+                أندرويد (APK)
+              </Button>
+            </a>
+            <a
+              href="/downloads/RWN-Teacher-OS-Windows.exe"
+              download="RWN-Teacher-OS-Windows.exe"
+              className="w-full sm:w-auto"
+            >
+              <Button
+                variant="secondary"
+                size="lg"
+                className="w-full sm:w-auto px-6 border border-sky-500/35 hover:border-sky-400/60 active:scale-[0.97]"
+              >
+                <Laptop className="h-4 w-4 text-blue-400" />
+                ويندوز (.exe)
               </Button>
             </a>
           </div>
@@ -397,6 +411,150 @@ export default async function HomePage() {
                   ))}
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* PINNED VIDEO SECTION: تجربة المنصة من الداخل (PREMIUM) */}
+        <section id="platform-tour" className="py-8 sm:py-12 scroll-mt-20">
+          <div className="rounded-3xl border border-blue-500/35 bg-gradient-to-b from-[#101c36] via-[#0c1428] to-[#080d1a] p-4 sm:p-7 shadow-[0_25px_70px_-20px_rgba(37,99,235,0.45)]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div>
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/12 px-3 py-1 text-[11px] font-extrabold text-emerald-300 mb-2">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  جولة حقيقية داخل النسخة البريميوم بالصوت المصري
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+                  تجربة المنصة من الداخل
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-400 mt-1">
+                  شوف بنفسك إزاي بتدير الطلاب، الحضور بالباركود، الامتحانات بالتصحيح التلقائي، وواتساب أولياء الأمور في ثواني.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {["الباركود", "تصحيح تلقائي", "واتساب تلقائي", "بوابة ولي الأمر", "السكرتارية"].map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-[#243554] bg-[#091020] px-2.5 py-1 text-[11px] font-bold text-slate-300"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="relative overflow-hidden rounded-2xl border border-[#243554] bg-[#050811] shadow-2xl">
+              <video
+                src="/videos/rwn-platform-tour.mp4"
+                poster="/videos/rwn-platform-poster.jpg"
+                controls
+                playsInline
+                preload="metadata"
+                className="w-full aspect-video object-cover"
+              >
+                متصفحك لا يدعم تشغيل الفيديو.
+              </video>
+            </div>
+          </div>
+        </section>
+
+        {/* VISUAL BENTO SHOWCASE (LIVE UI PREVIEWS) */}
+        <section className="py-8 sm:py-12">
+          <div className="text-center max-w-2xl mx-auto mb-8">
+            <Badge variant="default" className="mb-2">
+              <Zap className="h-3.5 w-3.5" />
+              مصممة للسرعة وسهولة الاستخدام
+            </Badge>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+              نظرة سريعة على أقوى أدوات السنتر الذكي
+            </h2>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {/* Visual Card 1: Barcode Scan Preview */}
+            <div className="rounded-3xl border border-blue-500/30 bg-[#0d1629] p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-extrabold text-white flex items-center gap-2">
+                  <Barcode className="h-4 w-4 text-blue-400" />
+                  مسح الباركود Code 128
+                </span>
+                <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                  أقل من ثانية
+                </span>
+              </div>
+              <div className="rounded-2xl bg-white p-3 text-center">
+                <div className="flex items-center justify-center gap-[3px] h-10">
+                  {[3, 1, 4, 2, 1, 3, 2, 4, 1, 2, 3, 1, 4, 2, 3, 1, 2, 4, 1, 3, 2].map((w, i) => (
+                    <span
+                      key={i}
+                      className="h-full bg-slate-900 rounded-[1px]"
+                      style={{ width: `${w * 2}px` }}
+                    />
+                  ))}
+                </div>
+                <div className="text-[11px] font-extrabold text-slate-800 mt-1" dir="ltr">
+                  RWN-2026-1042
+                </div>
+              </div>
+              <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-2.5 text-xs font-bold text-emerald-300 flex items-center justify-between">
+                <span>أحمد محمد — تم تسجيل الحضور ✓</span>
+                <span className="text-[10px] text-emerald-200">04:01 م</span>
+              </div>
+            </div>
+
+            {/* Visual Card 2: Auto-Graded Online Exam Preview */}
+            <div className="rounded-3xl border border-sky-500/30 bg-[#0d1629] p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-extrabold text-white flex items-center gap-2">
+                  <BookOpen className="h-4 w-4 text-sky-400" />
+                  التصحيح التلقائي للامتحانات
+                </span>
+                <span className="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-[10px] font-bold text-blue-300">
+                  بدون رصد يدوي
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-xl border border-[#243554] bg-[#091020] p-2.5">
+                  <div className="text-[10px] text-slate-400">الدرجة</div>
+                  <div className="text-lg font-extrabold text-white">19/20</div>
+                </div>
+                <div className="rounded-xl border border-[#243554] bg-[#091020] p-2.5">
+                  <div className="text-[10px] text-slate-400">النسبة</div>
+                  <div className="text-lg font-extrabold text-emerald-400">95%</div>
+                </div>
+                <div className="rounded-xl border border-[#243554] bg-[#091020] p-2.5">
+                  <div className="text-[10px] text-slate-400">الترتيب</div>
+                  <div className="text-lg font-extrabold text-sky-400">#1</div>
+                </div>
+              </div>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                بمجرد تسليم الطالب، الدرجة والترتيب بيتسجلوا تلقائياً في سجل المدرس وبوابة ولي الأمر.
+              </p>
+            </div>
+
+            {/* Visual Card 3: Automated WhatsApp Preview */}
+            <div className="rounded-3xl border border-emerald-500/30 bg-[#0d1629] p-5 space-y-3 md:col-span-2 lg:col-span-1">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-extrabold text-white flex items-center gap-2">
+                  <MessageCircle className="h-4 w-4 text-emerald-400" />
+                  واتساب تلقائي لولي الأمر
+                </span>
+                <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                  إرسال أوتوماتيك
+                </span>
+              </div>
+              <div className="rounded-2xl bg-[#063b30] border border-emerald-500/30 p-3 text-xs text-emerald-50 space-y-1">
+                <div className="font-bold">السلام عليكم ولي أمر الطالب أحمد 👋</div>
+                <div className="text-emerald-100/90">
+                  تم تسجيل حضور الطالب اليوم ✅ وحصوله على 19/20 في اختبار الوحدة الأولى 🏆
+                </div>
+                <div className="text-[10px] text-sky-300 text-left" dir="ltr">
+                  04:01 PM ✓✓
+                </div>
+              </div>
+              <p className="text-xs text-slate-400">
+                الرسائل بتتبعت لوحدها في الخلفية بدون ما تضيع وقتك في الإرسال اليدوي.
+              </p>
             </div>
           </div>
         </section>
