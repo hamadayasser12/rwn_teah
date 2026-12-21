@@ -37,6 +37,7 @@ export interface TeacherShellProps {
   packageNameAr: string;
   isTrial?: boolean;
   trialDaysLeft?: number | null;
+  initialUnreadCount?: number;
   isAssistant?: boolean;
   assistantPermissions?: Record<string, boolean> | null;
   children: React.ReactNode;
@@ -81,6 +82,7 @@ export function TeacherShell({
   packageNameAr,
   isTrial = false,
   trialDaysLeft = null,
+  initialUnreadCount = 0,
   isAssistant = false,
   assistantPermissions = null,
   children,
@@ -90,7 +92,7 @@ export function TeacherShell({
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
   const [notifOpen, setNotifOpen] = React.useState(false);
   const [notifications, setNotifications] = React.useState<NotificationItem[]>([]);
-  const [unreadCount, setUnreadCount] = React.useState(0);
+  const [unreadCount, setUnreadCount] = React.useState(initialUnreadCount);
   const isOnline = React.useSyncExternalStore(
     (cb) => {
       window.addEventListener("online", cb);
@@ -116,12 +118,7 @@ export function TeacherShell({
     }
   }, []);
 
-  React.useEffect(() => {
-    const id = window.setTimeout(() => {
-      void loadNotifications();
-    }, 0);
-    return () => window.clearTimeout(id);
-  }, [loadNotifications]);
+  // Fetch full notification list lazily only when bell is opened (eliminates extra login waterfall)
 
   const markAllRead = async () => {
     await fetch("/api/notifications", {
@@ -176,7 +173,7 @@ export function TeacherShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#080c16] text-slate-50 flex">
+    <div className="min-h-screen bg-[#080c16] text-slate-50 flex overflow-x-hidden">
       {/* Desktop Sidebar */}
       <aside className="no-print hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 lg:right-0 border-l border-[#1e2d4a] bg-[#0b1120] z-30">
         <div className="border-b border-[#1e2d4a] px-4 py-4">
@@ -310,10 +307,11 @@ export function TeacherShell({
               </Link>
             ) : null}
 
-            {/* Online/Offline Indicator */}
+            {/* Online/Offline Indicator — Compact dot on mobile, full pill on sm+ */}
             <div
+              title={isOnline ? "متصل" : "وضع أوفلاين"}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold border",
+                "inline-flex items-center gap-1.5 rounded-full px-2 sm:px-2.5 py-1 text-xs font-bold border shrink-0",
                 isOnline
                   ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
                   : "bg-amber-500/15 text-amber-300 border-amber-500/30"
@@ -322,12 +320,12 @@ export function TeacherShell({
               {isOnline ? (
                 <>
                   <Wifi className="h-3.5 w-3.5" />
-                  <span>متصل</span>
+                  <span className="hidden sm:inline">متصل</span>
                 </>
               ) : (
                 <>
                   <WifiOff className="h-3.5 w-3.5" />
-                  <span>وضع أوفلاين</span>
+                  <span className="hidden sm:inline">أوفلاين</span>
                 </>
               )}
             </div>
@@ -352,7 +350,7 @@ export function TeacherShell({
               </button>
 
               {notifOpen ? (
-                <div className="absolute left-0 mt-2 w-80 rounded-2xl border border-[#243554] bg-[#0e1629] shadow-2xl z-40">
+                <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:left-0 sm:top-auto sm:mt-2 sm:w-80 rounded-2xl border border-[#243554] bg-[#0e1629] shadow-2xl z-40">
                   <div className="flex items-center justify-between border-b border-[#1e2d4a] px-4 py-3">
                     <span className="text-sm font-bold text-white">الإشعارات</span>
                     {unreadCount > 0 ? (
@@ -416,10 +414,8 @@ export function TeacherShell({
           </div>
         </header>
 
-        <main className="flex-1 p-3.5 pb-24 sm:p-6 lg:p-8 lg:pb-8">
-          <div key={pathname} className="rwn-page-in">
-            {children}
-          </div>
+        <main className="flex-1 p-3 pb-24 sm:p-6 lg:p-8 lg:pb-8 min-w-0 max-w-full">
+          {children}
         </main>
       </div>
 

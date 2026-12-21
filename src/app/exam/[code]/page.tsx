@@ -98,6 +98,7 @@ export default function PublicOnlineExamPage() {
   // Pre-start form
   const [studentName, setStudentName] = React.useState("");
   const [studentCode, setStudentCode] = React.useState("");
+  const [gradeLevel, setGradeLevel] = React.useState("");
   const [starting, setStarting] = React.useState(false);
 
   // Locked exam session state
@@ -106,6 +107,7 @@ export default function PublicOnlineExamPage() {
   const [verifiedStudent, setVerifiedStudent] = React.useState<{
     fullName: string;
     barcode: string;
+    gradeLevel?: string;
   } | null>(null);
   const [questions, setQuestions] = React.useState<ExamQuestion[]>([]);
   const [answers, setAnswers] = React.useState<Record<string, number>>({});
@@ -347,7 +349,7 @@ export default function PublicOnlineExamPage() {
       const res = await fetch(`/api/public/exams/${encodeURIComponent(code)}/start`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ studentName, studentCode }),
+        body: JSON.stringify({ studentName, studentCode, gradeLevel }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -434,7 +436,8 @@ export default function PublicOnlineExamPage() {
             <div className="min-w-0">
               <div className="text-sm font-extrabold text-white truncate">{exam.title}</div>
               <div className="text-[11px] text-slate-400 truncate">
-                {verifiedStudent?.fullName} • كود{" "}
+                {verifiedStudent?.fullName}
+                {verifiedStudent?.gradeLevel ? ` • ${verifiedStudent.gradeLevel}` : ""} • كود{" "}
                 <span className="text-sky-300 font-bold" dir="ltr">
                   {verifiedStudent?.barcode}
                 </span>
@@ -791,6 +794,29 @@ export default function PublicOnlineExamPage() {
                     onChange={(e) => setStudentCode(e.target.value)}
                     placeholder="مثال: 201"
                   />
+                </div>
+                <div>
+                  <Label htmlFor="gradeLevel" className="flex items-center gap-1.5">
+                    <BookOpen className="h-3.5 w-3.5 text-emerald-400" />
+                    الصف الدراسي (إجباري)
+                  </Label>
+                  <select
+                    id="gradeLevel"
+                    required
+                    value={gradeLevel}
+                    onChange={(e) => setGradeLevel(e.target.value)}
+                    className="h-10 w-full rounded-xl border border-[#243554] bg-[#0a1224] px-3 text-sm text-white"
+                  >
+                    <option value="">— اختر الصف الدراسي —</option>
+                    <option value="الأول الإعدادي">الصف الأول الإعدادي</option>
+                    <option value="الثاني الإعدادي">الصف الثاني الإعدادي</option>
+                    <option value="الثالث الإعدادي">الصف الثالث الإعدادي</option>
+                    <option value="الأول الثانوي">الصف الأول الثانوي</option>
+                    <option value="الثاني الثانوي">الصف الثاني الثانوي</option>
+                    <option value="الثالث الثانوي">الصف الثالث الثانوي</option>
+                    <option value="المرحلة الابتدائية">المرحلة الابتدائية</option>
+                    <option value="جامعي / آخر">جامعي / مرحلة أخرى</option>
+                  </select>
                 </div>
                 <Button
                   type="submit"

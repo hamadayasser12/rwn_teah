@@ -3,11 +3,9 @@
 import * as React from "react";
 import {
   Check,
-  CheckCircle2,
   Copy,
   ImagePlus,
   MessageCircle,
-  Sparkles,
   Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,14 +14,14 @@ import { Input } from "@/components/ui/input";
 const PAYMENT_NUMBER = "01032190560";
 
 const PACKAGES = [
-  { code: "STARTER", label: "البداية", price: 300 },
-  { code: "BASIC", label: "الأساسية", price: 500 },
-  { code: "PRO", label: "المحترفين", price: 850 },
-  { code: "PREMIUM", label: "المميزة", price: 1400 },
+  { code: "STARTER", label: "البداية", waName: "باقة البداية", price: 300 },
+  { code: "BASIC", label: "الأساسية", waName: "الباقة الأساسية", price: 500 },
+  { code: "PRO", label: "المحترفين", waName: "باقة المحترفين", price: 850 },
+  { code: "PREMIUM", label: "البريميوم", waName: "باقة البريميوم", price: 1400 },
 ];
 
 export function TrialUpgradeCard({
-  defaultPackageCode = "BASIC",
+  defaultPackageCode = "PREMIUM",
 }: {
   defaultPackageCode?: string;
 }) {
@@ -36,10 +34,15 @@ export function TrialUpgradeCard({
   const [uploading, setUploading] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
-  const [sentMsg, setSentMsg] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
-  const selectedPkg = PACKAGES.find((p) => p.code === pkg) ?? PACKAGES[1];
+  const selectedPkg = PACKAGES.find((p) => p.code === pkg) ?? PACKAGES[3];
+
+  const waMessage = `السلام عليكم، أريد تفعيل ${selectedPkg.waName} (${selectedPkg.price} ج.م شهرياً) لحسابي على منصة RWN Teacher OS عبر ${
+    paymentMethod === "INSTAPAY" ? "إنستاباي" : "فودافون كاش"
+  }${paymentPhone.trim() ? ` من رقم ${paymentPhone.trim()}` : ""}.`;
+
+  const waUrl = `https://wa.me/2${PAYMENT_NUMBER}?text=${encodeURIComponent(waMessage)}`;
 
   const handleCopy = async () => {
     try {
@@ -77,11 +80,12 @@ export function TrialUpgradeCard({
     }
   };
 
-  const handleRequest = async () => {
+  const handleActivateViaWhatsApp = async () => {
     setLoading(true);
     setError(null);
+    // Fire upgrade log in background and open WhatsApp immediately with the selected package message
     try {
-      const res = await fetch("/api/auth/request-upgrade", {
+      void fetch("/api/auth/request-upgrade", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -89,51 +93,19 @@ export function TrialUpgradeCard({
           paymentMethod,
           paymentPhone: paymentPhone.trim() || undefined,
           receiptUrl: receiptUrl || undefined,
+          note: waMessage,
         }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "تعذر إرسال الطلب");
-        return;
-      }
-      setSentMsg(data.message);
-    } catch {
-      setError("تعذر الاتصال بالسيرفر");
+      }).catch(() => {});
     } finally {
       setLoading(false);
+      window.open(waUrl, "_blank", "noopener,noreferrer");
     }
   };
 
-  const waUrl = `https://wa.me/2${PAYMENT_NUMBER}?text=${encodeURIComponent(
-    `السلام عليكم، حوّلت اشتراك باقة ${selectedPkg.label} (${selectedPkg.price} ج.م) عبر ${
-      paymentMethod === "INSTAPAY" ? "إنستاباي" : "فودافون كاش"
-    }${paymentPhone ? ` من رقم ${paymentPhone}` : ""} ومحتاج تفعيل الحساب.`
-  )}`;
-
-  if (sentMsg) {
-    return (
-      <div className="space-y-3 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 p-4 text-center">
-        <div className="flex items-center justify-center gap-2 text-xs font-bold text-emerald-300">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          <span>{sentMsg}</span>
-        </div>
-        <a
-          href={waUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-emerald-500 transition-colors"
-        >
-          <MessageCircle className="h-4 w-4" />
-          تأكيد التفعيل الفوري على واتساب ({PAYMENT_NUMBER})
-        </a>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-3.5 pt-1 text-right">
+    <div className="space-y-3 pt-1 text-right">
       {/* Package Selector */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 gap-2">
         {PACKAGES.map((item) => (
           <button
             key={item.code}
@@ -141,29 +113,33 @@ export function TrialUpgradeCard({
             onClick={() => setPkg(item.code)}
             className={`rounded-xl px-2.5 py-2 text-xs font-bold border transition-colors cursor-pointer ${
               pkg === item.code
-                ? "border-blue-500 bg-blue-600/25 text-white"
-                : "border-[#243554] bg-[#0a1122] text-slate-400 hover:text-white"
+                ? "border-emerald-400 bg-emerald-500/20 text-white"
+                : "border-[#243554] bg-[#0a1122] text-slate-300 hover:text-white"
             }`}
           >
-            <div>{item.label}</div>
+            <div>{item.waName}</div>
             <div className="text-[11px] text-sky-300 mt-0.5">{item.price} ج.م</div>
           </button>
         ))}
       </div>
 
       {/* Payment Method + Number Box */}
-      <div className="rounded-xl border border-blue-500/30 bg-[#091224] p-3.5 space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
+      <div className="rounded-xl border border-blue-500/30 bg-[#091224] p-3 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-white">
-            <Wallet className="h-4 w-4 text-blue-400" />
-            الدفع عبر فودافون كاش أو إنستاباي
+            <Wallet className="h-4 w-4 text-blue-400 shrink-0" />
+            فودافون كاش / إنستاباي
           </span>
           <button
             type="button"
             onClick={handleCopy}
             className="inline-flex items-center gap-1 rounded-lg border border-blue-500/35 bg-blue-600/15 px-2.5 py-1 text-[11px] font-bold text-blue-300 hover:bg-blue-600/25 cursor-pointer"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? (
+              <Check className="h-3.5 w-3.5 text-emerald-400" />
+            ) : (
+              <Copy className="h-3.5 w-3.5" />
+            )}
             <span dir="ltr">{PAYMENT_NUMBER}</span>
           </button>
         </div>
@@ -203,11 +179,11 @@ export function TrialUpgradeCard({
 
         <label className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-[#2c4066] bg-[#0c162b] px-3 py-2 text-xs text-slate-300 hover:border-blue-500/50 cursor-pointer">
           <span className="inline-flex items-center gap-1.5 font-semibold">
-            <ImagePlus className="h-4 w-4 text-sky-400" />
+            <ImagePlus className="h-4 w-4 text-sky-400 shrink-0" />
             {uploading
               ? "جاري رفع الإيصال..."
               : receiptUrl
-                ? "تم إرفاق صورة الإيصال بنجاح ✓"
+                ? "تم إرفاق صورة الإيصال ✓"
                 : "إرفاق صورة إيصال التحويل (اختياري)"}
           </span>
           <input
@@ -221,27 +197,15 @@ export function TrialUpgradeCard({
 
       {error ? <p className="text-xs text-rose-400 text-center">{error}</p> : null}
 
-      <div className="flex flex-col sm:flex-row gap-2">
-        <Button
-          onClick={handleRequest}
-          disabled={loading || uploading}
-          className="flex-1"
-        >
-          <Sparkles className="h-4 w-4" />
-          {loading
-            ? "جاري إرسال الطلب..."
-            : `تأكيد طلب باقة ${selectedPkg.label} (${selectedPkg.price} ج.م)`}
-        </Button>
-        <a
-          href={waUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 transition-colors"
-        >
-          <MessageCircle className="h-4 w-4" />
-          واتساب
-        </a>
-      </div>
+      <Button
+        type="button"
+        onClick={handleActivateViaWhatsApp}
+        disabled={loading || uploading}
+        className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold"
+      >
+        <MessageCircle className="h-4 w-4 shrink-0" />
+        تفعيل {selectedPkg.waName} عبر واتساب ({PAYMENT_NUMBER})
+      </Button>
     </div>
   );
 }

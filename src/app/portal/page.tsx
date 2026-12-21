@@ -60,7 +60,8 @@ interface PortalStudent {
 
 export default function ParentPortalPage() {
   const [studentCode, setStudentCode] = React.useState("");
-  const [phone, setPhone] = React.useState("");
+  const [guardianPhone, setGuardianPhone] = React.useState("");
+  const [studentPhone, setStudentPhone] = React.useState("");
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [data, setData] = React.useState<PortalStudent | null>(null);
@@ -73,7 +74,7 @@ export default function ParentPortalPage() {
       const res = await fetch("/api/portal/lookup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ studentCode, phone }),
+        body: JSON.stringify({ studentCode, guardianPhone, studentPhone }),
       });
       const json = await res.json();
       if (!res.ok) {
@@ -118,36 +119,47 @@ export default function ParentPortalPage() {
                 بوابة ولي الأمر والطالب
               </h1>
               <p className="text-xs sm:text-sm text-slate-400 max-w-lg mx-auto">
-                تابع حضور ابنك ودرجاته في الامتحانات وموقف المصروفات لحظة بلحظة باستخدام كود الطالب ورقم الموبايل المسجل.
+                اكتب كود الطالب ورقم تليفون ولي الأمر ورقم تليفون الطالب لمتابعة الحضور والدرجات وموقف المصروفات لحظة بلحظة.
               </p>
             </div>
 
-            <form onSubmit={handleLookup} className="grid gap-3 sm:grid-cols-3 items-end">
+            <form onSubmit={handleLookup} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-end">
               <div>
-                <Label htmlFor="code">كود الطالب (الباركود)</Label>
+                <Label htmlFor="code">كود الطالب</Label>
                 <Input
                   id="code"
                   dir="ltr"
                   required
                   value={studentCode}
                   onChange={(e) => setStudentCode(e.target.value)}
-                  placeholder="مثال: RWN-1001"
+                  placeholder="مثال: 201"
                 />
               </div>
               <div>
-                <Label htmlFor="phone">رقم موبايل ولي الأمر أو الطالب</Label>
+                <Label htmlFor="guardianPhone">رقم تليفون ولي الأمر</Label>
                 <Input
-                  id="phone"
+                  id="guardianPhone"
                   dir="ltr"
                   required
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  value={guardianPhone}
+                  onChange={(e) => setGuardianPhone(e.target.value)}
                   placeholder="01012345678"
                 />
               </div>
-              <Button type="submit" disabled={loading} className="h-10">
+              <div>
+                <Label htmlFor="studentPhone">رقم تليفون الطالب</Label>
+                <Input
+                  id="studentPhone"
+                  dir="ltr"
+                  required
+                  value={studentPhone}
+                  onChange={(e) => setStudentPhone(e.target.value)}
+                  placeholder="01098765432"
+                />
+              </div>
+              <Button type="submit" disabled={loading} className="h-10 w-full">
                 <Search className="h-4 w-4" />
-                {loading ? "جاري البحث..." : "عرض تقرير الطالب"}
+                {loading ? "جاري البحث..." : "عرض متابعة ابني"}
               </Button>
             </form>
 

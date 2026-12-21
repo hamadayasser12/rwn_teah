@@ -11,6 +11,7 @@ export async function POST(
     const body = await request.json().catch(() => ({}));
     const studentName = String(body.studentName || "").trim();
     const studentCode = String(body.studentCode || "").trim();
+    const gradeLevel = String(body.gradeLevel || "").trim();
 
     if (!studentName || studentName.length < 2) {
       return NextResponse.json(
@@ -21,6 +22,12 @@ export async function POST(
     if (!studentCode) {
       return NextResponse.json(
         { error: "لازم تكتب كود الطالب الخاص بيك (مثال: 201)" },
+        { status: 400 }
+      );
+    }
+    if (!gradeLevel || gradeLevel.length < 2) {
+      return NextResponse.json(
+        { error: "لازم تختار أو تكتب الصف الدراسي بتاعك قبل بدء الامتحان" },
         { status: 400 }
       );
     }
@@ -127,7 +134,7 @@ export async function POST(
           tenantId: exam.tenantId,
           examId: exam.id,
           studentId: student.id,
-          enteredName: studentName,
+          enteredName: `${studentName} (${gradeLevel})`,
           startedAt: now,
           expiresAt,
           status: "IN_PROGRESS",
@@ -148,6 +155,7 @@ export async function POST(
       student: {
         fullName: student.fullName,
         barcode: student.barcode,
+        gradeLevel: gradeLevel || student.gradeLevel,
       },
       startedAt: attempt.startedAt,
       expiresAt: attempt.expiresAt,

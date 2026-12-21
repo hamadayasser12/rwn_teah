@@ -8,6 +8,7 @@ import {
   ExternalLink,
   FileUp,
   Lock,
+  MessageCircle,
   Plus,
   ShieldCheck,
   Sparkles,
@@ -62,6 +63,11 @@ export default function OnlineExamsPage() {
   const [error, setError] = React.useState<string | null>(null);
   const [success, setSuccess] = React.useState<string | null>(null);
   const [copiedCode, setCopiedCode] = React.useState<string | null>(null);
+  const [publishedShare, setPublishedShare] = React.useState<{
+    title: string;
+    code: string;
+    url: string;
+  } | null>(null);
 
   const [showBuilder, setShowBuilder] = React.useState(false);
   const [title, setTitle] = React.useState("");
@@ -252,8 +258,22 @@ export default function OnlineExamsPage() {
         return;
       }
 
+      const createdCode = qData.exam?.publicCode || "";
+      const fullUrl =
+        typeof window !== "undefined" && createdCode
+          ? `${window.location.origin}/exam/${createdCode}`
+          : qData.publicUrl || "";
+
+      if (createdCode) {
+        setPublishedShare({
+          title,
+          code: createdCode,
+          url: fullUrl,
+        });
+      }
+
       setSuccess(
-        "تم نشر الامتحان الإلكتروني بنظام القفل التلقائي (Lock Screen)! انسخ الرابط وابعته للطلاب — هيدخلوا بالاسم والكود (201، 202...) والتصحيح والرصد هيتموا تلقائياً."
+        "تم إنشاء ونشر الامتحان بوضع Lock Screen بنجاح! انسخ اللينك أو ابعته للطلاب على واتساب مباشرة."
       );
       setTitle("");
       setNotesFile(null);
@@ -321,6 +341,61 @@ export default function OnlineExamsPage() {
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           {success}
         </div>
+      ) : null}
+
+      {publishedShare ? (
+        <Card className="border-emerald-500/50 bg-gradient-to-l from-emerald-500/15 via-[#0d1c2e] to-[#0a1224]">
+          <CardContent className="p-4 sm:p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+                <Lock className="h-4 w-4 text-emerald-400 shrink-0" />
+                لينك الامتحان جاهز للإرسال للطلاب: {publishedShare.title}
+              </div>
+              <Badge variant="success">الاسم + الكود + الصف + Lock Screen</Badge>
+            </div>
+            <div
+              dir="ltr"
+              className="rounded-xl border border-[#243554] bg-[#070d1b] px-3 py-2.5 text-xs sm:text-sm font-mono text-sky-300 break-all"
+            >
+              {publishedShare.url}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                onClick={() => void copyLink(publishedShare.code)}
+                className="w-full sm:w-auto"
+              >
+                {copiedCode === publishedShare.code ? (
+                  <>
+                    <Check className="h-4 w-4" />
+                    تم نسخ اللينك ✓
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4" />
+                    نسخ لينك الامتحان
+                  </>
+                )}
+              </Button>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  `امتحان إلكتروني جديد: ${publishedShare.title}\nادخل على اللينك واكتب اسمك وكودك والصف الدراسي (الشاشة بتتقفل تلقائي لحين التسليم):\n${publishedShare.url}`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto"
+              >
+                <Button
+                  size="sm"
+                  className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  إرسال اللينك للطلاب على واتساب
+                </Button>
+              </a>
+            </div>
+          </CardContent>
+        </Card>
       ) : null}
 
       {showBuilder ? (

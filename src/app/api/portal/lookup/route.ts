@@ -5,25 +5,35 @@ export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
     const studentCode = String(body.studentCode || "").trim();
-    const phone = String(body.phone || "").trim();
+    const guardianPhone = String(body.guardianPhone || body.phone || "").trim();
+    const studentPhone = String(body.studentPhone || "").trim();
 
-    if (!studentCode || !phone) {
+    if (!studentCode || !guardianPhone || !studentPhone) {
       return NextResponse.json(
-        { error: "اكتب كود الطالب (الباركود) ورقم موبايل ولي الأمر أو الطالب" },
+        {
+          error:
+            "لازم تكتب كود الطالب ورقم تليفون ولي الأمر ورقم تليفون الطالب لمتابعة ابنك بأمان",
+        },
         { status: 400 }
       );
     }
 
-    const digits = phone.replace(/\D/g, "");
+    const guardianDigits = guardianPhone.replace(/\D/g, "");
+    const studentDigits = studentPhone.replace(/\D/g, "");
+
+    if (guardianDigits.length < 9 || studentDigits.length < 9) {
+      return NextResponse.json(
+        { error: "تأكد من كتابة رقم تليفون ولي الأمر ورقم تليفون الطالب بشكل صحيح" },
+        { status: 400 }
+      );
+    }
 
     const student = await prisma.student.findFirst({
       where: {
         deletedAt: null,
         barcode: { equals: studentCode, mode: "insensitive" },
-        OR: [
-          { guardianPhone: { contains: digits.slice(-9) } },
-          { phone: { contains: digits.slice(-9) } },
-        ],
+        guardianPhone: { contains: guardianDigits.slice(-9) },
+        phone: { contains: studentDigits.slice(-9) },
       },
       include: {
         group: { select: { name: true, scheduleText: true } },

@@ -302,18 +302,19 @@ export default function TeacherSettingsPage() {
                     <span className="text-slate-400">تاريخ الانتهاء:</span>
                     <strong>{formatArDate(data.subscription.expiresAt)}</strong>
                   </div>
-                  {data.subscription.isTrial ? (
-                    <div className="mt-3 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 space-y-2.5">
-                      <div className="text-xs font-bold text-amber-200">
-                        أنت حالياً على التجربة المجانية
-                        {data.subscription.trialDaysLeft !== null &&
-                        data.subscription.trialDaysLeft !== undefined
-                          ? ` — متبقي ${formatArNumber(data.subscription.trialDaysLeft)} يوم`
-                          : ""}
-                      </div>
-                      <TrialUpgradeCard />
+                  <div className="mt-3 rounded-xl border border-emerald-500/30 bg-[#0b1529] p-3 space-y-2.5">
+                    <div className="text-xs font-bold text-emerald-300">
+                      {data.subscription.isTrial
+                        ? `أنت حالياً على التجربة المجانية${
+                            data.subscription.trialDaysLeft !== null &&
+                            data.subscription.trialDaysLeft !== undefined
+                              ? ` — متبقي ${formatArNumber(data.subscription.trialDaysLeft)} يوم`
+                              : ""
+                          } — اختر باقتك وفعّلها فوراً على واتساب:`
+                        : "ترقية أو تجديد الباقة مباشرة عبر واتساب:"}
                     </div>
-                  ) : null}
+                    <TrialUpgradeCard />
+                  </div>
                   {data.license ? (
                     <div className="mt-3 rounded-xl bg-[#0a1122] p-3 text-xs space-y-1">
                       <div className="flex items-center gap-1.5 font-bold text-slate-200">

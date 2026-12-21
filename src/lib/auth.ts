@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
+import { cache } from "react";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
@@ -422,6 +423,11 @@ export async function getAuthContext(request?: Request): Promise<AuthContext | n
     deviceBlockedReason,
   };
 }
+
+/**
+ * Request-scoped memoized auth context for Server Components (layout + page share 1 DB round-trip).
+ */
+export const getCachedAuthContext = cache(async () => getAuthContext());
 
 export type GuardResult<T> =
   | { ok: true; auth: T }

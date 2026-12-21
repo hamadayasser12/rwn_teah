@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { AlertTriangle, Clock, Gift } from "lucide-react";
-import { getAuthContext } from "@/lib/auth";
+import { getCachedAuthContext } from "@/lib/auth";
+import prisma from "@/lib/prisma";
 import { TeacherShell } from "@/components/teacher-shell";
 import { TrialUpgradeCard } from "@/components/trial-upgrade-card";
 import { RwnLogo } from "@/components/rwn-logo";
@@ -15,7 +16,7 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const auth = await getAuthContext();
+  const auth = await getCachedAuthContext();
   if (!auth) {
     redirect("/login");
   }
@@ -111,6 +112,12 @@ export default async function DashboardLayout({
     );
   }
 
+  const initialUnreadCount = await prisma.notification
+    .count({
+      where: { userId: auth.user.id, isRead: false },
+    })
+    .catch(() => 0);
+
   return (
     <TeacherShell
       teacherName={
@@ -123,6 +130,7 @@ export default async function DashboardLayout({
       packageNameAr={sub.packageNameAr}
       isTrial={sub.isTrial}
       trialDaysLeft={sub.trialDaysLeft}
+      initialUnreadCount={initialUnreadCount}
       isAssistant={auth.user.role === "ASSISTANT"}
       assistantPermissions={
         auth.assistant

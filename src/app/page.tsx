@@ -534,13 +534,32 @@ export default async function HomePage() {
                     </ul>
                   </div>
 
-                  <div className="mt-6">
-                    <Link href="/register" className="block">
+                  <div className="mt-6 space-y-2">
+                    <a
+                      href={`https://wa.me/201032190560?text=${encodeURIComponent(
+                        `السلام عليكم، أريد تفعيل ${
+                          pkg.code === "PREMIUM" ? "باقة البريميوم" : pkg.nameAr
+                        } (${pkg.priceEgp} ج.م شهرياً) على منصة RWN Teacher OS.`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block"
+                    >
                       <Button
                         variant={pkg.code === "PREMIUM" || pkg.code === "BASIC" ? "default" : "outline"}
-                        className="w-full"
+                        className={`w-full ${
+                          pkg.code === "PREMIUM"
+                            ? "bg-emerald-600 hover:bg-emerald-500 text-white"
+                            : ""
+                        }`}
                       >
-                        ابدأ ٣ أيام مجاناً
+                        <MessageCircle className="h-4 w-4" />
+                        تفعيل {pkg.code === "PREMIUM" ? "باقة البريميوم" : pkg.nameAr} (واتساب)
+                      </Button>
+                    </a>
+                    <Link href="/register" className="block">
+                      <Button variant="ghost" size="sm" className="w-full text-xs text-slate-300">
+                        أو ابدأ ٣ أيام تجربة مجانية
                       </Button>
                     </Link>
                   </div>

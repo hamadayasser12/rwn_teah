@@ -263,15 +263,18 @@ export async function POST(request: Request) {
             { status: 403 }
           );
         }
-        await prisma.device.update({
-          where: { id: existingDevice.id },
-          data: {
-            lastSeenAt: new Date(),
-            osVersion: osVersion ?? existingDevice.osVersion,
-            appVersion: appVersion ?? existingDevice.appVersion,
-          },
-        });
         boundDeviceId = existingDevice.id;
+        // Update device lastSeenAt in parallel with session creation below
+        void prisma.device
+          .update({
+            where: { id: existingDevice.id },
+            data: {
+              lastSeenAt: new Date(),
+              osVersion: osVersion ?? existingDevice.osVersion,
+              appVersion: appVersion ?? existingDevice.appVersion,
+            },
+          })
+          .catch(() => {});
       } else {
         const activeDeviceCount = await prisma.device.count({
           where: { teacherId: teacher.id, status: "ACTIVE" },
@@ -302,30 +305,31 @@ export async function POST(request: Request) {
       }
     }
 
-    const session = await createUserSession({
-      userId: user.id,
-      role: user.role,
-      tenantId: teacher.tenantId,
-      deviceId: boundDeviceId,
-      ipAddress: ip,
-      userAgent: request.headers.get("user-agent"),
-    });
+    const [session] = await Promise.all([
+      createUserSession({
+        userId: user.id,
+        role: user.role,
+        tenantId: teacher.tenantId,
+        deviceId: boundDeviceId,
+        ipAddress: ip,
+        userAgent: request.headers.get("user-agent"),
+      }),
+      prisma.user.update({
+        where: { id: user.id },
+        data: { lastLoginAt: new Date() },
+      }),
+      logAudit({
+        actorUserId: user.id,
+        tenantId: teacher.tenantId,
+        action: "TEACHER_LOGIN",
+        entityType: "Teacher",
+        entityId: teacher.id,
+        ipAddress: ip,
+        userAgent: request.headers.get("user-agent"),
+        details: { deviceId: boundDeviceId, platform: platform || "WEB" },
+      }),
+    ]);
     await setSessionCookie(session.token, session.expiresAt);
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { lastLoginAt: new Date() },
-    });
-
-    await logAudit({
-      actorUserId: user.id,
-      tenantId: teacher.tenantId,
-      action: "TEACHER_LOGIN",
-      entityType: "Teacher",
-      entityId: teacher.id,
-      ipAddress: ip,
-      userAgent: request.headers.get("user-agent"),
-      details: { deviceId: boundDeviceId, platform: platform || "WEB" },
-    });
 
     return NextResponse.json({
       ok: true,
