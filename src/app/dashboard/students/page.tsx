@@ -220,6 +220,28 @@ export default function StudentsPage() {
     if (excelInputRef.current) excelInputRef.current.value = "";
   };
 
+  const handleResequenceCodes = async () => {
+    if (
+      !window.confirm(
+        "هل تريد ترقيم أكواد الطلاب القديمة تلقائياً بأرقام متسلسلة تبدأ من 201 (مثل 201، 202، 203...)؟"
+      )
+    ) {
+      return;
+    }
+    const res = await fetch("/api/teacher/students/resequence", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ onlyLegacy: true, startFrom: 201 }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setFeedback({ type: "ok", text: data.message });
+      loadData();
+    } else {
+      setFeedback({ type: "err", text: data.error || "تعذر ترقيم الأكواد" });
+    }
+  };
+
   return (
     <div className="space-y-5">
       <div className="no-print rwn-fade-up flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -246,6 +268,15 @@ export default function StudentsPage() {
           >
             <Upload className="h-4 w-4" />
             استيراد Excel
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            className="w-full sm:w-auto"
+            onClick={handleResequenceCodes}
+          >
+            ترقيم الأكواد (201، 202...)
           </Button>
           <Button
             variant="outline"

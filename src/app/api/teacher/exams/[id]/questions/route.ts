@@ -72,6 +72,8 @@ export async function POST(
         questionText?: string;
         options?: string[];
         correctIndex?: number;
+        difficulty?: string;
+        explanation?: string | null;
         points?: number;
       },
       idx: number
@@ -80,13 +82,17 @@ export async function POST(
         ? q.options.map((o) => String(o || "").trim()).filter(Boolean)
         : [];
       const correctIndex = Math.max(0, Math.min(opts.length - 1, Number(q.correctIndex ?? 0)));
-      const points = Math.max(0.5, Number(q.points ?? 1));
+      const points = Math.max(0.5, Math.round(Number(q.points ?? 1) * 100) / 100);
+      const difficulty =
+        q.difficulty === "EASY" || q.difficulty === "HARD" ? q.difficulty : "MEDIUM";
       return {
         examId: exam.id,
         orderIndex: idx,
         questionText: String(q.questionText || "").trim(),
         optionsJson: opts,
         correctIndex,
+        difficulty,
+        explanation: q.explanation ? String(q.explanation).trim().slice(0, 600) : null,
         points,
       };
     }

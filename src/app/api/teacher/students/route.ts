@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireApprovedTeacher } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
-import { generateStudentBarcode } from "@/lib/utils";
+import { getNextSequentialStudentCode } from "@/lib/student-code";
 import { studentSchema } from "@/lib/validations";
 import type { StudentStatus } from "@/generated/prisma/client";
 
@@ -95,14 +95,15 @@ export async function POST(request: Request) {
       }
     }
 
-    // Generate unique Code 128 barcode for this tenant
-    let barcode = parsed.data.barcode?.trim() || generateStudentBarcode();
+    // Generate clean sequential student code (201, 202, 203, ...) for this tenant
+    let barcode =
+      parsed.data.barcode?.trim() || (await getNextSequentialStudentCode(tenantId));
     for (let i = 0; i < 5; i++) {
       const exists = await prisma.student.findUnique({
         where: { tenantId_barcode: { tenantId, barcode } },
       });
       if (!exists) break;
-      barcode = generateStudentBarcode();
+      barcode = await getNextSequentialStudentCode(tenantId);
     }
 
     const student = await prisma.student.create({

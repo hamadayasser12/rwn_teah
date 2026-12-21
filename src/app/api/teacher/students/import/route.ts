@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import * as XLSX from "xlsx";
 import prisma from "@/lib/prisma";
 import { requireApprovedTeacher } from "@/lib/auth";
-import { generateStudentBarcode } from "@/lib/utils";
+import { reserveSequentialStudentCodes } from "@/lib/student-code";
 
 export async function POST(request: Request) {
   const guard = await requireApprovedTeacher(request);
@@ -47,6 +47,9 @@ export async function POST(request: Request) {
     let imported = 0;
     let skipped = 0;
     const errors: string[] = [];
+
+    const reservedCodes = await reserveSequentialStudentCodes(tenantId, rows.length);
+    let codeCursor = 0;
 
     for (let idx = 0; idx < rows.length; idx++) {
       if (existingCount + imported >= maxStudents) {
@@ -93,7 +96,7 @@ export async function POST(request: Request) {
           gradeLevel: gradeLevel || "غير محدد",
           groupId,
           status: "ACTIVE",
-          barcode: generateStudentBarcode(),
+          barcode: reservedCodes[codeCursor++] || String(201 + codeCursor),
         },
       });
       imported++;

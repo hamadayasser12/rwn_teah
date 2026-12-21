@@ -248,6 +248,7 @@ model Tenant {
   payments             Payment[]
   exams                Exam[]
   examResults          ExamResult[]
+  examAttempts         ExamAttempt[]
   subscriptions        Subscription[]
   licenses             License[]
   devices              Device[]
@@ -405,6 +406,7 @@ model Student {
   attendance  Attendance[]
   payments     Payment[]
   examResults  ExamResult[]
+  examAttempts ExamAttempt[]
   whatsappLogs WhatsAppMessageLog[]
 
   @@unique([tenantId, barcode])
@@ -510,6 +512,7 @@ model Exam {
   group     Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
   questions ExamQuestion[]
   results   ExamResult[]
+  attempts  ExamAttempt[]
 
   @@index([tenantId, groupId])
   @@index([tenantId, examDate])
@@ -523,6 +526,8 @@ model ExamQuestion {
   questionText String   @map("question_text")
   optionsJson  Json     @map("options_json")
   correctIndex Int      @map("correct_index")
+  difficulty   String   @default("MEDIUM")
+  explanation  String?
   points       Float    @default(1)
   createdAt    DateTime @default(now()) @map("created_at")
 
@@ -532,19 +537,44 @@ model ExamQuestion {
   @@map("exam_questions")
 }
 
+model ExamAttempt {
+  id               String    @id @default(uuid())
+  tenantId         String    @map("tenant_id")
+  examId           String    @map("exam_id")
+  studentId        String    @map("student_id")
+  enteredName      String    @map("entered_name")
+  startedAt        DateTime  @default(now()) @map("started_at")
+  expiresAt        DateTime  @map("expires_at")
+  finishedAt       DateTime? @map("finished_at")
+  status           String    @default("IN_PROGRESS")
+  violationCount   Int       @default(0) @map("violation_count")
+  violationLogJson Json?     @map("violation_log_json")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  exam    Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([examId, studentId])
+  @@index([tenantId, examId])
+  @@map("exam_attempts")
+}
+
 model ExamResult {
-  id          String   @id @default(uuid())
-  tenantId    String   @map("tenant_id")
-  examId      String   @map("exam_id")
-  studentId   String   @map("student_id")
-  score       Float
-  percentage  Float
-  rank        Int?
-  notes       String?
-  answersJson Json?    @map("answers_json")
-  autoGraded  Boolean  @default(false) @map("auto_graded")
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  id             String   @id @default(uuid())
+  tenantId       String   @map("tenant_id")
+  examId         String   @map("exam_id")
+  studentId      String   @map("student_id")
+  score          Float
+  percentage     Float
+  rank           Int?
+  notes          String?
+  answersJson    Json?    @map("answers_json")
+  autoGraded     Boolean  @default(false) @map("auto_graded")
+  violationCount Int      @default(0) @map("violation_count")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
 
   tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   exam    Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)

@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireApprovedTeacher } from "@/lib/auth";
-import {
-  generateReceiptNumber,
-  generateStudentBarcode,
-} from "@/lib/utils";
+import { generateReceiptNumber } from "@/lib/utils";
+import { getNextSequentialStudentCode } from "@/lib/student-code";
 import { syncBatchSchema } from "@/lib/validations";
 import type { Prisma } from "@/generated/prisma/client";
 
@@ -135,7 +133,9 @@ export async function POST(request: Request) {
                   guardianPhone: String(p.guardianPhone || p.phone || "01000000000"),
                   gradeLevel: String(p.gradeLevel || "غير محدد"),
                   groupId: validatedGroupId ?? null,
-                  barcode: String(p.barcode || generateStudentBarcode()),
+                  barcode: String(
+                    p.barcode || (await getNextSequentialStudentCode(tenantId))
+                  ),
                   status: "ACTIVE",
                 },
               });
