@@ -6,6 +6,7 @@ import {
   Check,
   CheckCircle2,
   CreditCard,
+  Download,
   FileBarChart2,
   Gift,
   Laptop,
@@ -278,6 +279,20 @@ export default async function HomePage() {
                 className="w-full sm:w-auto px-8 active:scale-[0.97]"
               >
                 تعرّف على الباقات
+              </Button>
+            </a>
+            <a
+              href="/downloads/RWN-Teacher-OS.apk"
+              download="RWN-Teacher-OS.apk"
+              className="w-full sm:w-auto"
+            >
+              <Button
+                variant="secondary"
+                size="lg"
+                className="w-full sm:w-auto px-7 border border-blue-500/35 hover:border-blue-400/60 active:scale-[0.97]"
+              >
+                <Download className="h-4 w-4 text-sky-400" />
+                تحميل تطبيق أندرويد (APK)
               </Button>
             </a>
           </div>
@@ -585,6 +600,13 @@ export default async function HomePage() {
             <Laptop className="h-4 w-4 text-blue-400" />
             يعمل على Android و iPhone و Windows والويب
           </span>
+          <Link
+            href="/download"
+            className="flex items-center gap-1.5 font-bold text-blue-400 hover:text-blue-300 hover:underline"
+          >
+            <Download className="h-4 w-4" />
+            صفحة تحميل التطبيق وخطوات التثبيت
+          </Link>
         </section>
       </main>
 

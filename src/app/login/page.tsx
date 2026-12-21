@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Gift, LogIn } from "lucide-react";
+import { ArrowRight, Download, Gift, LogIn } from "lucide-react";
 import { RwnLogo } from "@/components/rwn-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -148,15 +148,27 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            <div className="mt-6 border-t border-[#1e2d4a] pt-4 text-center text-sm text-slate-400">
-              لسه معندكش حساب؟{" "}
-              <Link
-                href="/register"
-                className="inline-flex items-center gap-1 font-extrabold text-blue-400 hover:text-blue-300 hover:underline"
-              >
-                <Gift className="h-3.5 w-3.5" />
-                ابدأ ٣ أيام مجاناً
-              </Link>
+            <div className="mt-6 border-t border-[#1e2d4a] pt-4 text-center space-y-2.5 text-sm text-slate-400">
+              <div>
+                لسه معندكش حساب؟{" "}
+                <Link
+                  href="/register"
+                  className="inline-flex items-center gap-1 font-extrabold text-blue-400 hover:text-blue-300 hover:underline"
+                >
+                  <Gift className="h-3.5 w-3.5" />
+                  ابدأ ٣ أيام مجاناً
+                </Link>
+              </div>
+              <div>
+                <a
+                  href="/downloads/RWN-Teacher-OS.apk"
+                  download="RWN-Teacher-OS.apk"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-400 hover:text-sky-300 hover:underline"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  تحميل تطبيق الأندرويد (APK) مباشرة
+                </a>
+              </div>
             </div>
           </CardContent>
         </Card>

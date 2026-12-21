@@ -34,8 +34,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache API endpoints to keep auth, approvals, and tenant data strictly fresh
-  if (url.pathname.startsWith("/api/")) return;
+  // Never cache API endpoints or direct APK downloads
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/downloads/")) return;
 
   // Page navigations: network-first, fallback to Arabic offline page
   if (request.mode === "navigate") {
