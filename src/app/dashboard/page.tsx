@@ -11,7 +11,10 @@ import {
   Layers,
   Megaphone,
   QrCode,
+  Sparkles,
+  Sun,
   TrendingUp,
+  Trophy,
   UserCheck,
   UserX,
   Users,
@@ -107,6 +110,13 @@ export default function TeacherDashboardPage() {
 
   const s = data.stats;
   const sub = data.teacher.subscription;
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 12
+      ? "صباح الخير والنشاط"
+      : hour < 17
+        ? "يومك سعيد ومليان توفيق"
+        : "مساء الخير والتألق";
 
   const statCards = [
     { label: "إجمالي الطلاب", rawValue: s.totalStudents, isCurrency: false, icon: Users, color: "bg-blue-500/15 text-blue-400 border-blue-500/25" },
@@ -121,25 +131,34 @@ export default function TeacherDashboardPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Welcome Banner */}
-      <div className="rwn-fade-up relative overflow-hidden flex flex-col md:flex-row md:items-center md:justify-between gap-4 sm:gap-5 rounded-2xl sm:rounded-3xl border border-blue-500/35 bg-gradient-to-l from-blue-700/40 via-[#102042] to-[#0b1326] p-4 sm:p-7 rwn-glow">
-        <div className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-sky-500/15 blur-3xl rwn-drift" />
-        <div className="relative space-y-1.5">
-          <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-sky-300">
-            <span>RWN Teacher OS</span>
+      {/* Uplifting Energy Welcome Banner */}
+      <div className="rwn-fade-up relative overflow-hidden flex flex-col md:flex-row md:items-center md:justify-between gap-4 sm:gap-5 rounded-2xl sm:rounded-3xl border border-blue-500/40 bg-gradient-to-l from-amber-500/15 via-[#13244a] to-[#0b1326] p-5 sm:p-7 rwn-glow">
+        <div className="pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full bg-amber-400/12 blur-3xl rwn-drift" />
+        <div className="pointer-events-none absolute -right-12 -bottom-16 h-48 w-48 rounded-full bg-sky-500/18 blur-3xl" />
+        <div className="relative space-y-2">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-amber-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/15 px-3 py-0.5">
+              <Sun className="h-3.5 w-3.5 text-amber-300" />
+              {greeting} ✨
+            </span>
             {sub?.isTrial ? (
               <Badge variant="warning" className="rwn-shimmer">
                 <Gift className="h-3 w-3" />
                 تجربة مجانية — باقي {formatArNumber(sub.trialDaysLeft ?? 0)} يوم
               </Badge>
+            ) : sub?.packageNameAr ? (
+              <Badge variant="default">
+                <Sparkles className="h-3 w-3" />
+                {sub.packageNameAr}
+              </Badge>
             ) : null}
           </div>
           <h1 className="text-xl sm:text-3xl font-extrabold text-white">
-            أهلاً بيك، {data.teacher.profile?.fullName}
+            أهلاً بيك يا مستر {data.teacher.profile?.fullName} 👋
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
             عندك <strong className="text-white"><AnimatedNumber value={s.totalStudents} /></strong> طالب مسجل في{" "}
-            <strong className="text-white"><AnimatedNumber value={s.totalGroups} /></strong> مجموعة نشطة.
+            <strong className="text-white"><AnimatedNumber value={s.totalGroups} /></strong> مجموعة نشطة — يوم جديد مليان نجاح وتفوق لطلابك!
             {sub?.isTrial && sub.expiresAt ? (
               <> • تنتهي التجربة المجانية يوم {formatArDate(sub.expiresAt)}</>
             ) : null}
@@ -149,13 +168,19 @@ export default function TeacherDashboardPage() {
           <Link href="/dashboard/attendance" className="w-full sm:w-auto">
             <Button className="w-full sm:w-auto rwn-pulse-ring">
               <QrCode className="h-4 w-4" />
-              تسجيل حضور بالباركود
+              حضور بالباركود
             </Button>
           </Link>
-          <Link href="/dashboard/students" className="w-full sm:w-auto">
-            <Button variant="outline" className="w-full sm:w-auto">
-              <Users className="h-4 w-4" />
-              إضافة طالب
+          <Link href="/dashboard/online-exams" className="w-full sm:w-auto">
+            <Button variant="outline" className="w-full sm:w-auto border-sky-500/40 text-sky-200 hover:bg-sky-500/15">
+              <Sparkles className="h-4 w-4 text-sky-400" />
+              امتحان من مذكرة
+            </Button>
+          </Link>
+          <Link href="/grades" target="_blank" className="w-full sm:w-auto">
+            <Button variant="outline" className="w-full sm:w-auto border-amber-400/40 text-amber-200 hover:bg-amber-500/15">
+              <Trophy className="h-4 w-4 text-amber-400" />
+              صفحة درجات الطلاب
             </Button>
           </Link>
         </div>

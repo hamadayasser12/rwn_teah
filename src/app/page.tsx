@@ -11,13 +11,17 @@ import {
   Gift,
   GraduationCap,
   Laptop,
+  Lock,
   MessageCircle,
   ScanLine,
   ShieldCheck,
   Smartphone,
   Sparkles,
+  Sun,
+  Trophy,
   Users,
   Wallet,
+  Wand2,
   Zap,
 } from "lucide-react";
 import prisma from "@/lib/prisma";
@@ -199,10 +203,11 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#080c16] text-slate-50 relative overflow-x-clip">
-      {/* Animated Ambient Orbs & Grid */}
+      {/* Animated Ambient Orbs & Grid — Warm Sunrise Gold + Radiant Blue Energy */}
       <div className="pointer-events-none fixed inset-0 rwn-grid-bg opacity-30" />
-      <div className="pointer-events-none fixed -top-36 right-1/2 translate-x-1/2 h-[380px] w-[680px] rounded-full bg-blue-600/20 blur-[110px] rwn-drift" />
-      <div className="pointer-events-none fixed bottom-10 -left-24 h-[280px] w-[280px] rounded-full bg-sky-500/10 blur-[100px] rwn-drift rwn-delay-4" />
+      <div className="pointer-events-none fixed -top-36 right-1/3 h-[420px] w-[720px] rounded-full bg-blue-600/22 blur-[120px] rwn-drift" />
+      <div className="pointer-events-none fixed top-24 left-10 h-[300px] w-[360px] rounded-full bg-amber-500/12 blur-[110px] rwn-drift rwn-delay-2" />
+      <div className="pointer-events-none fixed bottom-10 -left-24 h-[320px] w-[320px] rounded-full bg-emerald-500/12 blur-[110px] rwn-drift rwn-delay-4" />
 
       {/* Mobile-First Sticky Navbar — Zero admin links exposed */}
       <header className="sticky top-0 z-30 border-b border-[#1e2d4a]/80 bg-[#080c16]/88 backdrop-blur-xl">
@@ -220,18 +225,28 @@ export default async function HomePage() {
             />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-300">
+          <nav className="hidden md:flex items-center gap-5 text-sm font-semibold text-slate-300">
+            <a href="#platform-tour" className="hover:text-amber-300 transition-colors">
+              جولة المنصة
+            </a>
             <a href="#features" className="hover:text-blue-400 transition-colors">
               المميزات
             </a>
             <a href="#packages" className="hover:text-blue-400 transition-colors">
               الباقات
             </a>
-            <Link href="/portal" className="hover:text-blue-400 transition-colors">
+            <Link
+              href="/grades"
+              className="inline-flex items-center gap-1 font-extrabold text-amber-300 hover:text-amber-200 transition-colors"
+            >
+              <Trophy className="h-3.5 w-3.5" />
+              درجات الطلاب
+            </Link>
+            <Link href="/portal" className="hover:text-emerald-300 transition-colors">
               بوابة ولي الأمر
             </Link>
-            <Link href="/download" className="hover:text-blue-400 transition-colors">
-              تحميل التطبيق
+            <Link href="/download" className="hover:text-sky-300 transition-colors">
+              التطبيقات
             </Link>
           </nav>
 
@@ -252,74 +267,119 @@ export default async function HomePage() {
       </header>
 
       <main className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
-        {/* HERO SECTION */}
-        <section className="pt-10 pb-12 sm:py-16 lg:py-20 text-center">
-          {/* Shimmering 3-Day Free Trial Pill */}
-          <div className="rwn-fade-up mb-5 inline-flex items-center gap-2 rounded-full border border-blue-500/45 rwn-shimmer px-4 py-1.5 text-xs sm:text-sm font-bold text-blue-200 shadow-[0_0_24px_-6px_rgba(59,130,246,0.5)]">
-            <Sparkles className="h-4 w-4 text-sky-400 shrink-0" />
-            <span>جرّب المنصة مجاناً لمدة ٣ أيام كاملة بدون دفع</span>
+        {/* HERO SECTION — Radiant Startup Energy + Visual Showcase */}
+        <section className="pt-8 pb-12 sm:py-14 lg:py-16">
+          <div className="grid gap-8 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-7 text-center lg:text-right space-y-5">
+              {/* Warm Optimism + 3-Day Free Trial Pill */}
+              <div className="rwn-fade-up inline-flex items-center gap-2 rounded-full border border-amber-400/45 bg-gradient-to-l from-amber-500/18 via-blue-600/18 to-emerald-500/15 px-4 py-1.5 text-xs sm:text-sm font-extrabold text-amber-200 shadow-[0_0_28px_-6px_rgba(245,158,11,0.45)]">
+                <Sun className="h-4 w-4 text-amber-300 shrink-0" />
+                <span>بداية جديدة مليانة طاقة ونجاح • جرّب ٣ أيام مجاناً بدون دفع</span>
+              </div>
+
+              <h1 className="rwn-fade-up rwn-delay-1 text-[28px] sm:text-5xl font-extrabold leading-[1.28] tracking-tight text-white">
+                ارفع مستوى سنترك وفرّح طلابك مع{" "}
+                <span className="rwn-gradient-text bg-gradient-to-l from-amber-300 via-sky-300 to-blue-400 bg-clip-text text-transparent">
+                  RWN Teacher OS
+                </span>
+              </h1>
+
+              <p className="rwn-fade-up rwn-delay-2 text-sm sm:text-base leading-relaxed text-slate-300 max-w-2xl mx-auto lg:mx-0">
+                منصة تعليمية مصرية ذكية بتجمعلك كل أدوات النجاح في مكان واحد مريح وسريع: حضور بالباركود في ثانية، امتحانات إلكترونية محمية بـ <strong className="text-white">Lock Screen</strong> وتوليد تلقائي من المذكرة، درجات فورية بالكود للطلاب، وإشعارات واتساب تلقائية لأولياء الأمور.
+              </p>
+
+              <div className="rwn-fade-up rwn-delay-3 flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1">
+                <Link href="/register" className="w-full sm:w-auto">
+                  <Button size="lg" className="w-full sm:w-auto px-7 rwn-pulse-ring bg-gradient-to-l from-blue-600 via-blue-500 to-sky-500 hover:from-blue-500 hover:to-sky-400 active:scale-[0.97]">
+                    <Gift className="h-5 w-5" />
+                    ابدأ ٣ أيام مجاناً الآن
+                    <ArrowLeft className="h-4 w-4" />
+                  </Button>
+                </Link>
+                <Link href="/grades" className="w-full sm:w-auto">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="w-full sm:w-auto px-6 border-amber-400/50 bg-amber-500/12 text-amber-200 hover:bg-amber-500/20 hover:text-white active:scale-[0.97]"
+                  >
+                    <Trophy className="h-4 w-4 text-amber-300" />
+                    اعرف درجاتك بالكود (للطلاب)
+                  </Button>
+                </Link>
+              </div>
+
+              {/* Direct Platform Downloads Bar */}
+              <div className="rwn-fade-up rwn-delay-4 flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1">
+                <a
+                  href="/downloads/RWN-Teacher-OS.apk"
+                  download="RWN-Teacher-OS.apk"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/35 bg-[#0d1629] px-3.5 py-2 text-xs font-bold text-sky-300 hover:border-blue-400 hover:bg-blue-600/15 transition-all"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  تطبيق أندرويد (APK)
+                </a>
+                <a
+                  href="/downloads/RWN-Teacher-OS-Windows.exe"
+                  download="RWN-Teacher-OS-Windows.exe"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/35 bg-[#0d1629] px-3.5 py-2 text-xs font-bold text-blue-300 hover:border-sky-400 hover:bg-sky-600/15 transition-all"
+                >
+                  <Laptop className="h-3.5 w-3.5" />
+                  تطبيق ويندوز (.exe)
+                </a>
+                <Link
+                  href="/portal"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-[#0d1629] px-3.5 py-2 text-xs font-bold text-emerald-300 hover:border-emerald-400 hover:bg-emerald-600/15 transition-all"
+                >
+                  <GraduationCap className="h-3.5 w-3.5" />
+                  بوابة ولي الأمر
+                </Link>
+              </div>
+            </div>
+
+            {/* Radiant 3D Startup Visual Card */}
+            <div className="lg:col-span-5 rwn-fade-up rwn-delay-2">
+              <div className="relative rounded-3xl border border-amber-400/30 bg-gradient-to-b from-[#132244] via-[#0d162b] to-[#080d1a] p-2.5 shadow-[0_30px_90px_-20px_rgba(37,99,235,0.55)]">
+                <div className="relative overflow-hidden rounded-2xl border border-white/10">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/brand/rwn-hero-visual.jpg"
+                    alt="منصة RWN Teacher OS الذكية لإدارة المدرسين والسناتر"
+                    className="w-full aspect-video object-cover"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080c16]/80 via-transparent to-transparent" />
+                  <div className="absolute bottom-3 inset-x-3 flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-[#071521]/85 backdrop-blur-md px-3 py-1 text-[11px] font-extrabold text-emerald-300">
+                      <Zap className="h-3 w-3" />
+                      سرعة فائقة وأمان تام
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-[#1a1306]/85 backdrop-blur-md px-3 py-1 text-[11px] font-extrabold text-amber-300">
+                      <Wand2 className="h-3 w-3" />
+                      توليد امتحانات من المذكرة
+                    </span>
+                  </div>
+                </div>
+                <div className="mt-2.5 grid grid-cols-3 gap-2 text-center">
+                  <div className="rounded-xl border border-white/5 bg-[#091124] p-2.5">
+                    <div className="text-xs font-extrabold text-amber-300">201، 202..</div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">أكواد سلسة للطلاب</div>
+                  </div>
+                  <div className="rounded-xl border border-white/5 bg-[#091124] p-2.5">
+                    <div className="text-xs font-extrabold text-sky-300 flex items-center justify-center gap-1">
+                      <Lock className="h-3 w-3" />
+                      Lock Screen
+                    </div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">امتحانات محمية</div>
+                  </div>
+                  <div className="rounded-xl border border-white/5 bg-[#091124] p-2.5">
+                    <div className="text-xs font-extrabold text-emerald-300">واتساب تلقائي</div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">لأولياء الأمور</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <h1 className="rwn-fade-up rwn-delay-1 mx-auto max-w-4xl text-[28px] sm:text-5xl lg:text-6xl font-extrabold leading-[1.3] tracking-tight text-white">
-            أدِر طلابك وسنترك باحترافية مع{" "}
-            <span className="rwn-gradient-text bg-gradient-to-l from-sky-300 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
-              RWN Teacher OS
-            </span>
-          </h1>
-
-          <p className="rwn-fade-up rwn-delay-2 mx-auto mt-4 sm:mt-5 max-w-2xl text-sm sm:text-lg leading-relaxed text-slate-300">
-            منصة عربية مصرية سريعة ومريحة لإدارة الطلاب، المجموعات، الحضور بالباركود،
-            المدفوعات، والامتحانات — مصممة خصيصاً لتشتغل بسلاسة على موبايلك والكمبيوتر.
-          </p>
-
-          <div className="rwn-fade-up rwn-delay-3 mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
-            <Link href="/register" className="w-full sm:w-auto">
-              <Button size="lg" className="w-full sm:w-auto px-8 rwn-pulse-ring active:scale-[0.97]">
-                <Gift className="h-5 w-5" />
-                ابدأ تجربتك المجانية (٣ أيام)
-                <ArrowLeft className="h-4 w-4" />
-              </Button>
-            </Link>
-            <a href="#packages" className="w-full sm:w-auto">
-              <Button
-                variant="outline"
-                size="lg"
-                className="w-full sm:w-auto px-8 active:scale-[0.97]"
-              >
-                تعرّف على الباقات
-              </Button>
-            </a>
-            <a
-              href="/downloads/RWN-Teacher-OS.apk"
-              download="RWN-Teacher-OS.apk"
-              className="w-full sm:w-auto"
-            >
-              <Button
-                variant="secondary"
-                size="lg"
-                className="w-full sm:w-auto px-6 border border-blue-500/35 hover:border-blue-400/60 active:scale-[0.97]"
-              >
-                <Download className="h-4 w-4 text-sky-400" />
-                أندرويد (APK)
-              </Button>
-            </a>
-            <a
-              href="/downloads/RWN-Teacher-OS-Windows.exe"
-              download="RWN-Teacher-OS-Windows.exe"
-              className="w-full sm:w-auto"
-            >
-              <Button
-                variant="secondary"
-                size="lg"
-                className="w-full sm:w-auto px-6 border border-sky-500/35 hover:border-sky-400/60 active:scale-[0.97]"
-              >
-                <Laptop className="h-4 w-4 text-blue-400" />
-                ويندوز (.exe)
-              </Button>
-            </a>
-          </div>
-
-          <div className="rwn-fade-up rwn-delay-4 mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] sm:text-xs font-semibold text-slate-400">
+          <div className="rwn-fade-up rwn-delay-4 mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] sm:text-xs font-semibold text-slate-400">
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="h-3.5 w-3.5 text-blue-400" />
               تفعيل فوري خلال ثواني
@@ -409,6 +469,54 @@ export default async function HomePage() {
                       </div>
                     </div>
                   ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* STUDENT GRADES & CELEBRATION SPOTLIGHT */}
+        <section className="py-8 sm:py-12">
+          <div className="rounded-3xl border border-amber-400/35 bg-gradient-to-l from-amber-500/15 via-[#111e3c] to-[#0a1122] p-5 sm:p-8 shadow-[0_24px_70px_-20px_rgba(245,158,11,0.25)]">
+            <div className="grid gap-6 lg:grid-cols-12 items-center">
+              <div className="lg:col-span-7 space-y-4 text-center lg:text-right">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/15 px-3.5 py-1 text-xs font-extrabold text-amber-200">
+                  <Trophy className="h-3.5 w-3.5 text-amber-300" />
+                  مساحة الطالب وولي الأمر — طاقة وفأل وتفوق
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-white leading-snug">
+                  طالب؟ اكتب كودك (<span dir="ltr" className="text-amber-300">201، 202...</span>) واعرف درجاتك وترتيبك في لحظة!
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  صفحة مخصصة وسهلة للطلاب لمشاهدة درجات كل الامتحانات والنسب المئوية والترتيب مع رسائل تشجيعية ترفع الحماس، بالإضافة لبوابة ولي الأمر الكاملة لمتابعة الحضور والمصروفات.
+                </p>
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+                  <Link href="/grades">
+                    <Button
+                      size="lg"
+                      className="bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold shadow-lg shadow-amber-500/25"
+                    >
+                      <Trophy className="h-4 w-4" />
+                      دخول صفحة درجات الطلاب بالكود
+                    </Button>
+                  </Link>
+                  <Link href="/portal">
+                    <Button variant="outline" size="lg" className="border-emerald-400/40 text-emerald-200 hover:bg-emerald-500/15">
+                      <GraduationCap className="h-4 w-4" />
+                      بوابة ولي الأمر الكاملة
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5">
+                <div className="overflow-hidden rounded-2xl border border-amber-400/30 shadow-2xl">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/brand/rwn-student-celebrate.jpg"
+                    alt="تفوق ودرجات الطلاب على منصة RWN Teacher OS"
+                    className="w-full aspect-video object-cover"
+                  />
                 </div>
               </div>
             </div>
