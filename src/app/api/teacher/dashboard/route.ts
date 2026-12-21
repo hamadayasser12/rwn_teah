@@ -26,6 +26,8 @@ export async function GET(request: Request) {
     recentAttendance,
     recentPayments,
     announcements,
+    paidStudentIds,
+    activeWithFees,
   ] = await Promise.all([
     prisma.student.count({ where: { tenantId, deletedAt: null } }),
     prisma.student.count({ where: { tenantId, status: "ACTIVE", deletedAt: null } }),
@@ -84,23 +86,22 @@ export async function GET(request: Request) {
       },
     }),
     getAnnouncementsForTeacher(guard.auth),
+    prisma.payment.findMany({
+      where: { tenantId, billingMonth: month, status: "PAID" },
+      select: { studentId: true },
+    }),
+    prisma.student.findMany({
+      where: {
+        tenantId,
+        status: "ACTIVE",
+        deletedAt: null,
+        group: { monthlyFee: { gt: 0 } },
+      },
+      select: { id: true },
+    }),
   ]);
 
-  // Also count active students in groups with monthlyFee > 0 who haven't paid for current month
-  const paidStudentIds = await prisma.payment.findMany({
-    where: { tenantId, billingMonth: month, status: "PAID" },
-    select: { studentId: true },
-  });
   const paidSet = new Set(paidStudentIds.map((p) => p.studentId));
-  const activeWithFees = await prisma.student.findMany({
-    where: {
-      tenantId,
-      status: "ACTIVE",
-      deletedAt: null,
-      group: { monthlyFee: { gt: 0 } },
-    },
-    select: { id: true },
-  });
   const unpaidThisMonth = activeWithFees.filter((s) => !paidSet.has(s.id)).length;
 
   const recentActivities = [

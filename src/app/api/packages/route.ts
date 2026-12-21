@@ -22,20 +22,27 @@ export async function GET() {
     });
 
     // Public catalog shows pricing & features, hiding student/device quotas
-    return NextResponse.json({
-      packages: packages.map((pkg) => ({
-        id: pkg.id,
-        code: pkg.code,
-        nameAr: pkg.nameAr,
-        descriptionAr: PUBLIC_PACKAGE_DESCRIPTIONS[pkg.code] ?? null,
-        priceEgp: pkg.priceEgp,
-        durationDays: pkg.durationDays,
-        features: pkg.packageFeatures.map((pf) => ({
-          key: pf.feature.key,
-          nameAr: pf.feature.nameAr,
+    return NextResponse.json(
+      {
+        packages: packages.map((pkg) => ({
+          id: pkg.id,
+          code: pkg.code,
+          nameAr: pkg.nameAr,
+          descriptionAr: PUBLIC_PACKAGE_DESCRIPTIONS[pkg.code] ?? null,
+          priceEgp: pkg.priceEgp,
+          durationDays: pkg.durationDays,
+          features: pkg.packageFeatures.map((pf) => ({
+            key: pf.feature.key,
+            nameAr: pf.feature.nameAr,
+          })),
         })),
-      })),
-    });
+      },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+        },
+      }
+    );
   } catch (error) {
     console.error("[packages GET]", error);
     return NextResponse.json({ packages: [] }, { status: 200 });

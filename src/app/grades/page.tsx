@@ -134,7 +134,7 @@ export default function StudentGradesPage() {
           <div className="relative h-36 sm:h-44 w-full overflow-hidden border-b border-white/10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/brand/rwn-student-celebrate.jpg"
+              src="/brand/photo-students-exam.jpg"
               alt="تفوق ودرجات الطلاب"
               className="h-full w-full object-cover"
             />
