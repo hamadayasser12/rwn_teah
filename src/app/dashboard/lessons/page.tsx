@@ -41,6 +41,7 @@ export default function LessonsPage() {
   const [lessons, setLessons] = React.useState<LessonRow[]>([]);
   const [groups, setGroups] = React.useState<Array<{ id: string; name: string }>>([]);
   const [open, setOpen] = React.useState(false);
+  const [saving, setSaving] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
   const [form, setForm] = React.useState({
     groupId: "",
@@ -80,15 +81,21 @@ export default function LessonsPage() {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch("/api/teacher/lessons", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
-    if (res.ok) {
-      setOpen(false);
-      setForm((p) => ({ ...p, title: "", notes: "" }));
-      loadData();
+    if (saving) return;
+    setSaving(true);
+    try {
+      const res = await fetch("/api/teacher/lessons", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      if (res.ok) {
+        setOpen(false);
+        setForm((p) => ({ ...p, title: "", notes: "" }));
+        loadData();
+      }
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -269,7 +276,9 @@ export default function LessonsPage() {
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               إلغاء
             </Button>
-            <Button type="submit">حفظ الحصة</Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "جاري الحفظ..." : "حفظ الحصة"}
+            </Button>
           </div>
         </form>
       </Modal>

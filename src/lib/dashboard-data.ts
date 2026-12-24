@@ -17,6 +17,7 @@ export interface TeacherDashboardPayload {
       startsAt: string;
       expiresAt: string;
       isTrial: boolean;
+      isFreeFounder: boolean;
       trialDaysLeft: number | null;
     } | null;
   };
@@ -202,6 +203,7 @@ export async function getTeacherDashboardData(
             startsAt: sub.startsAt.toISOString(),
             expiresAt: sub.expiresAt.toISOString(),
             isTrial: sub.isTrial,
+            isFreeFounder: sub.isFreeFounder,
             trialDaysLeft: sub.trialDaysLeft,
           }
         : null,

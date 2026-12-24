@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "RWN Teacher OS — RWN Tech",
     short_name: "RWN Teacher",
     description:
-      "منصة RWN Tech المتكاملة لإدارة الطلاب والمجموعات والحضور بالباركود والمدفوعات والامتحانات — تجربة مجانية ٣ أيام.",
+      "منصة RWN Tech المتكاملة لإدارة الطلاب والمجموعات والحضور بالباركود والمدفوعات والامتحانات — مجاني بالكامل لأول ١٠٠ مدرس.",
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",

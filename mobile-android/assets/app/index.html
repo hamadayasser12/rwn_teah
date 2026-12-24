@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar-EG" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#080c16" />
+  <title>RWN Teacher OS</title>
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <!-- Main Application Shell (visible when authenticated & active) -->
+  <div id="appShell" class="app-shell hidden">
+    <header id="appBar" class="app-bar">
+      <div class="app-bar-right">
+        <button id="appBarBackBtn" class="icon-btn hidden" type="button" aria-label="رجوع">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <img id="appBarLogo" src="rwn_logo.png" alt="RWN" class="app-bar-logo" />
+        <div class="app-bar-titles">
+          <h1 id="appBarTitle" class="app-bar-title">الرئيسية</h1>
+          <span id="appBarSub" class="app-bar-sub">RWN Teacher OS</span>
+        </div>
+      </div>
+      <div class="app-bar-left">
+        <span id="offlineChip" class="offline-chip hidden">
+          <span class="dot"></span>أوفلاين
+        </span>
+        <button id="notifBellBtn" class="icon-btn notif-btn" type="button" aria-label="الإعلانات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="notifBadge" class="notif-badge hidden">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="screenRoot" class="screen-root"></main>
+
+    <!-- Floating Action Button (contextual per screen) -->
+    <button id="fabBtn" class="fab hidden" type="button" aria-label="إضافة">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+
+    <!-- Fixed 5-Slot Native Bottom Navigation Bar -->
+    <nav id="bottomNav" class="bottom-nav" aria-label="التنقل الرئيسي">
+      <button class="nav-item active" data-tab="home" type="button">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V9.5"/></svg>
+        </span>
+        <span class="nav-label">الرئيسية</span>
+      </button>
+
+      <button class="nav-item" data-tab="students" type="button">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <span class="nav-label">الطلاب</span>
+      </button>
+
+      <button class="nav-item nav-center" data-tab="attendance" type="button">
+        <span class="nav-center-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M11 8v8M14 8v8M17 8v8"/></svg>
+        </span>
+        <span class="nav-label">الحضور</span>
+      </button>
+
+      <button class="nav-item" data-tab="payments" type="button">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
+        </span>
+        <span class="nav-label">المدفوعات</span>
+      </button>
+
+      <button class="nav-item" data-tab="more" type="button">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        </span>
+        <span class="nav-label">المزيد</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Full-Screen Auth / Onboarding / Pending / Blocked Root -->
+  <div id="gateRoot" class="gate-root hidden"></div>
+
+  <!-- Bottom Sheet Overlay Container -->
+  <div id="sheetBackdrop" class="sheet-backdrop hidden">
+    <div id="sheetPanel" class="sheet-panel" role="dialog" aria-modal="true">
+      <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+      <div id="sheetHeader" class="sheet-header">
+        <h2 id="sheetTitle" class="sheet-title"></h2>
+        <button id="sheetCloseBtn" class="icon-btn sm" type="button" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="sheetBody" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- Automatic Announcement / Confirm Modal Container -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div id="modalBox" class="modal-box" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <!-- Snackbar / Toast -->
+  <div id="snackbar" class="snackbar hidden" role="status" aria-live="polite"></div>
+
+  <!-- Bundled Offline Vendor Libraries -->
+  <script src="vendor/JsBarcode.all.min.js"></script>
+  <script src="vendor/zxing-browser.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

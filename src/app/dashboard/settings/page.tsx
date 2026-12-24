@@ -17,8 +17,6 @@ import {
   EGYPT_GOVERNORATES,
   SUBJECTS,
   formatArDate,
-  formatArNumber,
-  formatEgp,
 } from "@/lib/utils";
 
 interface SettingsPayload {
@@ -39,11 +37,11 @@ interface SettingsPayload {
   subscription: {
     packageNameAr: string;
     packageCode: string;
-    priceEgp: number;
     startsAt: string;
     expiresAt: string;
     enabledFeatures: string[];
     isTrial?: boolean;
+    isFreeFounder?: boolean;
     trialDaysLeft?: number | null;
   } | null;
   license: { licenseKey: string; status: string } | null;
@@ -291,27 +289,29 @@ export default function TeacherSettingsPage() {
                     <Badge>{data.subscription.packageNameAr}</Badge>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">قيمة الاشتراك:</span>
-                    <strong>
-                      {data.subscription.isTrial
-                        ? "مجاناً (فترة تجربة)"
-                        : formatEgp(data.subscription.priceEgp)}
+                    <span className="text-slate-400">حالة الاشتراك:</span>
+                    <strong className="text-emerald-300">
+                      {data.subscription.isFreeFounder
+                        ? "مجاني بالكامل (عرض أول ١٠٠ مدرس)"
+                        : "مفعل وشغال"}
                     </strong>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-400">تاريخ الانتهاء:</span>
-                    <strong>{formatArDate(data.subscription.expiresAt)}</strong>
-                  </div>
+                  {!data.subscription.isFreeFounder ? (
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-400">تاريخ الانتهاء:</span>
+                      <strong>{formatArDate(data.subscription.expiresAt)}</strong>
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-400">المدة:</span>
+                      <strong className="text-sky-300">مفتوح مدى الحياة</strong>
+                    </div>
+                  )}
                   <div className="mt-3 rounded-xl border border-emerald-500/30 bg-[#0b1529] p-3 space-y-2.5">
                     <div className="text-xs font-bold text-emerald-300">
-                      {data.subscription.isTrial
-                        ? `أنت حالياً على التجربة المجانية${
-                            data.subscription.trialDaysLeft !== null &&
-                            data.subscription.trialDaysLeft !== undefined
-                              ? ` — متبقي ${formatArNumber(data.subscription.trialDaysLeft)} يوم`
-                              : ""
-                          } — اختر باقتك وفعّلها فوراً على واتساب:`
-                        : "ترقية أو تجديد الباقة مباشرة عبر واتساب:"}
+                      {data.subscription.isFreeFounder
+                        ? "أنت من أول ١٠٠ مدرس — المنصة مفتوحة لك مجاناً بالكامل! محتاج ميزة إضافية أو دعم فني؟"
+                        : "محتاج مساعدة أو ترقية لحسابك؟ تواصل مع فريق RWN Tech على واتساب:"}
                     </div>
                     <TrialUpgradeCard />
                   </div>

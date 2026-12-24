@@ -168,7 +168,7 @@ export default function LoginPage() {
                   className="inline-flex items-center gap-1 font-extrabold text-blue-400 hover:text-blue-300 hover:underline"
                 >
                   <Gift className="h-3.5 w-3.5" />
-                  ابدأ ٣ أيام مجاناً
+                  سجّل مجاناً (عرض أول ١٠٠ مدرس)
                 </Link>
               </div>
               <div>

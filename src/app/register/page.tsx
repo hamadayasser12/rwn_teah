@@ -58,6 +58,20 @@ export default function RegisterPage() {
 
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [founderOffer, setFounderOffer] = React.useState<{
+    limit: number;
+    used: number;
+    remaining: number;
+  } | null>(null);
+
+  React.useEffect(() => {
+    void fetch("/api/packages")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.founderOffer) setFounderOffer(d.founderOffer);
+      })
+      .catch(() => {});
+  }, []);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -93,7 +107,7 @@ export default function RegisterPage() {
         return;
       }
 
-      // Immediately open the teacher dashboard with their active 3-day free trial!
+      // Open the teacher dashboard (or status page if first 100 seats are full)
       router.push(data.redirectTo || "/dashboard");
       router.refresh();
     } catch {
@@ -122,15 +136,17 @@ export default function RegisterPage() {
 
         <Card className="border-blue-500/25 rwn-glow">
           <CardHeader className="border-b border-[#1e2d4a] pb-5 space-y-2">
-            <Badge variant="warning" className="w-fit rwn-shimmer">
+            <Badge variant="success" className="w-fit rwn-shimmer">
               <Gift className="h-3.5 w-3.5" />
-              تجربة مجانية ٣ أيام كاملة — تفعيل فوري بدون دفع
+              {founderOffer && founderOffer.remaining > 0
+                ? `عرض الإطلاق: مجاني بالكامل لأول ١٠٠ مدرس — متبقي ${founderOffer.remaining} مقعد`
+                : "مجاني بالكامل لأول ١٠٠ مدرس — تفعيل فوري مدى الحياة"}
             </Badge>
             <CardTitle className="text-2xl sm:text-3xl">
-              سجّل حسابك وابدأ تجربتك المجانية
+              سجّل حسابك مجاناً في RWN Teacher OS
             </CardTitle>
             <CardDescription>
-              املأ بياناتك وبيانات السنتر، وحسابك هيفتح فوراً لمدة ٣ أيام مجاناً بكل المميزات الأساسية.
+              املأ بياناتك وبيانات السنتر، وأول ١٠٠ مدرس بيحصلوا على المنصة مفتوحة مجاناً بالكامل مدى الحياة بدون أي اشتراك أو أسعار.
             </CardDescription>
           </CardHeader>
 
@@ -335,7 +351,7 @@ export default function RegisterPage() {
                   className="w-full sm:w-auto px-8"
                 >
                   <Sparkles className="h-4 w-4" />
-                  {submitting ? "جاري تفعيل حسابك..." : "ابدأ تجربتك المجانية ٣ أيام"}
+                  {submitting ? "جاري تفعيل حسابك..." : "تفعيل حسابي مجاناً الآن"}
                 </Button>
               </div>
             </form>

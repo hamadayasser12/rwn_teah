@@ -2,224 +2,198 @@ import Link from "next/link";
 import {
   ArrowLeft,
   Barcode,
+  BellRing,
   BookOpen,
   Check,
   CheckCircle2,
   CreditCard,
+  Database,
   Download,
   FileBarChart2,
   Gift,
   GraduationCap,
+  HelpCircle,
   Laptop,
   Lock,
   MessageCircle,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Trophy,
-  UserCog,
   Users,
-  Wallet,
-  Wand2,
+  WifiOff,
+  Zap,
 } from "lucide-react";
-import prisma from "@/lib/prisma";
-import { formatArNumber, formatEgp } from "@/lib/utils";
+import { getFounderStats } from "@/lib/founder";
+import { formatArNumber } from "@/lib/utils";
 import { RwnLogo } from "@/components/rwn-logo";
+import { AnimatedRobotHero } from "@/components/animated-robot";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-export const revalidate = 300;
-
-interface PublicPackage {
-  id: string;
-  code: string;
-  nameAr: string;
-  descriptionAr: string | null;
-  priceEgp: number;
-  durationDays: number;
-  features: string[];
-}
-
-const FALLBACK_PACKAGES: PublicPackage[] = [
-  {
-    id: "starter",
-    code: "STARTER",
-    nameAr: "باقة البداية",
-    descriptionAr: "تنظيم كامل للطلاب والمجموعات والمدفوعات من أول يوم",
-    priceEgp: 300,
-    durationDays: 30,
-    features: ["إدارة الطلاب بأكواد متسلسلة", "المجموعات والحصص", "المدفوعات والإيصالات"],
-  },
-  {
-    id: "basic",
-    code: "BASIC",
-    nameAr: "الباقة الأساسية",
-    descriptionAr: "الأكثر اختياراً — حضور بالباركود وامتحانات واستيراد Excel",
-    priceEgp: 500,
-    durationDays: 30,
-    features: [
-      "إدارة الطلاب والمجموعات والحصص",
-      "حضور بالباركود Code 128 بالكاميرا أو USB",
-      "المدفوعات والإيصالات والمتأخرات",
-      "الامتحانات والدرجات والترتيب التلقائي",
-      "استيراد وتصدير Excel",
-    ],
-  },
-  {
-    id: "pro",
-    code: "PRO",
-    nameAr: "باقة المحترفين",
-    descriptionAr: "تقارير PDF احترافية + تطبيق ويندوز أوفلاين + حسابات السكرتارية",
-    priceEgp: 850,
-    durationDays: 30,
-    features: [
-      "كل مميزات الباقة الأساسية",
-      "تقارير PDF جاهزة للطباعة",
-      "تطبيق ويندوز والعمل أوفلاين ومزامنة",
-      "حسابات المساعدين والسكرتارية بصلاحيات محددة",
-    ],
-  },
-  {
-    id: "premium",
-    code: "PREMIUM",
-    nameAr: "الباقة المميزة",
-    descriptionAr: "منظومة السنتر الذكي الكاملة — امتحانات بالـ Lock Screen وواتساب تلقائي",
-    priceEgp: 1400,
-    durationDays: 30,
-    features: [
-      "كل مميزات باقة المحترفين",
-      "الامتحانات الإلكترونية (Lock Screen + توليد من المذكرة)",
-      "إشعارات واتساب تلقائية لأولياء الأمور",
-      "بوابة ولي الأمر والطالب",
-    ],
-  },
-];
-
-const PUBLIC_PACKAGE_DESCRIPTIONS: Record<string, string> = {
-  STARTER: "تنظيم كامل للطلاب والمجموعات والمدفوعات من أول يوم",
-  BASIC: "الأكثر اختياراً — حضور بالباركود وامتحانات واستيراد Excel",
-  PRO: "تقارير PDF احترافية + تطبيق ويندوز أوفلاين + حسابات السكرتارية",
-  PREMIUM: "منظومة السنتر الذكي الكاملة — امتحانات بالـ Lock Screen وواتساب تلقائي",
-};
-
-async function getPublicPackages(): Promise<PublicPackage[]> {
-  try {
-    const dbPackages = await prisma.package.findMany({
-      where: { isActive: true, code: { not: "CUSTOM" } },
-      orderBy: { sortOrder: "asc" },
-      include: {
-        packageFeatures: {
-          where: { enabled: true },
-          include: { feature: true },
-        },
-      },
-    });
-    if (dbPackages.length === 0) return FALLBACK_PACKAGES;
-    return dbPackages.map((p) => ({
-      id: p.id,
-      code: p.code,
-      nameAr: p.nameAr,
-      descriptionAr: PUBLIC_PACKAGE_DESCRIPTIONS[p.code] ?? null,
-      priceEgp: p.priceEgp,
-      durationDays: p.durationDays,
-      features: p.packageFeatures.map((pf) => pf.feature.nameAr),
-    }));
-  } catch {
-    return FALLBACK_PACKAGES;
-  }
-}
+export const revalidate = 60;
 
 export default async function HomePage() {
-  const packages = await getPublicPackages();
+  const founder = await getFounderStats();
+  const usedPercent = Math.min(100, Math.round((founder.used / founder.limit) * 100));
 
-  const dailyReliefItems = [
+  const journeySteps = [
     {
-      before: "كشوفات ورق بتضيع وزحمة قدام القاعة قبل كل حصة",
-      after: "كود متسلسل لكل طالب (201، 202...) + مسح باركود Code 128 في أقل من ثانية وغياب محسوب أوتوماتيك.",
-      icon: Barcode,
+      num: "٠١",
+      title: "سجّل بياناتك في دقيقة",
+      desc: "اكتب اسمك ومادتك واسم السنتر — أول ١٠٠ مدرس بيتفعلوا فوراً مجاناً مدى الحياة.",
+      icon: Gift,
     },
     {
-      before: "تلخبطة في الحسابات ومين دفع الشهر ومين عليه باقي",
-      after: "إيصالات فورية وكشف متأخرات جاهز، وأول ما الطالب يمسح الكارت يظهرلك تنبيه لو عليه مصروفات.",
-      icon: CreditCard,
+      num: "٠٢",
+      title: "حمّل تطبيق الأندرويد (APK)",
+      desc: "تطبيق أندرويد حقيقي بتصميم موبايل احترافي وسريع — مش مجرد صفحة ويب تقيلة.",
+      icon: Smartphone,
     },
     {
-      before: "سهر ساعات في كتابة الامتحان وتصحيح مئات الأوراق",
-      after: "ارفع المذكرة (PDF أو Word أو صورة)، النظام يجهز امتحان صارم متدرج الصعوبة بـ Lock Screen ويصحح لوحده.",
-      icon: Wand2,
+      num: "٠٣",
+      title: "شغلك كله أوفلاين على موبايلك",
+      desc: "قاعدة بيانات SQLite محلية على جهازك: طلابك، حضورك، مدفوعاتك، وامتحاناتك بسرعة فورية وخصوصية ١٠٠٪.",
+      icon: Database,
     },
     {
-      before: "مكالمات ورسائل أولياء الأمور طول اليوم للسؤال عن المستوى",
-      after: "إشعارات واتساب تلقائية + بوابة ولي الأمر + صفحة درجات فورية بالكود تطمّن البيت وتوفر وقتك.",
-      icon: MessageCircle,
+      num: "٠٤",
+      title: "إشعارات وتحديثات فورية",
+      desc: "أي إعلان أو ميزة جديدة من RWN Tech بتوصلك إشعار على الموبايل تلقائياً زي أي تطبيق أصلي.",
+      icon: BellRing,
     },
   ];
 
-  const coreFeatures = [
+  const detailedFeatures = [
     {
-      icon: Users,
-      title: "ملف كامل لكل طالب بكود متسلسل",
-      desc: "كل طالب يأخذ كوداً سهلاً (201، 202، 203...) مع سجل حضوره ودرجاته ومدفوعاته وكارت باركود جاهز للطباعة.",
+      icon: WifiOff,
+      accent: "text-emerald-400 bg-emerald-500/15 border-emerald-500/30",
+      title: "تخزين محلي SQLite — أوفلاين وسرعة فورية",
+      desc: "كل بيانات الطلاب والمجموعات والمدفوعات بتتخزن مباشرة على موبايلك بقاعدة بيانات SQLite أصلية. إضافة الطالب والبحث والحضور في أجزاء من الثانية حتى بدون إنترنت، ومفيش حد يطلع على داتا طلابك غيرك.",
     },
     {
-      icon: Lock,
-      title: "امتحانات إلكترونية محمية (Lock Screen)",
-      desc: "الطالب يدخل بالاسم والكود وتُقفل الشاشة بملء الشاشة حتى التسليم، مع رصد أي محاولة خروج وتصحيح تلقائي صارم.",
+      icon: Barcode,
+      accent: "text-sky-400 bg-sky-500/15 border-sky-500/30",
+      title: "حضور بالباركود Code 128 بكاميرا الموبايل أو USB",
+      desc: "كل طالب بياخد كود متسلسل أوتوماتيك (201، 202، 203...) بدون تكرار أبداً. امسح الكارت بكاميرا الموبايل مع صوت واهتزاز فوري، وتنبيه لو الطالب عليه مصروفات أو في مجموعة تانية.",
     },
     {
-      icon: UserCog,
-      title: "حسابات للمساعدين والسكرتارية",
-      desc: "أنشئ حساباً لكل مساعد بصلاحيات محددة (حضور، طلاب، مدفوعات) بدون الاطلاع على إجمالي أرباحك أو حذف البيانات.",
+      icon: CreditCard,
+      accent: "text-amber-400 bg-amber-500/15 border-amber-500/30",
+      title: "المدفوعات والإيصالات وكشف المتأخرات",
+      desc: "سجّل الدفع الكلي أو الجزئي في ثانية، اصدر إيصال برقم فريد وشاركه لولي الأمر، واعرف فوراً إجمالي التحصيل والمتأخرات لكل شهر ولكل مجموعة.",
     },
     {
-      icon: FileBarChart2,
-      title: "تقارير فورية وExcel وPDF",
-      desc: "استيراد الطلاب من Excel في ثانية وتصدير تقارير الحضور والمتأخرات والدرجات جاهزة للطباعة.",
+      icon: BookOpen,
+      accent: "text-blue-400 bg-blue-500/15 border-blue-500/30",
+      title: "الامتحانات والدرجات والترتيب التلقائي",
+      desc: "أنشئ امتحانات لكل مجموعة، ارصد درجات الطلاب كلها من شاشة واحدة سريعة، والنظام يحسب النسبة المئوية وترتيب الأوائل تلقائياً مع إمكانية مشاركة النتائج.",
     },
     {
-      icon: Smartphone,
-      title: "تطبيق أندرويد + ويندوز + ويب",
-      desc: "افتح شغلك من الموبايل أو اللابتوب أو المتصفح — بياناتك متزامنة وآمنة ومعزولة بالكامل لكل مدرس.",
+      icon: BellRing,
+      accent: "text-purple-400 bg-purple-500/15 border-purple-500/30",
+      title: "إشعارات أندرويد أصلية وتنبيهات تلقائية",
+      desc: "مش محتاج تدخل تدور على الأخبار أو المميزات الجديدة — أي إعلان أو عرض من إدارة RWN Tech بيوصلك كإشعار موبايل أصلي وبيظهرلك تلقائياً جوه التطبيق.",
     },
     {
       icon: ShieldCheck,
-      title: "خصوصية كاملة واستقرار عالٍ",
-      desc: "كل مدرس له مساحة بيانات منفصلة ومحمية بالكامل، وسرعة استجابة فورية حتى مع آلاف الطلاب.",
+      accent: "text-cyan-400 bg-cyan-500/15 border-cyan-500/30",
+      title: "نسخ احتياطي آمن وحماية من التكرار",
+      desc: "نظام ذكي يمنع إضافة نفس الطالب مرتين نهائياً، مع تصدير واستيراد نسخة احتياطية كاملة لملف JSON على موبايلك بضغطة زر في أي وقت.",
+    },
+  ];
+
+  const includedFreeFeatures = [
+    "إدارة كاملة للطلاب بأكواد متسلسلة وكروت باركود Code 128",
+    "تنظيم المجموعات وجدولة الحصص اليومية بسهولة",
+    "تسجيل الحضور والغياب بكاميرا الموبايل أو ماسح USB أو يدوياً",
+    "إدارة المدفوعات الكلية والجزئية وإصدار ومشاركة الإيصالات",
+    "رصد درجات الامتحانات وحساب النسب وترتيب الأوائل تلقائياً",
+    "تقارير شاملة وتصدير CSV ونسخ احتياطي كامل لبياناتك",
+    "تطبيق أندرويد أصلي (APK) شغال أوفلاين بـ SQLite مع إشعارات فورية",
+    "خصوصية كاملة: بيانات طلابك محفوظة على جهازك فقط",
+  ];
+
+  const faqs = [
+    {
+      q: "هل فعلاً المنصة مجانية لأول ١٠٠ مدرس؟",
+      a: "أيوة، أول ١٠٠ مدرس يسجلوا بياناتهم بيحصلوا على المنصة مفتوحة مجاناً بالكامل مدى الحياة بكل مميزات الباقة الأساسية بدون أي رسوم أو أسعار مخفية.",
+    },
+    {
+      q: "فين بتتحفظ بيانات طلابي ومصاريفهم؟",
+      a: "في تطبيق الأندرويد الجديد (الإصدار ٢.٠)، كل بيانات الطلاب والحضور والمدفوعات والامتحانات بتتخزن محلياً على موبايلك في قاعدة بيانات SQLite — مش بتترفع على أي سيرفر ومفيش حد بيشوفها غيرك.",
+    },
+    {
+      q: "هل التطبيق شغال من غير إنترنت؟",
+      a: "نعم ١٠٠٪! تقدر تضيف طلاب، تمسح باركود الحضور، تسجل المدفوعات والدرجات، وتطلع التقارير بدون نت وبسرعة لحظية. الإنترنت بيتستخدم بس لتسجيل الدخول واستقبال الإشعارات.",
+    },
+    {
+      q: "لو غيّرت موبايلي إزاي أنقل بياناتي؟",
+      a: "من شاشة الإعدادات جوه التطبيق اضغط «تصدير نسخة احتياطية» وهينزل ملف واحد على موبايلك، تقدر تسترجعه على أي موبايل تاني بضغطة واحدة.",
     },
   ];
 
   return (
     <div
-      className="min-h-screen bg-[#080d18] text-slate-50 relative overflow-x-clip"
+      className="min-h-screen bg-[#060b16] text-slate-50 relative overflow-x-clip"
       style={{
         backgroundImage:
-          "radial-gradient(ellipse 80% 45% at 50% -10%, rgba(37, 99, 235, 0.22), transparent), radial-gradient(ellipse 50% 35% at 15% 15%, rgba(245, 158, 11, 0.08), transparent)",
+          "radial-gradient(ellipse 85% 45% at 50% -10%, rgba(37, 99, 235, 0.28), transparent), radial-gradient(ellipse 45% 35% at 10% 25%, rgba(56, 189, 248, 0.12), transparent), radial-gradient(ellipse 45% 35% at 90% 60%, rgba(16, 185, 129, 0.08), transparent)",
       }}
     >
-      {/* Clean Sticky Navbar */}
-      <header className="sticky top-0 z-30 border-b border-[#1c2b47] bg-[#080d18]/92 backdrop-blur-md">
+      {/* Subtle animated tech grid backdrop */}
+      <div className="pointer-events-none fixed inset-0 rwn-grid-bg opacity-25" />
+
+      {/* 0. TOP LAUNCH PROMO ANNOUNCEMENT BAR */}
+      <div className="relative z-40 border-b border-emerald-400/25 bg-gradient-to-l from-blue-700 via-indigo-700 to-emerald-700 text-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-center text-xs sm:text-sm font-extrabold">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-300" />
+            </span>
+            عرض الإطلاق الحصري: المنصة مجانية بالكامل مدى الحياة لأول ١٠٠ مدرس!
+          </span>
+          <span className="rounded-full bg-black/30 px-2.5 py-0.5 text-[11px] font-black text-amber-200 border border-white/15">
+            {founder.remaining > 0
+              ? `متبقي ${formatArNumber(founder.remaining)} مقعد مجاني`
+              : "سجّل الآن للانضمام لقائمة الأولوية"}
+          </span>
+          <Link
+            href="/register"
+            className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-0.5 text-[11px] font-black text-slate-950 hover:bg-sky-100 transition-colors"
+          >
+            احجز مقعدك مجاناً
+            <ArrowLeft className="h-3 w-3" />
+          </Link>
+        </div>
+      </div>
+
+      {/* STICKY NAVBAR */}
+      <header className="sticky top-0 z-30 border-b border-[#1c2b47] bg-[#060b16]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link href="/" className="min-w-0">
             <RwnLogo size="sm" subtitle="RWN Tech" className="sm:hidden" />
             <RwnLogo
               size="md"
-              subtitle="نظام إدارة المدرسين والسناتر"
+              subtitle="تطبيق ومنصة إدارة المدرسين"
               className="hidden sm:flex"
             />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-300">
-            <a href="#relief" className="hover:text-white transition-colors">
-              إزاي بتساعدك؟
+          <nav className="hidden md:flex items-center gap-6 text-sm font-bold text-slate-300">
+            <a href="#app-preview" className="hover:text-sky-300 transition-colors">
+              تطبيق الموبايل
             </a>
-            <a href="#features" className="hover:text-white transition-colors">
+            <a href="#features" className="hover:text-sky-300 transition-colors">
               المميزات
             </a>
-            <a href="#packages" className="hover:text-white transition-colors">
-              الباقات
+            <a href="#free-offer" className="hover:text-emerald-300 transition-colors">
+              عرض أول ١٠٠ مدرس
             </a>
             <Link
               href="/grades"
-              className="inline-flex items-center gap-1 font-bold text-amber-300 hover:text-amber-200 transition-colors"
+              className="inline-flex items-center gap-1 text-amber-300 hover:text-amber-200 transition-colors"
             >
               <Trophy className="h-3.5 w-3.5" />
               درجات الطلاب
@@ -236,80 +210,130 @@ export default async function HomePage() {
               </Button>
             </Link>
             <Link href="/register">
-              <Button size="sm" className="px-3.5 sm:px-4">
+              <Button size="sm" className="px-3.5 sm:px-4 bg-gradient-to-l from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 border-0 shadow-lg shadow-blue-600/30">
                 <Gift className="h-3.5 w-3.5" />
-                <span>٣ أيام مجاناً</span>
+                <span>سجّل مجاناً</span>
               </Button>
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* 1. EDITORIAL PHOTOGRAPHIC HERO */}
+      <main className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+        {/* 1. ANIMATED ROBOT HERO SECTION */}
         <section className="py-10 sm:py-14 lg:py-16">
-          <div className="grid gap-8 lg:grid-cols-12 items-center">
-            <div className="lg:col-span-6 space-y-5 text-center lg:text-right">
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-bold text-emerald-300">
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                <span>تجربة مجانية ٣ أيام كاملة — بدون كارت أو التزام</span>
+          <div className="grid gap-10 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-7 space-y-6 text-center lg:text-right">
+              <div className="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/12 px-4 py-1.5 text-xs font-extrabold text-emerald-300 rwn-shimmer">
+                <Sparkles className="h-3.5 w-3.5 text-amber-300 shrink-0" />
+                <span>الإصدار الجديد ٢.٠ — أوفلاين SQLite + إشعارات موبايل أصلية</span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-extrabold leading-[1.25] tracking-tight text-white">
-                ركّز في الشرح والتدريس..{" "}
-                <span className="text-sky-400">
-                  وسيب إدارة السنتر والطلاب علينا
-                </span>
+              <h1 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-black leading-[1.22] tracking-tight text-white">
+                تطبيقك الذكي لإدارة{" "}
+                <span className="bg-gradient-to-l from-sky-300 via-blue-400 to-emerald-300 bg-clip-text text-transparent rwn-gradient-text">
+                  طلابك وسنترك بدون نت
+                </span>{" "}
+                وبسرعة البرق!
               </h1>
 
-              <p className="text-sm sm:text-base leading-relaxed text-slate-300">
-                منصة <strong className="text-white">RWN Teacher OS</strong> مبنية خصيصاً
-                للمدرس والسنتر المصري على أرض الواقع: حضور بالباركود في ثانية، حسابات ومصروفات
-                مضبوطة بالجنيه، امتحانات إلكترونية بتتجهز من مذكرتك وتتصحح لوحدها، ومتابعة
-                تلقائية لولي الأمر.
+              <p className="text-sm sm:text-base leading-relaxed text-slate-300 max-w-2xl mx-auto lg:mx-0">
+                انسى البرامج التقيلة والورق وكشوفات الغياب. مع{" "}
+                <strong className="text-white">RWN Teacher OS v2.0</strong> شغلك كله بيتحفظ
+                محلياً على موبايلك بـ <strong className="text-sky-300">SQLite</strong> — حضور
+                بالباركود في أقل من ثانية، مدفوعات وإيصالات فورية، درجات وترتيب أوائل، وإشعارات
+                أندرويد أصلية، وخصوصية كاملة ١٠٠٪ لبيانات طلابك.
               </p>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 pt-1">
-                <Link href="/register" className="w-full sm:w-auto">
-                  <Button size="lg" className="w-full sm:w-auto px-7">
-                    <Gift className="h-4 w-4" />
-                    ابدأ تجربتك المجانية الآن
-                    <ArrowLeft className="h-4 w-4" />
-                  </Button>
-                </Link>
-                <Link href="/grades" className="w-full sm:w-auto">
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="w-full sm:w-auto px-6 border-amber-400/45 text-amber-200 hover:bg-amber-500/15"
-                  >
-                    <Trophy className="h-4 w-4 text-amber-300" />
-                    اعرف درجاتك بالكود (للطلاب)
-                  </Button>
-                </Link>
+              {/* LIVE FOUNDER OFFER COUNTER BOX */}
+              <div className="rounded-2xl border border-emerald-400/35 bg-gradient-to-l from-emerald-950/55 via-[#0d1933] to-blue-950/55 p-4 sm:p-5 text-right shadow-[0_16px_44px_-16px_rgba(16,185,129,0.4)]">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">
+                      <Gift className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <div className="text-sm font-black text-white">
+                        مجاني بالكامل مدى الحياة لأول ١٠٠ مدرس
+                      </div>
+                      <div className="text-[11px] text-emerald-300/90 font-semibold">
+                        الباقة الأساسية مفتوحة ليك فور التسجيل — بدون أي اشتراك أو مصاريف
+                      </div>
+                    </div>
+                  </div>
+                  <Badge variant="success" className="text-xs px-3 py-1">
+                    {founder.remaining > 0
+                      ? `متبقي ${formatArNumber(founder.remaining)} من ${formatArNumber(founder.limit)}`
+                      : "اكتمل العدد"}
+                  </Badge>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#091224] border border-white/10">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-l from-emerald-400 via-sky-400 to-blue-500 transition-all duration-700"
+                    style={{ width: `${Math.max(6, usedPercent)}%` }}
+                  />
+                </div>
+                <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400 font-semibold">
+                  <span>سجّل حتى الآن: {formatArNumber(founder.used)} مدرس</span>
+                  <span>الحد المجاني الدائم: {formatArNumber(founder.limit)} مدرس</span>
+                </div>
               </div>
 
-              {/* Clean Direct Downloads & Portal Links */}
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-2">
+              {/* PRIMARY CTA BUTTONS */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 pt-1">
+                <Link href="/register" className="w-full sm:w-auto">
+                  <Button
+                    size="lg"
+                    className="w-full sm:w-auto px-8 py-6 text-base font-black bg-gradient-to-l from-blue-600 via-blue-500 to-sky-500 hover:from-blue-500 hover:to-sky-400 border-0 rwn-pulse-ring"
+                  >
+                    <Gift className="h-5 w-5" />
+                    احجز حسابك المجاني الآن
+                    <ArrowLeft className="h-5 w-5" />
+                  </Button>
+                </Link>
                 <a
                   href="/downloads/RWN-Teacher-OS.apk"
                   download="RWN-Teacher-OS.apk"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#243554] bg-[#0e172a] px-3.5 py-2 text-xs font-bold text-slate-200 hover:border-blue-400 hover:text-white transition-colors"
+                  className="w-full sm:w-auto"
                 >
-                  <Download className="h-3.5 w-3.5 text-sky-400" />
-                  تحميل أندرويد (APK)
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="w-full sm:w-auto px-6 py-6 text-base font-extrabold border-sky-400/50 bg-[#0d1933]/80 text-sky-200 hover:bg-sky-500/15 hover:text-white"
+                  >
+                    <Download className="h-5 w-5 text-sky-400" />
+                    تحميل تطبيق أندرويد (APK v2.0)
+                  </Button>
                 </a>
+              </div>
+
+              {/* SECONDARY QUICK LINKS */}
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1">
+                <Link
+                  href="/download"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#243554] bg-[#0d1629] px-3.5 py-2 text-xs font-bold text-sky-300 hover:border-sky-400 transition-colors"
+                >
+                  <Smartphone className="h-3.5 w-3.5" />
+                  صفحة التحميل وخطوات التثبيت
+                </Link>
                 <a
                   href="/downloads/RWN-Teacher-OS-Windows.exe"
                   download="RWN-Teacher-OS-Windows.exe"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#243554] bg-[#0e172a] px-3.5 py-2 text-xs font-bold text-slate-200 hover:border-blue-400 hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#243554] bg-[#0d1629] px-3.5 py-2 text-xs font-bold text-slate-200 hover:border-blue-400 transition-colors"
                 >
                   <Laptop className="h-3.5 w-3.5 text-blue-400" />
-                  تحميل ويندوز (.exe)
+                  نسخة ويندوز (.exe)
                 </a>
                 <Link
+                  href="/grades"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/20 transition-colors"
+                >
+                  <Trophy className="h-3.5 w-3.5" />
+                  درجات الطلاب بالكود
+                </Link>
+                <Link
                   href="/portal"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#243554] bg-[#0e172a] px-3.5 py-2 text-xs font-bold text-emerald-300 hover:border-emerald-400 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 transition-colors"
                 >
                   <GraduationCap className="h-3.5 w-3.5" />
                   بوابة ولي الأمر
@@ -317,150 +341,245 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Real Editorial Teaching Photograph */}
-            <div className="lg:col-span-6">
-              <div className="rounded-3xl border border-[#233658] bg-[#0d1629] p-2.5 shadow-2xl">
-                <div className="relative overflow-hidden rounded-2xl">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/brand/photo-teacher-center.jpg"
-                    alt="مدرس مصري يدير الحصة والحضور بسهولة باستخدام RWN Teacher OS"
-                    loading="eager"
-                    fetchPriority="high"
-                    className="w-full aspect-video object-cover"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080d18]/75 via-transparent to-transparent" />
-                  <div className="absolute bottom-3 right-3 left-3 flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-xl bg-[#080d18]/85 backdrop-blur-sm border border-white/10 px-3 py-1.5 text-xs font-bold text-white">
-                      حضور بالباركود • مدفوعات • امتحانات تلقائية
-                    </span>
-                    <span className="rounded-xl bg-emerald-600/90 px-3 py-1.5 text-xs font-extrabold text-white">
-                      جاهز للشغل في دقيقتين
-                    </span>
-                  </div>
-                </div>
-              </div>
+            {/* INTERACTIVE ANIMATED ROBOT SHOWCASE */}
+            <div className="lg:col-span-5">
+              <AnimatedRobotHero />
             </div>
           </div>
         </section>
 
-        {/* 2. WHAT BURDEN DOES IT REMOVE FROM THE TEACHER? (REAL PAIN -> REAL RELIEF) */}
-        <section id="relief" className="py-12 border-t border-[#162238] scroll-mt-20">
-          <div className="grid gap-8 lg:grid-cols-12 items-center">
-            <div className="lg:col-span-5 space-y-4">
-              <Badge variant="default">على أرض الواقع</Badge>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white leading-snug">
-                إيه الحمل اليومي اللي المنصة بتشيله من على كتفك؟
-              </h2>
-              <p className="text-sm text-slate-300 leading-relaxed">
-                كل دقيقة بتضيعها في كشوفات الورق أو تجميع الحسابات أو تصحيح الامتحانات يدوياً،
-                المنصة بتخلصها في ثواني عشان ترجع لبيتك مرتاح وتكبر شغلك بنظام.
-              </p>
-              <div className="overflow-hidden rounded-2xl border border-[#233658] shadow-xl">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/brand/photo-teacher-desk.jpg"
-                  alt="مكتب مدرس منظم بدون فوضى ورق بفضل نظام إدارة السنتر"
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full aspect-video object-cover"
-                />
-              </div>
-            </div>
-
-            <div className="lg:col-span-7 grid gap-3.5 sm:grid-cols-2">
-              {dailyReliefItems.map((item) => (
-                <div
-                  key={item.before}
-                  className="rounded-2xl border border-[#1d2d4a] bg-[#0d1629] p-5 space-y-3 hover:border-blue-500/45 transition-colors"
-                >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600/15 border border-blue-500/30 text-sky-400">
-                    <item.icon className="h-5 w-5" />
-                  </div>
-                  <div className="text-xs font-bold text-rose-300/90 line-through decoration-rose-400/60">
-                    {item.before}
-                  </div>
-                  <p className="text-xs sm:text-sm font-semibold text-slate-100 leading-relaxed">
-                    {item.after}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 3. STUDENTS & PARENTS EXPERIENCE (PHOTOGRAPHIC SPOTLIGHT) */}
+        {/* 2. HOW IT WORKS — 4 ANIMATED STEPS */}
         <section className="py-12 border-t border-[#162238]">
-          <div className="rounded-3xl border border-[#233658] bg-[#0d1629] p-5 sm:p-8">
-            <div className="grid gap-7 lg:grid-cols-12 items-center">
-              <div className="lg:col-span-6 order-2 lg:order-1 space-y-4">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/12 px-3 py-1 text-xs font-bold text-amber-300">
-                  <Trophy className="h-3.5 w-3.5" />
-                  تجربة منظمة ومشجّعة لطلابك وأولياء الأمور
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-white leading-snug">
-                  الطالب يمتحن في أمان ويعرف درجته وترتيبه بكوده (<span dir="ltr" className="text-amber-300">201، 202...</span>)
-                </h2>
-                <p className="text-sm text-slate-300 leading-relaxed">
-                  المدرس يرفع المذكرة أو الدرس فيطلعله امتحان صارم متدرج الصعوبة وموزع الدرجات بدقة.
-                  الطالب يفتح اللينك بالاسم والكود، الشاشة تتقفل (<strong className="text-white">Lock Screen</strong>)
-                  لحد ما يسلّم، والدرجة تترصد وتوصل لولي الأمر تلقائياً.
-                </p>
-                <div className="flex flex-wrap gap-3 pt-1">
-                  <Link href="/grades">
-                    <Button className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold">
-                      <Trophy className="h-4 w-4" />
-                      صفحة درجات الطلاب بالكود
-                    </Button>
-                  </Link>
-                  <Link href="/portal">
-                    <Button variant="outline" className="border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10">
-                      <GraduationCap className="h-4 w-4" />
-                      بوابة ولي الأمر الكاملة
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-
-              <div className="lg:col-span-6 order-1 lg:order-2">
-                <div className="overflow-hidden rounded-2xl border border-[#233658] shadow-xl">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/brand/photo-students-exam.jpg"
-                    alt="طلاب ثانوية يراجعون دروسهم ونتائج امتحاناتهم بابتسامة وتفاؤل"
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full aspect-video object-cover"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 4. CORE FEATURES GRID */}
-        <section id="features" className="py-12 border-t border-[#162238] scroll-mt-20">
-          <div className="text-center max-w-2xl mx-auto mb-8 space-y-2">
-            <Badge variant="default">أدوات عملية جاهزة للشغل</Badge>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
-              كل اللي محتاجه في سنترك داخل منصة واحدة سريعة
+          <div className="text-center max-w-2xl mx-auto mb-9 space-y-2">
+            <Badge variant="default">خطوات بسيطة جداً</Badge>
+            <h2 className="text-2xl sm:text-3xl font-black text-white">
+              إزاي بتشتغل المنصة وتطبيق الأندرويد معاك؟
             </h2>
             <p className="text-sm text-slate-400">
-              بدون تعقيد أو خطوات زيادة — مصممة تفتح بسرعة فائقة على أي موبايل أو كمبيوتر.
+              من أول لحظة بتحس إنك شغال على تطبيق موبايل أصلي سريع ومصمم خصيصاً لراحتك.
+            </p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {journeySteps.map((step, idx) => (
+              <div
+                key={step.num}
+                className={`rwn-fade-up rwn-delay-${idx + 1} group relative rounded-2xl border border-[#1e2f4f] bg-gradient-to-b from-[#0e1930] to-[#0a1122] p-5 space-y-3 hover:border-sky-400/50 transition-all hover:-translate-y-1`}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600/20 border border-blue-400/35 text-sky-300 group-hover:scale-110 transition-transform">
+                    <step.icon className="h-5 w-5" />
+                  </div>
+                  <span className="text-2xl font-black text-blue-500/35">{step.num}</span>
+                </div>
+                <h3 className="text-base font-extrabold text-white">{step.title}</h3>
+                <p className="text-xs leading-relaxed text-slate-400">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 3. INTERACTIVE NATIVE ANDROID APP MOCKUP PREVIEW */}
+        <section id="app-preview" className="py-12 border-t border-[#162238] scroll-mt-20">
+          <div className="rounded-3xl border border-blue-500/30 bg-gradient-to-br from-[#0e1a34] via-[#0a1224] to-[#081020] p-6 sm:p-10 rwn-glow overflow-hidden">
+            <div className="grid gap-10 lg:grid-cols-12 items-center">
+              <div className="lg:col-span-6 space-y-5">
+                <Badge variant="success">
+                  <Smartphone className="h-3.5 w-3.5" />
+                  تطبيق أندرويد أصلي APK v2.0
+                </Badge>
+                <h2 className="text-2xl sm:text-4xl font-black text-white leading-tight">
+                  تصميم تطبيق موبايل حقيقي..{" "}
+                  <span className="text-sky-400">سريع، أوفلاين، وبياناتك على جهازك وحدك</span>
+                </h2>
+                <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                  أعدنا بناء تطبيق الأندرويد من الصفر عشان يشتغل محلياً بالكامل بقاعدة بيانات{" "}
+                  <strong className="text-white">SQLite</strong> جوه موبايلك. مفيش تحميل صفحات
+                  بطيئة، مفيش تكرار طلاب، ومفيش قلق على خصوصية طلابك.
+                </p>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-[#1e2f4f] bg-[#080f1f]/90 p-3.5 flex items-start gap-3">
+                    <Zap className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
+                    <div>
+                      <div className="text-xs font-extrabold text-white">استجابة فورية 0ms</div>
+                      <div className="text-[11px] text-slate-400 mt-0.5">
+                        كل الشاشات والقوائم بتفتح في لحظة بدون انتظار سيرفر.
+                      </div>
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-[#1e2f4f] bg-[#080f1f]/90 p-3.5 flex items-start gap-3">
+                    <Lock className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" />
+                    <div>
+                      <div className="text-xs font-extrabold text-white">خصوصية ١٠٠٪ محلية</div>
+                      <div className="text-[11px] text-slate-400 mt-0.5">
+                        طلابك ومصاريفك محفوظين على موبايلك بس — محدش يشوفهم.
+                      </div>
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-[#1e2f4f] bg-[#080f1f]/90 p-3.5 flex items-start gap-3">
+                    <BellRing className="h-5 w-5 text-sky-400 shrink-0 mt-0.5" />
+                    <div>
+                      <div className="text-xs font-extrabold text-white">إشعارات موبايل أصلية</div>
+                      <div className="text-[11px] text-slate-400 mt-0.5">
+                        توصلك تنبيهات وإعلانات RWN Tech في شريط الإشعارات فوراً.
+                      </div>
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-[#1e2f4f] bg-[#080f1f]/90 p-3.5 flex items-start gap-3">
+                    <Barcode className="h-5 w-5 text-blue-400 shrink-0 mt-0.5" />
+                    <div>
+                      <div className="text-xs font-extrabold text-white">ماسح باركود مدمج</div>
+                      <div className="text-[11px] text-slate-400 mt-0.5">
+                        امسح كارت الطالب بالكاميرا وسجّل حضوره بالصوت والاهتزاز.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <a href="/downloads/RWN-Teacher-OS.apk" download="RWN-Teacher-OS.apk">
+                    <Button size="lg" className="bg-sky-500 hover:bg-sky-400 text-slate-950 font-black">
+                      <Download className="h-4 w-4" />
+                      تحميل تطبيق الأندرويد (APK)
+                    </Button>
+                  </a>
+                  <Link href="/download">
+                    <Button variant="outline" size="lg">
+                      خطوات التثبيت بالتفصيل
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+
+              {/* ANIMATED PHONE MOCKUP */}
+              <div className="lg:col-span-6 flex justify-center">
+                <div className="relative w-[290px] sm:w-[320px] rounded-[42px] border-[6px] border-[#1e2f4f] bg-[#080c16] p-3 shadow-[0_32px_80px_-12px_rgba(37,99,235,0.55)]">
+                  {/* Phone Notch */}
+                  <div className="mx-auto mb-2 h-5 w-28 rounded-full bg-[#02050b] flex items-center justify-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-slate-700" />
+                    <span className="h-1.5 w-10 rounded-full bg-slate-800" />
+                  </div>
+
+                  {/* Animated Native Notification Banner sliding in */}
+                  <div className="rwn-notif-slide mb-2.5 rounded-2xl border border-sky-400/45 bg-[#112042]/95 px-3 py-2 shadow-lg">
+                    <div className="flex items-center gap-2">
+                      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-white shrink-0">
+                        <BellRing className="h-3.5 w-3.5" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-black text-sky-300">
+                          إشعار جديد • RWN Tech
+                        </div>
+                        <div className="text-[11px] font-bold text-white truncate">
+                          تم تفعيل التحديث الجديد مجاناً لحسابك!
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* App Header inside Phone */}
+                  <div className="flex items-center justify-between rounded-2xl bg-[#0e1629] border border-[#1e2d4a] px-3 py-2.5 mb-2.5">
+                    <div className="flex items-center gap-2">
+                      <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-blue-600 to-sky-400 flex items-center justify-center text-[10px] font-black text-white">
+                        RWN
+                      </div>
+                      <div>
+                        <div className="text-[11px] font-extrabold text-white">سنتر الأوائل</div>
+                        <div className="text-[9px] text-emerald-400 font-bold">
+                          SQLite محلي • جاهز أوفلاين
+                        </div>
+                      </div>
+                    </div>
+                    <span className="rounded-full bg-emerald-500/15 border border-emerald-400/35 px-2 py-0.5 text-[9px] font-bold text-emerald-300">
+                      أوفلاين ✓
+                    </span>
+                  </div>
+
+                  {/* Live Animated Barcode Scanner Box inside Phone */}
+                  <div className="relative overflow-hidden rounded-2xl border border-sky-500/35 bg-[#091224] p-3.5 mb-2.5 text-center">
+                    <div className="text-[10px] font-bold text-sky-300 mb-2">
+                      مسح باركود الحضور الفوري (Code 128)
+                    </div>
+                    <div className="relative mx-auto h-16 w-48 rounded-xl bg-white/95 p-2 flex items-center justify-center gap-[3px]">
+                      {[3, 1, 2, 4, 1, 2, 3, 1, 4, 2, 1, 3, 2, 1, 4, 2, 3, 1, 2, 3].map(
+                        (w, i) => (
+                          <span
+                            key={i}
+                            className="h-full bg-slate-950 rounded-[1px]"
+                            style={{ width: `${w * 2}px` }}
+                          />
+                        )
+                      )}
+                      {/* Animated Laser Line */}
+                      <div className="rwn-scan-line pointer-events-none absolute inset-x-1 h-0.5 bg-sky-400 shadow-[0_0_12px_3px_rgba(56,189,248,0.95)]" />
+                    </div>
+                    <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                      <CheckCircle2 className="h-3 w-3" />
+                      تم تسجيل الحضور في ٠.٢ ثانية
+                    </div>
+                  </div>
+
+                  {/* Mini Quick Modules Grid */}
+                  <div className="grid grid-cols-3 gap-1.5 mb-3">
+                    <div className="rounded-xl border border-[#1e2d4a] bg-[#0e1629] p-2 text-center">
+                      <Users className="mx-auto h-4 w-4 text-sky-400 mb-1" />
+                      <div className="text-[10px] font-bold text-white">الطلاب</div>
+                    </div>
+                    <div className="rounded-xl border border-[#1e2d4a] bg-[#0e1629] p-2 text-center">
+                      <CreditCard className="mx-auto h-4 w-4 text-emerald-400 mb-1" />
+                      <div className="text-[10px] font-bold text-white">الإيصالات</div>
+                    </div>
+                    <div className="rounded-xl border border-[#1e2d4a] bg-[#0e1629] p-2 text-center">
+                      <FileBarChart2 className="mx-auto h-4 w-4 text-amber-400 mb-1" />
+                      <div className="text-[10px] font-bold text-white">الامتحانات</div>
+                    </div>
+                  </div>
+
+                  {/* Native Bottom Tab Bar inside Phone */}
+                  <div className="grid grid-cols-5 items-end rounded-2xl border border-[#1e2d4a] bg-[#0c1427] px-2 py-2 text-center">
+                    <div className="text-[9px] font-bold text-sky-400">الرئيسية</div>
+                    <div className="text-[9px] font-semibold text-slate-400">الطلاب</div>
+                    <div className="flex flex-col items-center -mt-5">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-sky-400 text-white shadow-lg shadow-blue-600/60 border-2 border-[#080c16]">
+                        <Barcode className="h-5 w-5" />
+                      </span>
+                      <span className="text-[9px] font-extrabold text-sky-300 mt-0.5">الحضور</span>
+                    </div>
+                    <div className="text-[9px] font-semibold text-slate-400">المدفوعات</div>
+                    <div className="text-[9px] font-semibold text-slate-400">المزيد</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. DETAILED FEATURES GRID */}
+        <section id="features" className="py-12 border-t border-[#162238] scroll-mt-20">
+          <div className="text-center max-w-2xl mx-auto mb-9 space-y-2">
+            <Badge variant="default">تفاصيل ومميزات شاملة</Badge>
+            <h2 className="text-2xl sm:text-3xl font-black text-white">
+              كل أداة يحتاجها المدرس والسنتر المصري في مكان واحد
+            </h2>
+            <p className="text-sm text-slate-400">
+              صممنا كل تفصيلة بناءً على مشاكل المدرسين الحقيقية: سرعة، سهولة، ومنع أي أخطاء أو تكرار.
             </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {coreFeatures.map((feat) => (
+            {detailedFeatures.map((feat, idx) => (
               <div
                 key={feat.title}
-                className="rounded-2xl border border-[#1d2d4a] bg-[#0d1629] p-5 space-y-2.5 hover:border-blue-500/45 transition-colors"
+                className={`rwn-fade-up rwn-delay-${Math.min(idx + 1, 6)} rounded-2xl border border-[#1d2d4a] bg-[#0c1528] p-5 space-y-3 hover:border-blue-400/50 transition-all hover:-translate-y-0.5`}
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600/15 border border-blue-500/30 text-blue-400">
+                <div
+                  className={`flex h-11 w-11 items-center justify-center rounded-xl border ${feat.accent}`}
+                >
                   <feat.icon className="h-5 w-5" />
                 </div>
                 <h3 className="text-base font-extrabold text-white">{feat.title}</h3>
-                <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                   {feat.desc}
                 </p>
               </div>
@@ -468,165 +587,190 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 5. PRICING PACKAGES */}
-        <section id="packages" className="py-12 border-t border-[#162238] scroll-mt-20">
-          <div className="text-center max-w-2xl mx-auto mb-8 space-y-2">
-            <Badge variant="default">باقات واضحة ومناسبة لكل سنتر</Badge>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
-              ابدأ ٣ أيام مجاناً.. واختار الباقة اللي تناسب شغلك
-            </h2>
-            <p className="text-sm text-slate-400">
-              الاشتراك والتجديد الفوري متاح عبر{" "}
-              <strong className="text-white">فودافون كاش أو إنستاباي</strong> على رقم{" "}
-              <span dir="ltr" className="font-extrabold text-emerald-400">
-                01032190560
-              </span>
-            </p>
-          </div>
+        {/* 5. FREE FOREVER LAUNCH OFFER (ZERO PRICES SHOWN) */}
+        <section id="free-offer" className="py-12 border-t border-[#162238] scroll-mt-20">
+          <div className="relative overflow-hidden rounded-3xl border border-emerald-400/40 bg-gradient-to-b from-[#10243d] via-[#0c182f] to-[#081020] p-6 sm:p-10 shadow-[0_24px_70px_-20px_rgba(16,185,129,0.35)]">
+            <div className="pointer-events-none absolute -top-24 -left-24 h-64 w-64 rounded-full bg-emerald-500/15 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 -right-24 h-64 w-64 rounded-full bg-blue-500/20 blur-3xl" />
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {packages.map((pkg) => {
-              const isPopular = pkg.code === "BASIC" || pkg.code === "PREMIUM";
-              return (
-                <div
-                  key={pkg.id}
-                  className={`flex flex-col justify-between rounded-2xl border p-5 ${
-                    pkg.code === "PREMIUM"
-                      ? "border-blue-500/60 bg-gradient-to-b from-[#132244] to-[#0c1428]"
-                      : isPopular
-                        ? "border-sky-500/45 bg-[#0f1a33]"
-                        : "border-[#1d2d4a] bg-[#0d1629]"
-                  }`}
-                >
-                  <div className="space-y-4">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-lg font-extrabold text-white">{pkg.nameAr}</h3>
-                        {pkg.code === "PREMIUM" ? (
-                          <Badge variant="default">الأشمل</Badge>
-                        ) : pkg.code === "BASIC" ? (
-                          <Badge variant="success">الأكثر طلباً</Badge>
-                        ) : null}
-                      </div>
-                      {pkg.descriptionAr ? (
-                        <p className="text-xs text-slate-400 leading-relaxed">
-                          {pkg.descriptionAr}
-                        </p>
-                      ) : null}
-                    </div>
+            <div className="relative z-10 grid gap-8 lg:grid-cols-12 items-center">
+              <div className="lg:col-span-5 space-y-4 text-center lg:text-right">
+                <Badge variant="success" className="rwn-shimmer text-xs px-3.5 py-1">
+                  <Gift className="h-3.5 w-3.5" />
+                  عرض الإطلاق الخاص — لأول ١٠٠ مدرس
+                </Badge>
+                <h2 className="text-3xl sm:text-4xl font-black text-white leading-snug">
+                  المنصة مفتوحة{" "}
+                  <span className="text-emerald-400">مجاناً بالكامل مدى الحياة</span>
+                </h2>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  بمناسبة إطلاق النسخة الجديدة المتطورة، أول{" "}
+                  <strong className="text-white">١٠٠ مدرس</strong> يسجلوا بياناتهم بيحصلوا على
+                  الباقة الأساسية مفتوحة دايماً معاهم بدون أي مصاريف أو اشتراكات شهرية.
+                </p>
 
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-3xl font-extrabold text-white">
-                        {formatEgp(pkg.priceEgp)}
-                      </span>
-                      <span className="text-xs font-semibold text-slate-400">
-                        / {pkg.durationDays === 30 ? "شهرياً" : `${formatArNumber(pkg.durationDays)} يوم`}
-                      </span>
-                    </div>
-
-                    <ul className="space-y-2 text-xs text-slate-200">
-                      {pkg.features.map((feat) => (
-                        <li key={feat} className="flex items-start gap-2">
-                          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="mt-6 space-y-2">
-                    <a
-                      href={`https://wa.me/201032190560?text=${encodeURIComponent(
-                        `السلام عليكم، أريد تفعيل ${
-                          pkg.code === "PREMIUM" ? "باقة البريميوم" : pkg.nameAr
-                        } (${pkg.priceEgp} ج.م شهرياً) على منصة RWN Teacher OS.`
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block"
-                    >
-                      <Button
-                        variant={pkg.code === "PREMIUM" || pkg.code === "BASIC" ? "default" : "outline"}
-                        className={`w-full ${
-                          pkg.code === "PREMIUM"
-                            ? "bg-emerald-600 hover:bg-emerald-500 text-white"
-                            : ""
-                        }`}
-                      >
-                        <MessageCircle className="h-4 w-4" />
-                        تفعيل {pkg.code === "PREMIUM" ? "باقة البريميوم" : pkg.nameAr} (واتساب)
-                      </Button>
-                    </a>
-                    <Link href="/register" className="block">
-                      <Button variant="ghost" size="sm" className="w-full text-xs text-slate-300">
-                        أو ابدأ ٣ أيام تجربة مجانية
-                      </Button>
-                    </Link>
-                  </div>
+                <div className="inline-flex items-center gap-2 rounded-2xl border border-emerald-400/35 bg-emerald-500/12 px-4 py-2.5 text-sm font-black text-emerald-200">
+                  <Sparkles className="h-4 w-4 text-amber-300" />
+                  {founder.remaining > 0
+                    ? `باقي ${formatArNumber(founder.remaining)} مقعد مجاني فقط من أصل ١٠٠`
+                    : "اكتملت المقاعد الـ ١٠٠ — سجّل للمراجعة السريعة"}
                 </div>
-              );
-            })}
+
+                <div className="flex flex-col sm:flex-row gap-3 pt-2 justify-center lg:justify-start">
+                  <Link href="/register">
+                    <Button size="lg" className="w-full sm:w-auto px-8 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black">
+                      <Gift className="h-4 w-4" />
+                      سجّل مجاناً الآن
+                    </Button>
+                  </Link>
+                  <a href="/downloads/RWN-Teacher-OS.apk" download="RWN-Teacher-OS.apk">
+                    <Button variant="outline" size="lg" className="w-full sm:w-auto">
+                      <Download className="h-4 w-4 text-sky-400" />
+                      حمّل تطبيق الأندرويد
+                    </Button>
+                  </a>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7">
+                <div className="rounded-2xl border border-white/10 bg-[#080f1f]/85 p-5 sm:p-6 space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#1c2b47] pb-3">
+                    <span className="text-base font-black text-white">
+                      كل المميزات المفتوحة لك مجاناً:
+                    </span>
+                    <Badge variant="success">مجاني ١٠٠٪</Badge>
+                  </div>
+                  <ul className="grid gap-3 sm:grid-cols-2 text-xs sm:text-sm text-slate-200">
+                    {includedFreeFeatures.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5">
+                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
+                          <Check className="h-3.5 w-3.5" />
+                        </span>
+                        <span className="leading-relaxed">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* 6. SIMPLE 3-STEP START + DIRECT PAYMENT/SUPPORT BAR */}
+        {/* 6. STUDENTS & PARENTS PORTALS */}
         <section className="py-12 border-t border-[#162238]">
-          <div className="rounded-3xl border border-[#233658] bg-[#0d1629] p-6 sm:p-8 space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-white">
-                  ابدأ شغلك على المنصة في دقيقتين
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-400 mt-1">
-                  سجّل بياناتك ← الحساب يفتح فوراً ٣ أيام مجاناً ← أضف مجموعاتك وطلابك وابدأ فوراً.
-                </p>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="rounded-3xl border border-amber-400/30 bg-gradient-to-br from-[#1b1c2e] to-[#0c1428] p-6 space-y-4">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-400/35 px-3 py-1 text-xs font-bold text-amber-300">
+                <Trophy className="h-3.5 w-3.5" />
+                للطلاب
               </div>
-              <div className="flex flex-wrap gap-2.5">
-                <Link href="/register">
-                  <Button size="lg">
-                    <BookOpen className="h-4 w-4" />
-                    إنشاء حساب مدرس مجاناً
-                  </Button>
-                </Link>
-                <a
-                  href="https://wa.me/201032190560"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/15"
-                  >
-                    <Wallet className="h-4 w-4" />
-                    دعم واشتراك واتساب (01032190560)
-                  </Button>
-                </a>
-              </div>
+              <h3 className="text-xl font-black text-white">
+                اعرف درجتك وترتيبك بكود الطالب (<span dir="ltr" className="text-amber-300">201، 202...</span>)
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                صفحة سريعة ومباشرة للطلاب لمعرفة نتائج امتحاناتهم وترتيبهم فوراً باستخدام الكود
+                الشخصي، مع دعم الامتحانات الإلكترونية المحمية بالـ Lock Screen.
+              </p>
+              <Link href="/grades" className="inline-block">
+                <Button className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold">
+                  <Trophy className="h-4 w-4" />
+                  فتح صفحة درجات الطلاب
+                </Button>
+              </Link>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1c2b47] pt-5 text-xs text-slate-400">
-              <div className="flex flex-wrap items-center gap-4">
-                <Link href="/download" className="font-bold text-sky-400 hover:underline inline-flex items-center gap-1">
-                  <Download className="h-3.5 w-3.5" />
-                  تحميل تطبيق أندرويد وويندوز
-                </Link>
-                <Link href="/grades" className="font-bold text-amber-300 hover:underline inline-flex items-center gap-1">
-                  <Trophy className="h-3.5 w-3.5" />
-                  نتائج ودرجات الطلاب بالكود
-                </Link>
-                <Link href="/portal" className="font-bold text-emerald-400 hover:underline inline-flex items-center gap-1">
-                  <GraduationCap className="h-3.5 w-3.5" />
-                  بوابة ولي الأمر
-                </Link>
+            <div className="rounded-3xl border border-emerald-400/30 bg-gradient-to-br from-[#0e222e] to-[#0c1428] p-6 space-y-4">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 px-3 py-1 text-xs font-bold text-emerald-300">
+                <GraduationCap className="h-3.5 w-3.5" />
+                لأولياء الأمور
               </div>
-              <span>يعمل على Android و iPhone و Windows والويب</span>
+              <h3 className="text-xl font-black text-white">
+                بوابة ولي الأمر لمتابعة الحضور والمستوى
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                بوابة مخصصة ومبسطة لولي الأمر لمتابعة حضور ابنه وغيابه ودرجاته ومدفوعاته أول بأول
+                من غير ما يحتاج يتصل أو يبعت رسائل طول اليوم.
+              </p>
+              <Link href="/portal" className="inline-block">
+                <Button
+                  variant="outline"
+                  className="border-emerald-400/45 text-emerald-300 hover:bg-emerald-500/15"
+                >
+                  <GraduationCap className="h-4 w-4" />
+                  دخول بوابة ولي الأمر
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* 7. FAQ / MORE DETAILS */}
+        <section className="py-12 border-t border-[#162238]">
+          <div className="text-center max-w-2xl mx-auto mb-8 space-y-2">
+            <Badge variant="default">
+              <HelpCircle className="h-3.5 w-3.5" />
+              أسئلة شائعة
+            </Badge>
+            <h2 className="text-2xl sm:text-3xl font-black text-white">
+              كل التفاصيل اللي تهمك قبل ما تبدأ
+            </h2>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            {faqs.map((item) => (
+              <div
+                key={item.q}
+                className="rounded-2xl border border-[#1d2d4a] bg-[#0c1528] p-5 space-y-2"
+              >
+                <h3 className="text-sm sm:text-base font-extrabold text-sky-300">
+                  {item.q}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  {item.a}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 8. FINAL CTA & SUPPORT BAR */}
+        <section className="py-10 border-t border-[#162238]">
+          <div className="rounded-3xl border border-[#233658] bg-[#0d1629] p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-5">
+            <div className="text-center md:text-right">
+              <h2 className="text-xl sm:text-2xl font-black text-white">
+                جاهز تنظم سنترك في دقيقتين ومجاناً؟
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-400 mt-1">
+                سجّل دلوقتي وحمّل تطبيق الأندرويد الأوفلاين — فريق RWN Tech معاك خطوة بخطوة.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <Link href="/register">
+                <Button size="lg">
+                  <Gift className="h-4 w-4" />
+                  إنشاء حساب مجاناً
+                </Button>
+              </Link>
+              <a
+                href="https://wa.me/201032190560"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/15"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  دعم واتساب (01032190560)
+                </Button>
+              </a>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="mt-4 border-t border-[#162238] bg-[#060a12] py-6">
+      <footer className="relative z-10 mt-4 border-t border-[#162238] bg-[#040812] py-6">
         <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6 text-center sm:text-right">
           <RwnLogo size="sm" subtitle="BUILDING YOUR DIGITAL FUTURE" />
           <p className="text-xs text-slate-500">

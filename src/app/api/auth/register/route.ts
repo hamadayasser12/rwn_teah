@@ -10,6 +10,11 @@ import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { generateLicenseKey, generateTenantSlug } from "@/lib/utils";
 import { registerTeacherSchema } from "@/lib/validations";
 import { verifyUploadToken } from "@/lib/server-secret";
+import {
+  FOUNDER_DURATION_MS,
+  FOUNDER_LIMIT,
+  FOUNDER_NOTE,
+} from "@/lib/founder";
 
 export const FREE_TRIAL_DAYS = 3;
 
@@ -93,8 +98,8 @@ export async function POST(request: Request) {
     const passwordHash = await hashPassword(data.password);
     const tenantSlug = generateTenantSlug(data.centerName);
 
-    // Fetch BASIC package (fallback to first active package) to power the 3-day free trial features
-    const trialPackage =
+    // Fetch BASIC package (fallback to first active package) — first 100 teachers get it free permanently!
+    const basicPackage =
       (await prisma.package.findUnique({ where: { code: "BASIC" } })) ||
       (await prisma.package.findFirst({
         where: { isActive: true },
@@ -102,11 +107,13 @@ export async function POST(request: Request) {
       }));
 
     const startsAt = new Date();
-    const expiresAt = new Date(
-      startsAt.getTime() + FREE_TRIAL_DAYS * 24 * 60 * 60 * 1000
-    );
+    const founderExpiresAt = new Date(startsAt.getTime() + FOUNDER_DURATION_MS);
 
     const created = await prisma.$transaction(async (tx) => {
+      const existingTeachersCount = await tx.teacher.count();
+      const qualifiesForFreeFounder = existingTeachersCount < FOUNDER_LIMIT;
+      const seatNumber = existingTeachersCount + 1;
+
       const user = await tx.user.create({
         data: {
           email: data.email,
@@ -122,7 +129,7 @@ export async function POST(request: Request) {
         data: {
           name: data.centerName,
           slug: tenantSlug,
-          status: "ACTIVE",
+          status: qualifiesForFreeFounder ? "ACTIVE" : "PENDING",
         },
       });
 
@@ -130,8 +137,8 @@ export async function POST(request: Request) {
         data: {
           userId: user.id,
           tenantId: tenant.id,
-          status: "APPROVED",
-          approvedAt: startsAt,
+          status: qualifiesForFreeFounder ? "APPROVED" : "PENDING_APPROVAL",
+          approvedAt: qualifiesForFreeFounder ? startsAt : null,
           allowResubmission: true,
         },
       });
@@ -169,9 +176,11 @@ export async function POST(request: Request) {
         data: {
           teacherId: teacher.id,
           tenantId: tenant.id,
-          status: "APPROVED",
-          reviewedAt: startsAt,
-          adminNotes: "تم تفعيل التجربة المجانية لمدة ٣ أيام تلقائياً",
+          status: qualifiesForFreeFounder ? "APPROVED" : "PENDING_APPROVAL",
+          reviewedAt: qualifiesForFreeFounder ? startsAt : null,
+          adminNotes: qualifiesForFreeFounder
+            ? `تم التفعيل المجاني الدائم تلقائياً — المقعد #${seatNumber} من أول ${FOUNDER_LIMIT} مدرس`
+            : null,
           snapshotJson: {
             fullName: data.fullName,
             phone: data.phone,
@@ -184,27 +193,28 @@ export async function POST(request: Request) {
             centerAddress: data.centerAddress,
             bio: data.bio || null,
             avatarUrl: resolvedAvatarUrl,
-            trialDays: FREE_TRIAL_DAYS,
+            isFreeFounder: qualifiesForFreeFounder,
+            founderSeatNumber: qualifiesForFreeFounder ? seatNumber : null,
           },
         },
       });
 
       let subscription = null;
       let license = null;
-      if (trialPackage) {
+      if (qualifiesForFreeFounder && basicPackage) {
         subscription = await tx.subscription.create({
           data: {
             tenantId: tenant.id,
             teacherId: teacher.id,
-            packageId: trialPackage.id,
+            packageId: basicPackage.id,
             status: "ACTIVE",
             priceEgp: 0,
             startsAt,
-            expiresAt,
-            maxDevices: Math.max(2, trialPackage.maxDevices),
-            maxStudents: Math.min(100, trialPackage.maxStudents),
+            expiresAt: founderExpiresAt,
+            maxDevices: Math.max(3, basicPackage.maxDevices),
+            maxStudents: Math.max(5000, basicPackage.maxStudents),
             enabledAddonKeys: [],
-            notes: "TRIAL_3_DAYS",
+            notes: FOUNDER_NOTE,
           },
         });
 
@@ -215,17 +225,70 @@ export async function POST(request: Request) {
             subscriptionId: subscription.id,
             licenseKey: generateLicenseKey(),
             status: "ACTIVE",
-            maxDevices: Math.max(2, trialPackage.maxDevices),
+            maxDevices: Math.max(3, basicPackage.maxDevices),
             issuedAt: startsAt,
-            expiresAt,
+            expiresAt: founderExpiresAt,
           },
         });
       }
 
-      return { user, tenant, teacher, profile, registrationRequest, subscription, license };
+      return {
+        user,
+        tenant,
+        teacher,
+        profile,
+        registrationRequest,
+        subscription,
+        license,
+        qualifiesForFreeFounder,
+        seatNumber,
+      };
     });
 
-    // Auto sign-in the teacher so they start their 3-day free trial immediately!
+    if (!created.qualifiesForFreeFounder) {
+      await Promise.all([
+        logAudit({
+          actorUserId: created.user.id,
+          tenantId: created.tenant.id,
+          action: "TEACHER_REGISTERED_PENDING",
+          entityType: "TeacherRegistrationRequest",
+          entityId: created.registrationRequest.id,
+          ipAddress: ip,
+          userAgent: request.headers.get("user-agent"),
+          details: {
+            email: data.email,
+            centerName: data.centerName,
+            subject: data.subject,
+          },
+        }),
+        notifyAllSuperAdmins({
+          type: "NEW_TEACHER_REQUEST",
+          title: "طلب تسجيل مدرس جديد (بانتظار الموافقة)",
+          body: `سجّل أ/ ${data.fullName} (${data.subject} - ${data.centerName}) ومحتاج مراجعة وتفعيل.`,
+          linkUrl: "/admin/teacher-requests",
+          metadata: {
+            teacherId: created.teacher.id,
+            requestId: created.registrationRequest.id,
+          },
+        }),
+      ]);
+
+      return NextResponse.json(
+        {
+          ok: true,
+          status: "PENDING_APPROVAL",
+          isFreeFounder: false,
+          redirectTo: "/register/status",
+          teacherId: created.teacher.id,
+          requestId: created.registrationRequest.id,
+          message:
+            "تم استلام طلب تسجيلك بنجاح! اكتملت مقاعد العرض المجاني (أول ١٠٠ مدرس)، وطلبك دلوقتي تحت مراجعة إدارة RWN Tech.",
+        },
+        { status: 202 }
+      );
+    }
+
+    // Auto sign-in the teacher so they start using RWN Teacher OS immediately for free!
     const deviceFingerprint =
       typeof body.deviceFingerprint === "string" && body.deviceFingerprint.trim()
         ? body.deviceFingerprint.trim().slice(0, 120)
@@ -239,7 +302,10 @@ export async function POST(request: Request) {
           teacherId: created.teacher.id,
           licenseId: created.license.id,
           deviceFingerprint,
-          deviceName: "متصفح الويب",
+          deviceName:
+            typeof body.deviceName === "string" && body.deviceName.trim()
+              ? body.deviceName.trim().slice(0, 100)
+              : "تطبيق RWN Teacher OS",
           platform: "WEB",
           status: "ACTIVE",
         },
@@ -257,56 +323,58 @@ export async function POST(request: Request) {
     });
     await setSessionCookie(session.token, session.expiresAt);
 
-    await createNotification({
-      userId: created.user.id,
-      tenantId: created.tenant.id,
-      type: "TRIAL_ACTIVATED",
-      title: "أهلاً بيك في عرض التجربة المجانية (٣ أيام)!",
-      body: "حسابك اتفعّل فوراً مجاناً لمدة ٣ أيام بكل المميزات الأساسية. جرّب إضافة طلابك والحضور بالباركود دلوقتي!",
-      linkUrl: "/dashboard",
-    });
-
-    await logAudit({
-      actorUserId: created.user.id,
-      tenantId: created.tenant.id,
-      action: "TEACHER_REGISTERED_TRIAL",
-      entityType: "TeacherRegistrationRequest",
-      entityId: created.registrationRequest.id,
-      ipAddress: ip,
-      userAgent: request.headers.get("user-agent"),
-      details: {
-        email: data.email,
-        centerName: data.centerName,
-        subject: data.subject,
-        trialDays: FREE_TRIAL_DAYS,
-        expiresAt: expiresAt.toISOString(),
-      },
-    });
-
-    await notifyAllSuperAdmins({
-      type: "NEW_TRIAL_TEACHER",
-      title: "مدرس جديد بدأ التجربة المجانية (٣ أيام)",
-      body: `سجّل أ/ ${data.fullName} (${data.subject} - ${data.centerName}) وبدأ تجربته المجانية لمدة ٣ أيام.`,
-      linkUrl: "/admin/teachers",
-      metadata: {
-        teacherId: created.teacher.id,
-        requestId: created.registrationRequest.id,
-      },
-    });
+    await Promise.all([
+      createNotification({
+        userId: created.user.id,
+        tenantId: created.tenant.id,
+        type: "FOUNDER_ACTIVATED",
+        title: "مبروك! حسابك اتفعّل مجاناً مدى الحياة (أول ١٠٠ مدرس)",
+        body: "أنت ضمن أول ١٠٠ مدرس على RWN Teacher OS — المنصة مفتوحة لك مجاناً بالكامل بكل مميزات الباقة الأساسية!",
+        linkUrl: "/dashboard",
+      }),
+      logAudit({
+        actorUserId: created.user.id,
+        tenantId: created.tenant.id,
+        action: "TEACHER_REGISTERED_FREE_FOUNDER",
+        entityType: "TeacherRegistrationRequest",
+        entityId: created.registrationRequest.id,
+        ipAddress: ip,
+        userAgent: request.headers.get("user-agent"),
+        details: {
+          email: data.email,
+          centerName: data.centerName,
+          subject: data.subject,
+          seatNumber: created.seatNumber,
+          founderLimit: FOUNDER_LIMIT,
+        },
+      }),
+      notifyAllSuperAdmins({
+        type: "NEW_FREE_FOUNDER_TEACHER",
+        title: `مدرس جديد سجّل في العرض المجاني (#${created.seatNumber}/${FOUNDER_LIMIT})`,
+        body: `سجّل أ/ ${data.fullName} (${data.subject} - ${data.centerName}) وحصل على التفعيل المجاني الدائم.`,
+        linkUrl: "/admin/teachers",
+        metadata: {
+          teacherId: created.teacher.id,
+          requestId: created.registrationRequest.id,
+        },
+      }),
+    ]);
 
     return NextResponse.json(
       {
         ok: true,
         status: "APPROVED",
-        isTrial: true,
-        trialDays: FREE_TRIAL_DAYS,
-        expiresAt: expiresAt.toISOString(),
+        isFreeFounder: true,
+        isTrial: false,
+        founderSeatNumber: created.seatNumber,
+        founderLimit: FOUNDER_LIMIT,
+        expiresAt: founderExpiresAt.toISOString(),
         redirectTo: "/dashboard",
         token: session.token,
         teacherId: created.teacher.id,
         requestId: created.registrationRequest.id,
         message:
-          "مبروك! حسابك اتفعّل فوراً لمدة ٣ أيام مجاناً.\nتقدر تبدأ استخدام RWN Teacher OS دلوقتي بكل المميزات.",
+          "مبروك! أنت ضمن أول ١٠٠ مدرس — حسابك اتفعّل فوراً مجاناً بالكامل مدى الحياة.",
       },
       { status: 201 }
     );

@@ -185,6 +185,84 @@ select option {
   }
 }
 
+@keyframes rwnRobotFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) rotate(1.2deg);
+  }
+}
+
+@keyframes rwnRobotWave {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-22deg);
+  }
+  40% {
+    transform: rotate(10deg);
+  }
+  60% {
+    transform: rotate(-18deg);
+  }
+  80% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes rwnRobotBlink {
+  0%, 44%, 50%, 100% {
+    transform: scaleY(1);
+  }
+  47% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes rwnOrbitSlow {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rwnNotifSlide {
+  0%, 12% {
+    opacity: 0;
+    transform: translate3d(0, -16px, 0) scale(0.96);
+  }
+  20%, 78% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  88%, 100% {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0) scale(0.97);
+  }
+}
+
+.rwn-robot-float {
+  animation: rwnRobotFloat 3.8s ease-in-out infinite;
+}
+.rwn-robot-wave {
+  transform-origin: 85% 30%;
+  animation: rwnRobotWave 2.8s ease-in-out infinite;
+}
+.rwn-robot-blink {
+  transform-origin: center;
+  animation: rwnRobotBlink 4.6s ease-in-out infinite;
+}
+.rwn-orbit-slow {
+  animation: rwnOrbitSlow 22s linear infinite;
+}
+.rwn-notif-slide {
+  animation: rwnNotifSlide 5.5s ease-in-out infinite;
+}
+
 .rwn-fade-up {
   opacity: 0;
   animation: rwnFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;

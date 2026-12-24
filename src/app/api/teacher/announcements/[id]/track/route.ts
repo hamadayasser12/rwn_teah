@@ -11,7 +11,8 @@ export async function POST(
 
   const { id } = await context.params;
   const body = await request.json().catch(() => ({}));
-  const event = body.event === "click" ? "click" : "view";
+  const rawEvent = typeof body.event === "string" ? body.event.toLowerCase() : "view";
+  const event = rawEvent === "click" ? "click" : "view";
 
   const announcement = await prisma.announcement.findUnique({ where: { id } });
   if (!announcement) {

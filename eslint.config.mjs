@@ -21,6 +21,7 @@ const eslintConfig = defineConfig([
     "src/generated/**",
     "desktop/**",
     "src-tauri/**",
+    "mobile-android/**",
   ]),
 ]);
 

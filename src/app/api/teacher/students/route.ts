@@ -44,11 +44,18 @@ export async function GET(request: Request) {
   const students = await prisma.student.findMany({
     where,
     orderBy: { createdAt: "desc" },
-    include: {
+    select: {
+      id: true,
+      fullName: true,
+      phone: true,
+      guardianPhone: true,
+      gradeLevel: true,
+      groupId: true,
+      status: true,
+      barcode: true,
+      enrolledAt: true,
+      notes: true,
       group: { select: { id: true, name: true, monthlyFee: true } },
-      _count: {
-        select: { attendance: true, payments: true, examResults: true },
-      },
     },
   });
 
@@ -71,11 +78,42 @@ export async function POST(request: Request) {
       );
     }
 
-    // Enforce dynamic subscription maxStudents limit
+    // Enforce dynamic subscription maxStudents limit + check for duplicate student in parallel
     const maxStudents = guard.auth.teacher.subscription?.maxStudents ?? 200;
-    const currentCount = await prisma.student.count({
-      where: { tenantId, deletedAt: null, status: { not: "ARCHIVED" } },
-    });
+    const trimmedName = parsed.data.fullName.trim();
+    const trimmedPhone = parsed.data.phone.trim();
+
+    const [currentCount, duplicateStudent, grp] = await Promise.all([
+      prisma.student.count({
+        where: { tenantId, deletedAt: null, status: { not: "ARCHIVED" } },
+      }),
+      prisma.student.findFirst({
+        where: {
+          tenantId,
+          deletedAt: null,
+          phone: trimmedPhone,
+          fullName: { equals: trimmedName, mode: "insensitive" },
+        },
+        select: { id: true, fullName: true, barcode: true },
+      }),
+      parsed.data.groupId
+        ? prisma.group.findFirst({
+            where: { id: parsed.data.groupId, tenantId },
+            select: { id: true },
+          })
+        : Promise.resolve({ id: "none" }),
+    ]);
+
+    if (duplicateStudent) {
+      return NextResponse.json(
+        {
+          error: `الطالب "${duplicateStudent.fullName}" متسجل قبل كده بنفس رقم الموبايل (كود: ${duplicateStudent.barcode})`,
+          code: "DUPLICATE_STUDENT",
+        },
+        { status: 409 }
+      );
+    }
+
     if (currentCount >= maxStudents) {
       return NextResponse.json(
         {
@@ -85,45 +123,60 @@ export async function POST(request: Request) {
       );
     }
 
-    // Verify group belongs to this tenant
-    if (parsed.data.groupId) {
-      const grp = await prisma.group.findFirst({
-        where: { id: parsed.data.groupId, tenantId },
-      });
-      if (!grp) {
-        return NextResponse.json({ error: "المجموعة المختارة مش موجودة" }, { status: 400 });
+    if (parsed.data.groupId && !grp) {
+      return NextResponse.json({ error: "المجموعة المختارة مش موجودة" }, { status: 400 });
+    }
+
+    // Generate clean sequential student code (201, 202, 203, ...) with retry on concurrent P2002
+    const requestedBarcode = parsed.data.barcode?.trim() || null;
+    let student = null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const barcode =
+        requestedBarcode && attempt === 0
+          ? requestedBarcode
+          : await getNextSequentialStudentCode(tenantId);
+
+      try {
+        student = await prisma.student.create({
+          data: {
+            tenantId,
+            fullName: trimmedName,
+            phone: trimmedPhone,
+            guardianPhone: parsed.data.guardianPhone.trim(),
+            gradeLevel: parsed.data.gradeLevel.trim(),
+            groupId: parsed.data.groupId || null,
+            status: parsed.data.status || "ACTIVE",
+            barcode,
+            avatarFileId: parsed.data.avatarFileId || null,
+            avatarUrl: parsed.data.avatarUrl || null,
+            notes: parsed.data.notes?.trim() || null,
+          },
+          include: {
+            group: { select: { id: true, name: true, monthlyFee: true } },
+          },
+        });
+        break;
+      } catch (err: unknown) {
+        const prismaErr = err as { code?: string };
+        if (prismaErr?.code === "P2002") {
+          if (requestedBarcode && attempt === 0) {
+            return NextResponse.json(
+              { error: "كود الباركود ده مستخدم لطالب تاني قبل كده" },
+              { status: 409 }
+            );
+          }
+          continue;
+        }
+        throw err;
       }
     }
 
-    // Generate clean sequential student code (201, 202, 203, ...) for this tenant
-    let barcode =
-      parsed.data.barcode?.trim() || (await getNextSequentialStudentCode(tenantId));
-    for (let i = 0; i < 5; i++) {
-      const exists = await prisma.student.findUnique({
-        where: { tenantId_barcode: { tenantId, barcode } },
-      });
-      if (!exists) break;
-      barcode = await getNextSequentialStudentCode(tenantId);
+    if (!student) {
+      return NextResponse.json(
+        { error: "تعذر إنشاء كود فريد للطالب، جرب تاني" },
+        { status: 409 }
+      );
     }
-
-    const student = await prisma.student.create({
-      data: {
-        tenantId,
-        fullName: parsed.data.fullName,
-        phone: parsed.data.phone,
-        guardianPhone: parsed.data.guardianPhone,
-        gradeLevel: parsed.data.gradeLevel,
-        groupId: parsed.data.groupId || null,
-        status: parsed.data.status || "ACTIVE",
-        barcode,
-        avatarFileId: parsed.data.avatarFileId || null,
-        avatarUrl: parsed.data.avatarUrl || null,
-        notes: parsed.data.notes || null,
-      },
-      include: {
-        group: { select: { id: true, name: true, monthlyFee: true } },
-      },
-    });
 
     await logAudit({
       actorUserId: guard.auth.user.id,

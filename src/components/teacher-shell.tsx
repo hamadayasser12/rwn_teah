@@ -36,6 +36,7 @@ export interface TeacherShellProps {
   avatarUrl: string | null;
   packageNameAr: string;
   isTrial?: boolean;
+  isFreeFounder?: boolean;
   trialDaysLeft?: number | null;
   initialUnreadCount?: number;
   isAssistant?: boolean;
@@ -81,6 +82,7 @@ export function TeacherShell({
   avatarUrl,
   packageNameAr,
   isTrial = false,
+  isFreeFounder = false,
   trialDaysLeft = null,
   initialUnreadCount = 0,
   isAssistant = false,
@@ -186,17 +188,25 @@ export function TeacherShell({
           <div
             className={cn(
               "rounded-xl border px-3 py-2.5 text-xs",
-              isTrial
-                ? "bg-amber-500/10 border-amber-500/35 text-amber-200"
-                : "bg-blue-500/10 border-blue-500/30 text-blue-200"
+              isFreeFounder
+                ? "bg-emerald-500/10 border-emerald-500/35 text-emerald-200"
+                : isTrial
+                  ? "bg-amber-500/10 border-amber-500/35 text-amber-200"
+                  : "bg-blue-500/10 border-blue-500/30 text-blue-200"
             )}
           >
-            <div className="flex items-center gap-1.5 text-[11px] opacity-80">
-              {isTrial ? <Gift className="h-3.5 w-3.5 text-amber-400" /> : null}
-              <span>{isTrial ? "فترة التجربة المجانية" : "باقتك الحالية"}</span>
+            <div className="flex items-center gap-1.5 text-[11px] opacity-85">
+              {isFreeFounder || isTrial ? <Gift className="h-3.5 w-3.5 text-emerald-400" /> : null}
+              <span>
+                {isFreeFounder
+                  ? "مجاني لأول ١٠٠ مدرس"
+                  : isTrial
+                    ? "فترة التجربة"
+                    : "باقتك الحالية"}
+              </span>
             </div>
             <div className="font-extrabold text-white mt-0.5">{packageNameAr}</div>
-            {isTrial && trialDaysLeft !== null ? (
+            {!isFreeFounder && isTrial && trialDaysLeft !== null ? (
               <div className="text-[11px] text-amber-300 font-bold mt-0.5">
                 متبقي {formatArNumber(trialDaysLeft)} يوم
               </div>
@@ -238,17 +248,25 @@ export function TeacherShell({
               <div
                 className={cn(
                   "rounded-xl border px-3 py-2.5 text-xs",
-                  isTrial
-                    ? "bg-amber-500/10 border-amber-500/35 text-amber-200"
-                    : "bg-blue-500/10 border-blue-500/30 text-blue-200"
+                  isFreeFounder
+                    ? "bg-emerald-500/10 border-emerald-500/35 text-emerald-200"
+                    : isTrial
+                      ? "bg-amber-500/10 border-amber-500/35 text-amber-200"
+                      : "bg-blue-500/10 border-blue-500/30 text-blue-200"
                 )}
               >
-                <div className="flex items-center gap-1.5 text-[11px] opacity-80">
-                  {isTrial ? <Gift className="h-3.5 w-3.5 text-amber-400" /> : null}
-                  <span>{isTrial ? "فترة التجربة المجانية" : "باقتك الحالية"}</span>
+                <div className="flex items-center gap-1.5 text-[11px] opacity-85">
+                  {isFreeFounder || isTrial ? <Gift className="h-3.5 w-3.5 text-emerald-400" /> : null}
+                  <span>
+                    {isFreeFounder
+                      ? "مجاني لأول ١٠٠ مدرس"
+                      : isTrial
+                        ? "فترة التجربة"
+                        : "باقتك الحالية"}
+                  </span>
                 </div>
                 <div className="font-extrabold text-white mt-0.5">{packageNameAr}</div>
-                {isTrial && trialDaysLeft !== null ? (
+                {!isFreeFounder && isTrial && trialDaysLeft !== null ? (
                   <div className="text-[11px] text-amber-300 font-bold mt-0.5">
                     متبقي {formatArNumber(trialDaysLeft)} يوم
                   </div>
@@ -297,7 +315,15 @@ export function TeacherShell({
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
-            {isTrial && trialDaysLeft !== null ? (
+            {isFreeFounder ? (
+              <Link
+                href="/dashboard/settings"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300 hover:bg-emerald-500/20"
+              >
+                <Gift className="h-3.5 w-3.5" />
+                مجاني لأول ١٠٠ مدرس
+              </Link>
+            ) : isTrial && trialDaysLeft !== null ? (
               <Link
                 href="/dashboard/settings"
                 className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-300 hover:bg-amber-500/20"

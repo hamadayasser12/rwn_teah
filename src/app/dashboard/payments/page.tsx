@@ -52,6 +52,7 @@ export default function PaymentsPage() {
   const [statusFilter, setStatusFilter] = React.useState("ALL");
   const [monthFilter, setMonthFilter] = React.useState("ALL");
   const [open, setOpen] = React.useState(false);
+  const [saving, setSaving] = React.useState(false);
   const [receipt, setReceipt] = React.useState<PaymentRow | null>(null);
   const [settleRow, setSettleRow] = React.useState<PaymentRow | null>(null);
   const [extraAmount, setExtraAmount] = React.useState("");
@@ -104,38 +105,49 @@ export default function PaymentsPage() {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch("/api/teacher/payments", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...form,
-        amountDue: Number(form.amountDue),
-        amountPaid: Number(form.amountPaid),
-      }),
-    });
-    const data = await res.json();
-    if (res.ok) {
-      setFeedback(data.message);
-      setOpen(false);
-      setReceipt(data.payment);
-      loadData();
+    if (saving) return;
+    setSaving(true);
+    try {
+      const res = await fetch("/api/teacher/payments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...form,
+          amountDue: Number(form.amountDue),
+          amountPaid: Number(form.amountPaid),
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setFeedback(data.message);
+        setOpen(false);
+        setReceipt(data.payment);
+        loadData();
+      }
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleSettle = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!settleRow) return;
-    const res = await fetch(`/api/teacher/payments/${settleRow.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ extraAmount: Number(extraAmount) }),
-    });
-    const data = await res.json();
-    if (res.ok) {
-      setFeedback(data.message);
-      setSettleRow(null);
-      setExtraAmount("");
-      loadData();
+    if (!settleRow || saving) return;
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/teacher/payments/${settleRow.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ extraAmount: Number(extraAmount) }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setFeedback(data.message);
+        setSettleRow(null);
+        setExtraAmount("");
+        loadData();
+      }
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -478,7 +490,9 @@ export default function PaymentsPage() {
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               إلغاء
             </Button>
-            <Button type="submit">حفظ وإصدار الإيصال</Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "جاري الحفظ..." : "حفظ وإصدار الإيصال"}
+            </Button>
           </div>
         </form>
       </Modal>
@@ -516,7 +530,9 @@ export default function PaymentsPage() {
               >
                 إلغاء
               </Button>
-              <Button type="submit">تأكيد السداد</Button>
+              <Button type="submit" disabled={saving}>
+                {saving ? "جاري التأكيد..." : "تأكيد السداد"}
+              </Button>
             </div>
           </form>
         ) : null}

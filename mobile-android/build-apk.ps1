@@ -17,6 +17,7 @@ $Javac = Join-Path $JdkBin "javac.exe"
 $Keytool = Join-Path $JdkBin "keytool.exe"
 
 $ProjectDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$AssetsDir = Join-Path $ProjectDir "assets"
 $BuildDir = Join-Path $ProjectDir "build"
 $CompiledRes = Join-Path $BuildDir "res_compiled"
 $GenDir = Join-Path $BuildDir "gen"
@@ -44,11 +45,12 @@ Write-Host "1/6 Compiling Android resources (aapt2 compile)..."
 & $Aapt2 compile --dir (Join-Path $ProjectDir "res") -o (Join-Path $CompiledRes "resources.zip")
 if ($LASTEXITCODE -ne 0) { throw "aapt2 compile failed" }
 
-Write-Host "2/6 Linking resources and generating R.java (aapt2 link)..."
+Write-Host "2/6 Linking resources, bundling assets, and generating R.java (aapt2 link)..."
 $UnalignedApk = Join-Path $BuildDir "app-unaligned.apk"
 & $Aapt2 link `
   -I $PlatformJar `
   --manifest (Join-Path $ProjectDir "AndroidManifest.xml") `
+  -A $AssetsDir `
   -o $UnalignedApk `
   --java $GenDir `
   --auto-add-overlay `
@@ -95,7 +97,11 @@ if (-not (Test-Path $KeystorePath)) {
   if ($LASTEXITCODE -ne 0) { throw "keytool failed" }
 }
 
-$FinalApk = Join-Path (Split-Path -Parent $ProjectDir) "RWN-Teacher-OS.apk"
+$RepoRoot = Split-Path -Parent $ProjectDir
+$FinalApk = Join-Path $RepoRoot "RWN-Teacher-OS.apk"
+$PublicDownloadsDir = Join-Path $RepoRoot "public\downloads"
+$PublicApk = Join-Path $PublicDownloadsDir "RWN-Teacher-OS.apk"
+
 Write-Host "6/6 Signing and verifying APK (apksigner)..."
 & $ApkSigner sign `
   --ks $KeystorePath `
@@ -112,5 +118,8 @@ if ($LASTEXITCODE -ne 0) { throw "apksigner sign failed" }
 & $ApkSigner verify --verbose $FinalApk
 if ($LASTEXITCODE -ne 0) { throw "apksigner verify failed" }
 
+New-Item -ItemType Directory -Force -Path $PublicDownloadsDir | Out-Null
+Copy-Item -Force $FinalApk $PublicApk
+
 $Info = Get-Item $FinalApk
-Write-Host "SUCCESS: Built signed APK at $FinalApk ($([math]::Round($Info.Length / 1KB, 1)) KB)"
+Write-Host "SUCCESS: Built signed APK at $FinalApk and copied to $PublicApk ($([math]::Round($Info.Length / 1KB, 1)) KB)"

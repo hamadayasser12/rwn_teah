@@ -106,19 +106,24 @@ async function run() {
   });
   assert.equal(regA.status, 201, `Registration A failed: ${JSON.stringify(regA.json)}`);
   assert.equal(regA.json.status, "APPROVED");
-  assert.equal(regA.json.isTrial, true);
-  assert.equal(regA.json.trialDays, 3);
+  assert.equal(regA.json.isFreeFounder, true);
+  assert.equal(regA.json.founderLimit, 100);
   const teacherAId = regA.json.teacherId as string;
   const requestAId = regA.json.requestId as string;
   let teacherAToken = regA.json.token as string;
-  assert.ok(teacherAToken, "Teacher A must receive session token immediately for 3-day free trial");
-  console.log("PASS [1 & 3]: Teacher A registered independently and received instant 3-day free trial.");
+  assert.ok(teacherAToken, "Teacher A must receive session token immediately for free founder plan");
+  console.log("PASS [1 & 3]: Teacher A registered independently and received instant permanent free founder plan.");
 
-  // Verify public packages endpoint returns packages for landing page pricing
+  // Verify public packages endpoint returns packages WITHOUT prices and with founderOffer
   const pubPkgs = await api("/api/packages");
   assert.equal(pubPkgs.status, 200);
-  const pkgList = pubPkgs.json.packages as Array<{ code: string }>;
+  const pkgList = pubPkgs.json.packages as Array<{ code: string; priceEgp?: number }>;
   assert.ok(pkgList.some((p) => p.code === "BASIC"), "Public packages API must include BASIC");
+  assert.ok(
+    pkgList.every((p) => p.priceEgp === undefined),
+    "Public packages API must hide package prices during free-for-first-100 launch"
+  );
+  assert.ok(pubPkgs.json.founderOffer, "Public packages API must include founderOffer stats");
 
   // TEST 4: Unauthenticated dashboard API is blocked (401)
   const unauthDash = await api("/api/teacher/dashboard");
@@ -145,20 +150,25 @@ async function run() {
   );
   console.log("PASS [5]: Super Admin can see the trial registration record.");
 
-  // TEST 6: Trial Teacher A requests package upgrade & accesses dashboard (but blocked from admin APIs)
+  // TEST 6: Free founder Teacher A accesses dashboard & /api/mobile/status (blocked from admin APIs)
   const dashTrial = await api("/api/teacher/dashboard", { token: teacherAToken });
-  assert.equal(dashTrial.status, 200, "Trial teacher must access dashboard API immediately");
-  const trialSub = (dashTrial.json.teacher as { subscription?: { isTrial?: boolean; trialDaysLeft?: number } })?.subscription;
-  assert.equal(trialSub?.isTrial, true, "Dashboard must flag subscription as active trial");
-  assert.ok((trialSub?.trialDaysLeft ?? 0) >= 2, "Trial should have ~3 days left");
+  assert.equal(dashTrial.status, 200, "Free founder teacher must access dashboard API immediately");
+  const founderSub = (dashTrial.json.teacher as { subscription?: { isFreeFounder?: boolean; packageCode?: string } })?.subscription;
+  assert.equal(founderSub?.isFreeFounder, true, "Dashboard must flag subscription as permanent free founder");
+  assert.equal(founderSub?.packageCode, "BASIC", "Free founder must be on BASIC package");
+
+  const mobileStatus = await api("/api/mobile/status", { token: teacherAToken });
+  assert.equal(mobileStatus.status, 200, "/api/mobile/status must return 200 for active teacher");
+  assert.equal(mobileStatus.json.status, "ACTIVE");
+  assert.ok(Array.isArray(mobileStatus.json.announcements), "/api/mobile/status must return announcements array");
 
   const upgradeReq = await api("/api/auth/request-upgrade", {
     method: "POST",
     token: teacherAToken,
-    body: JSON.stringify({ packageCode: "PRO", note: "عايز أشترك بعد التجربة" }),
+    body: JSON.stringify({ packageCode: "PRO", note: "عايز أشترك في باقة أعلى" }),
   });
-  assert.equal(upgradeReq.status, 200, "Trial teacher must be able to request package upgrade");
-  console.log("PASS [6]: Trial teacher accesses dashboard immediately and can request upgrade.");
+  assert.equal(upgradeReq.status, 200, "Teacher must be able to request package upgrade");
+  console.log("PASS [6]: Free founder teacher accesses dashboard & /api/mobile/status immediately.");
 
   // TEST 7: Teacher A logs in on desktop device and is BLOCKED from admin APIs
   const loginA = await api("/api/auth/login", {
@@ -541,6 +551,19 @@ async function run() {
   });
   assert.equal(stuB.status, 201);
   const studentB = stuB.json.student as { id: string; barcode: string };
+
+  // Verify duplicate student prevention (same name + same phone in same tenant returns 409)
+  const dupStuB = await api("/api/teacher/students", {
+    method: "POST",
+    token: teacherBToken,
+    body: JSON.stringify({
+      fullName: "طالب خاص بمدرس ب",
+      phone: "01200001111",
+      guardianPhone: "01200002222",
+      gradeLevel: "الصف الأول الإعدادي",
+    }),
+  });
+  assert.equal(dupStuB.status, 409, "Duplicate student (same name + phone) must be rejected with 409");
 
   // Teacher A attempts direct ID access & barcode scan against Teacher B's student
   const crossGet = await api(`/api/teacher/students/${studentB.id}`, {

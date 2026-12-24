@@ -27,12 +27,12 @@ export async function GET(request: Request) {
         id: sub.id,
         packageCode: sub.packageCode,
         packageNameAr: sub.packageNameAr,
-        priceEgp: sub.priceEgp,
         status: sub.status,
         startsAt: sub.startsAt,
         expiresAt: sub.expiresAt,
         enabledFeatures: sub.enabledFeatures,
         isTrial: sub.isTrial,
+        isFreeFounder: sub.isFreeFounder,
         trialDaysLeft: sub.trialDaysLeft,
       }
     : null;

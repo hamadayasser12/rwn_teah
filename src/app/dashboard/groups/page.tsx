@@ -31,6 +31,7 @@ export default function GroupsPage() {
   const [groups, setGroups] = React.useState<GroupRow[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [open, setOpen] = React.useState(false);
+  const [saving, setSaving] = React.useState(false);
   const [editing, setEditing] = React.useState<GroupRow | null>(null);
   const [feedback, setFeedback] = React.useState<string | null>(null);
   const [form, setForm] = React.useState({
@@ -88,28 +89,34 @@ export default function GroupsPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    const url = editing
-      ? `/api/teacher/groups/${editing.id}`
-      : "/api/teacher/groups";
-    const method = editing ? "PATCH" : "POST";
+    if (saving) return;
+    setSaving(true);
+    try {
+      const url = editing
+        ? `/api/teacher/groups/${editing.id}`
+        : "/api/teacher/groups";
+      const method = editing ? "PATCH" : "POST";
 
-    const res = await fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: form.name,
-        gradeLevel: form.gradeLevel,
-        scheduleText: form.scheduleText,
-        monthlyFee: Number(form.monthlyFee || 0),
-        maxStudents: form.maxStudents ? Number(form.maxStudents) : null,
-        notes: form.notes || null,
-      }),
-    });
-    const data = await res.json();
-    if (res.ok) {
-      setFeedback(data.message || "تم حفظ المجموعة");
-      setOpen(false);
-      loadGroups();
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.name,
+          gradeLevel: form.gradeLevel,
+          scheduleText: form.scheduleText,
+          monthlyFee: Number(form.monthlyFee || 0),
+          maxStudents: form.maxStudents ? Number(form.maxStudents) : null,
+          notes: form.notes || null,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setFeedback(data.message || "تم حفظ المجموعة");
+        setOpen(false);
+        loadGroups();
+      }
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -306,7 +313,9 @@ export default function GroupsPage() {
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               إلغاء
             </Button>
-            <Button type="submit">حفظ المجموعة</Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "جاري الحفظ..." : "حفظ المجموعة"}
+            </Button>
           </div>
         </form>
       </Modal>

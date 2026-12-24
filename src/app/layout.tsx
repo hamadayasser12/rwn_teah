@@ -20,7 +20,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "RWN Teacher OS — نظام إدارة المدرسين والسناتر | RWN Tech",
   description:
-    "منصة RWN Tech المصرية لإدارة الطلاب، المجموعات، الحضور بالباركود Code 128، المدفوعات، والامتحانات. جرّبها مجاناً ٣ أيام!",
+    "منصة RWN Tech المصرية وتطبيق الأندرويد الأوفلاين لإدارة الطلاب، المجموعات، الحضور بالباركود Code 128، المدفوعات، والامتحانات. مجاني بالكامل لأول ١٠٠ مدرس!",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

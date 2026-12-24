@@ -292,6 +292,42 @@ async function main() {
     }
   }
 
+  // 2.5 Upgrade existing 3-day trial subscriptions (within first 100 teachers) to permanent FREE_FOUNDER
+  try {
+    const basicPkg = await prisma.package.findUnique({ where: { code: "BASIC" } });
+    if (basicPkg) {
+      const legacyTrials = await prisma.subscription.findMany({
+        where: { notes: "TRIAL_3_DAYS" },
+        orderBy: { createdAt: "asc" },
+        take: 100,
+      });
+      if (legacyTrials.length > 0) {
+        const forever = new Date(Date.now() + 100 * 365 * 24 * 60 * 60 * 1000);
+        for (const sub of legacyTrials) {
+          await prisma.subscription.update({
+            where: { id: sub.id },
+            data: {
+              packageId: basicPkg.id,
+              status: "ACTIVE",
+              priceEgp: 0,
+              expiresAt: forever,
+              maxDevices: Math.max(3, basicPkg.maxDevices),
+              maxStudents: Math.max(5000, basicPkg.maxStudents),
+              notes: "FREE_FOUNDER",
+            },
+          });
+          await prisma.license.updateMany({
+            where: { subscriptionId: sub.id },
+            data: { status: "ACTIVE", expiresAt: forever, maxDevices: Math.max(3, basicPkg.maxDevices) },
+          });
+        }
+        console.log(`Upgraded ${legacyTrials.length} trial subscriptions to permanent FREE_FOUNDER.`);
+      }
+    }
+  } catch (err) {
+    console.warn("[seed] Skipped trial->founder upgrade:", err);
+  }
+
   // 3. Seed Super Admin
   // On Vercel / production we NEVER create an admin with the public default password.
   const isDeployed = process.env.VERCEL === "1" || process.env.NODE_ENV === "production";

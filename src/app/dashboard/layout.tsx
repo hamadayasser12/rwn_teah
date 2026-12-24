@@ -45,7 +45,7 @@ export default async function DashboardLayout({
     const title = isPending
       ? "حسابك مستني موافقة إدارة RWN Tech"
       : isTrialEnded
-        ? "خلصت فترة التجربة المجانية (٣ أيام)"
+        ? "انتهت فترة التجربة المجانية"
         : teacher.status === "SUSPENDED"
           ? "حسابك موقوف مؤقتاً"
           : auth.deviceBlockedReason
@@ -129,6 +129,7 @@ export default async function DashboardLayout({
       avatarUrl={teacher.profile?.avatarUrl || null}
       packageNameAr={sub.packageNameAr}
       isTrial={sub.isTrial}
+      isFreeFounder={sub.isFreeFounder}
       trialDaysLeft={sub.trialDaysLeft}
       initialUnreadCount={initialUnreadCount}
       isAssistant={auth.user.role === "ASSISTANT"}

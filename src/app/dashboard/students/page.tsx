@@ -82,6 +82,8 @@ export default function StudentsPage() {
   const [feedback, setFeedback] = React.useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   const [formOpen, setFormOpen] = React.useState(false);
+  const [saving, setSaving] = React.useState(false);
+  const savingRef = React.useRef(false);
   const [editing, setEditing] = React.useState<StudentItem | null>(null);
   const [form, setForm] = React.useState({
     fullName: "",
@@ -96,6 +98,18 @@ export default function StudentsPage() {
   const [printCardsOpen, setPrintCardsOpen] = React.useState(false);
   const excelInputRef = React.useRef<HTMLInputElement>(null);
 
+  const loadGroups = React.useCallback(async () => {
+    try {
+      const grRes = await fetch("/api/teacher/groups");
+      if (grRes.ok) {
+        const grJson = await grRes.json();
+        setGroups(grJson.groups || []);
+      }
+    } catch {
+      // ignore offline
+    }
+  }, []);
+
   const loadData = React.useCallback(async () => {
     setLoading(true);
     try {
@@ -104,14 +118,9 @@ export default function StudentsPage() {
       if (groupFilter !== "ALL") params.set("groupId", groupFilter);
       params.set("status", statusFilter);
 
-      const [stRes, grRes] = await Promise.all([
-        fetch(`/api/teacher/students?${params.toString()}`),
-        fetch("/api/teacher/groups"),
-      ]);
+      const stRes = await fetch(`/api/teacher/students?${params.toString()}`);
       const stJson = await stRes.json();
-      const grJson = await grRes.json();
       setStudents(stJson.students || []);
-      setGroups(grJson.groups || []);
     } finally {
       setLoading(false);
     }
@@ -119,10 +128,17 @@ export default function StudentsPage() {
 
   React.useEffect(() => {
     const id = window.setTimeout(() => {
-      void loadData();
+      void loadGroups();
     }, 0);
     return () => window.clearTimeout(id);
-  }, [loadData]);
+  }, [loadGroups]);
+
+  React.useEffect(() => {
+    const id = window.setTimeout(() => {
+      void loadData();
+    }, q.trim() ? 220 : 0);
+    return () => window.clearTimeout(id);
+  }, [loadData, q]);
 
   const openAdd = () => {
     setEditing(null);
@@ -152,28 +168,38 @@ export default function StudentsPage() {
 
   const saveStudent = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
     setFeedback(null);
-    const url = editing
-      ? `/api/teacher/students/${editing.id}`
-      : "/api/teacher/students";
-    const method = editing ? "PATCH" : "POST";
+    try {
+      const url = editing
+        ? `/api/teacher/students/${editing.id}`
+        : "/api/teacher/students";
+      const method = editing ? "PATCH" : "POST";
 
-    const res = await fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...form,
-        groupId: form.groupId || null,
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setFeedback({ type: "err", text: data.error || "تعذر حفظ الطالب" });
-      return;
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...form,
+          groupId: form.groupId || null,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback({ type: "err", text: data.error || "تعذر حفظ الطالب" });
+        return;
+      }
+      setFeedback({ type: "ok", text: data.message || "تم الحفظ بنجاح" });
+      setFormOpen(false);
+      await loadData();
+    } catch {
+      setFeedback({ type: "err", text: "تعذر الاتصال بالسيرفر، جرب تاني" });
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
-    setFeedback({ type: "ok", text: data.message || "تم الحفظ بنجاح" });
-    setFormOpen(false);
-    loadData();
   };
 
   const toggleArchive = async (st: StudentItem) => {
@@ -648,11 +674,14 @@ export default function StudentsPage() {
             <Button
               type="button"
               variant="outline"
+              disabled={saving}
               onClick={() => setFormOpen(false)}
             >
               إلغاء
             </Button>
-            <Button type="submit">حفظ الطالب</Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "جاري الحفظ..." : "حفظ الطالب"}
+            </Button>
           </div>
         </form>
       </Modal>

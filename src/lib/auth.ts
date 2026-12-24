@@ -173,6 +173,7 @@ export interface AuthContext {
       enabledAddons: string[];
       notes: string | null;
       isTrial: boolean;
+      isFreeFounder: boolean;
       trialDaysLeft: number | null;
     } | null;
   } | null;
@@ -377,10 +378,12 @@ export async function getAuthContext(request?: Request): Promise<AuthContext | n
         : null,
       subscription: latestSub
         ? (() => {
+            const isFreeFounder = latestSub.notes === "FREE_FOUNDER";
             const isTrial =
-              latestSub.notes === "TRIAL_3_DAYS" ||
-              (latestSub.priceEgp === 0 &&
-                latestSub.notes?.includes("TRIAL") === true);
+              !isFreeFounder &&
+              (latestSub.notes === "TRIAL_3_DAYS" ||
+                (latestSub.priceEgp === 0 &&
+                  latestSub.notes?.includes("TRIAL") === true));
             const msLeft = latestSub.expiresAt.getTime() - Date.now();
             const trialDaysLeft = isTrial
               ? Math.max(0, Math.ceil(msLeft / (1000 * 60 * 60 * 24)))
@@ -390,7 +393,11 @@ export async function getAuthContext(request?: Request): Promise<AuthContext | n
               status: latestSub.status,
               packageId: latestSub.packageId,
               packageCode: latestSub.package.code,
-              packageNameAr: isTrial ? "تجربة مجانية (٣ أيام)" : latestSub.package.nameAr,
+              packageNameAr: isFreeFounder
+                ? `${latestSub.package.nameAr} (مجانية مدى الحياة)`
+                : isTrial
+                  ? "تجربة مجانية"
+                  : latestSub.package.nameAr,
               priceEgp: latestSub.priceEgp,
               startsAt: latestSub.startsAt,
               expiresAt: latestSub.expiresAt,
@@ -400,6 +407,7 @@ export async function getAuthContext(request?: Request): Promise<AuthContext | n
               enabledAddons,
               notes: latestSub.notes,
               isTrial,
+              isFreeFounder,
               trialDaysLeft,
             };
           })()
